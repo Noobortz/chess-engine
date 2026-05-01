@@ -1,0 +1,33 @@
+#ifndef BITBOARD_H
+#define BITBOARD_H
+
+#include "types.h"
+
+static inline void setBit(Bitboard *bb, Square sq) {
+    *bb |= (1ULL << sq);
+}
+
+static inline void clearBit(Bitboard *bb, Square sq) {
+    *bb &= ~(1ULL << sq);
+}
+
+static inline int getBit(Bitboard bb, Square sq) {
+    return (bb & (1ULL << sq)) != 0;
+}
+
+static inline int popLSB(Bitboard *bb) {
+    int bitID = __builtin_ctzll(*bb);
+    *bb &= (*bb - 1);
+    return bitID;
+}
+
+static inline int countBits(Bitboard bb) {
+    int count = 0;
+    while (bb) {
+        count++;
+        bb &= (bb - 1);
+    }
+    return count;
+}
+
+#endif

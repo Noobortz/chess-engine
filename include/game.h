@@ -1,0 +1,41 @@
+#ifndef GAME_H
+#define GAME_H
+#define MAX_PLY 256
+
+#include "board.h"
+#include "move.h"
+
+typedef struct {
+    Move move;
+
+    int castling;
+    Square enPassant;
+    int halfmove;
+    int fullmove;
+} Undo;
+
+typedef struct {
+    Board board;
+
+    Color turn;
+    
+    int castling;
+    Square enPassantSq;
+
+    int halfmove;
+    int fullmove;
+    
+    Undo history[MAX_PLY];
+    int ply;
+} Game;
+
+void clearGame(Game *g);
+void initGame(Game *g);
+
+bool loadGame(Game *g, char *FENFile);
+bool saveGame(Game *g, char *FENFile);
+
+void makeMove(Game *g, const Move *m);
+void unmakeMove(Game *g);
+
+#endif
