@@ -30,6 +30,8 @@ void clearGame(Game *g) {
 
 
 void initGame(Game *g) {
+    clearGame(g);
+
     initBoard(&g->board);
 
     g->turn = WHITE;

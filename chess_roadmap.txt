@@ -10,7 +10,6 @@
 
 ## CURRENT GOALS
 
-[✓] Fix debugging functions
 [ ] Update move generation and attack detection to work with bitboards instead
 [ ] Create a debug tool to print moves with correct notation
 
