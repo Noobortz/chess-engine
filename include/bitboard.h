@@ -21,6 +21,10 @@ static inline int popLSB(Bitboard *bb) {
     return bitID;
 }
 
+static inline int LSB(Bitboard bb) {
+    return __builtin_ctzll(bb);
+}
+
 static inline int countBits(Bitboard bb) {
     int count = 0;
     while (bb) {

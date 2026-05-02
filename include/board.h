@@ -20,6 +20,10 @@ typedef enum {
     CASTLE_BQ = 1 << 3 
 } CastleRight;
 
+static inline int bitboardIndex(Color color, PieceType type) {
+    return (int)color * 6 + (int)type;
+}
+
 void clearBoard(Board *board);
 void setPiece(Board *b, Square sq, Piece p);
 void removePiece(Board *b, Square sq);

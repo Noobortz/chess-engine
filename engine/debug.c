@@ -4,6 +4,7 @@
 #include "game.h"
 #include "bitboard.h"
 #include "attack.h"
+#include "attack_bb.h"
 #include "notation.h"
 
 void printBoard(const Board *b) {
@@ -12,7 +13,6 @@ void printBoard(const Board *b) {
         for (int file = 0; file < 8; file++) {
             Square sq = rank * 8 + file;
             printf("%c ", pieceToASCII[b->board[sq]]);
-            //printf("%d ", b->board[sq]);
         }
         putchar('\n');
     }
@@ -28,7 +28,7 @@ void printBitboard(Bitboard bb) {
         printf("%d  ", rank + 1);
         for (int file = 0; file < 8; file++) {
             Square sq = rank * 8 + file;
-            printf("%d ", getBit(bb, sq));
+            printf("%c ", (getBit(bb, sq)) ? '1' : '.');
         }
         putchar('\n');
     }
@@ -92,12 +92,12 @@ void printMoveList(const Move *moveList, int moveCount) {
 
 
 void printIsAttacked(const Game *g, Square sq, Color bySide) {
-    bool isAttacked = isSquareAttacked(g, sq, bySide);
-    printf("%s is %s\n", squareToASCII[sq], (isAttacked) ? "attacked" : "not attacked");
+    bool isAttacked = isSquareAttackedBB(g, sq, bySide);
+    printf("%s is %s by %s\n", squareToASCII[sq], (isAttacked) ? "attacked" : "not attacked", (bySide == WHITE) ? "White" : "Black");
 }
 
 
 void printInCheck(const Game *g, Color side) {
-    bool isInCheck = inCheck(g, side);
+    bool isInCheck = inCheckBB(g, side);
     printf("%s %s in check\n", (side == WHITE) ? "White King" : "Black King", (isInCheck) ? "is" : "is not");
 }
