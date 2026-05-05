@@ -243,7 +243,7 @@ static Bitboard bishopAttacks(Square sq, Bitboard occupancy) {
 bool inCheckBB(const Game *g, Color side) {
     Bitboard kingBB = g->board.bitboards[bitboardIndex(side, KING)];
 
-    Square targetSq = LSB(kingBB);
+    Square targetSq = getLSB(kingBB);
 
     return isSquareAttackedBB(g, targetSq, flipColor(side));
 }

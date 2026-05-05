@@ -3,8 +3,6 @@
 #include "debug.h"
 #include "game.h"
 #include "bitboard.h"
-#include "attack.h"
-#include "attack_bb.h"
 #include "notation.h"
 
 void printBoard(const Board *b) {
@@ -88,16 +86,4 @@ void printMoveList(const Move *moveList, int moveCount) {
         putchar('\n');
     }
     putchar('\n');
-}
-
-
-void printIsAttacked(const Game *g, Square sq, Color bySide) {
-    bool isAttacked = isSquareAttackedBB(g, sq, bySide);
-    printf("%s is %s by %s\n", squareToASCII[sq], (isAttacked) ? "attacked" : "not attacked", (bySide == WHITE) ? "White" : "Black");
-}
-
-
-void printInCheck(const Game *g, Color side) {
-    bool isInCheck = inCheckBB(g, side);
-    printf("%s %s in check\n", (side == WHITE) ? "White King" : "Black King", (isInCheck) ? "is" : "is not");
 }

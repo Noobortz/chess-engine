@@ -15,6 +15,7 @@ static void revertCastling(Game *g, const Undo *prev);
 static void revertCapture(Game *g, const Undo *prev);
 static void revertState(Game *g, const Undo *prev);
 
+
 void clearGame(Game *g) {
     clearBoard(&g->board);
 

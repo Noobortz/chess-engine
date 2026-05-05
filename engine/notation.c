@@ -7,13 +7,11 @@ const char pieceToASCII[13] = {
     'p', 'n', 'b', 'r', 'q', 'k'
 };
 
-
 const int ASCIIToPiece[256] = {
     ['.'] = EMPTY, 
     ['P'] = WHITE_PAWN, ['N'] = WHITE_KNIGHT, ['B'] = WHITE_BISHOP, ['R'] = WHITE_ROOK, ['Q'] = WHITE_QUEEN, ['K'] = WHITE_KING,
     ['p'] = BLACK_PAWN, ['n'] = BLACK_KNIGHT, ['b'] = BLACK_BISHOP, ['r'] = BLACK_ROOK, ['q'] = BLACK_QUEEN, ['k'] = BLACK_KING,
 };
-
 
 const char* squareToASCII[65] = {
     "a1", "b1", "c1", "d1", "e1", "f1", "g1", "h1", 

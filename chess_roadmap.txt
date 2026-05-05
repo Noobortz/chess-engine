@@ -11,6 +11,9 @@
 ## CURRENT GOALS
 
 [ ] Update move generation and attack detection to work with bitboards instead
+    [✓] Implement bitboards to attack detection
+    [ ] Implement bitboards to move generation
+
 [ ] Create a debug tool to print moves with correct notation
 
 --------------------------------------------------

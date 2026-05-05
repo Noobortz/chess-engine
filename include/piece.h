@@ -10,6 +10,10 @@ enum {
     BLACK_PAWN, BLACK_KNIGHT, BLACK_BISHOP, BLACK_ROOK, BLACK_QUEEN, BLACK_KING
 };
 
+static inline Piece getPiece(Color color, PieceType type) {
+    return (Piece)(color * 6 + type + 1);
+}
+
 static inline PieceType getType(Piece p) {
     if (p == EMPTY) {
         return NO_TYPE;

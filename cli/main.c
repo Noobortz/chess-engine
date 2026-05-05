@@ -2,7 +2,7 @@
 #include <string.h>
 #include "game.h"
 #include "fen.h"
-#include "move_gen.h"
+#include "move_gen_bb.h"
 #include "attack_bb.h"
 #include "notation.h"
 #include "debug.h"
@@ -16,10 +16,12 @@ int main(void) {
 
     printBoard(&game.board);
 
-    Color side = WHITE;
-    //Color side = BLACK;
+    Move moveList[MAX_MOVE_COUNT];
+    int moveCount = 0;
 
-    printInCheck(&game, side);
+    generateMovesBB(&game, moveList, &moveCount);
+
+    printMoveList(moveList, moveCount);
 
     return 0;
 }

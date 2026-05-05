@@ -1,5 +1,5 @@
-#ifndef GEN_MOVE_H
-#define GEN_MOVE_H
+#ifndef MOVE_GEN_H
+#define MOVE_GEN_H
 
 #define MAX_MOVE_COUNT 256
 #define MAX_PIECE_TYPE 6
@@ -22,14 +22,14 @@ extern const int kingDirs[8];
 extern const int dirCount[MAX_PIECE_TYPE];
 extern const int* pieceDirs[MAX_PIECE_TYPE];
 
-static inline bool isOnBoard(Square sq) {
-    return sq >= 0 && sq < 64;
-}
-
 bool canSlide(Square sq, int dir);
 bool isValidKnightJump(Square from, Square to);
 bool isValidKingStep(Square from, Square to);
 
 int generateMoves(Game *g, Move moveList[]);
+
+static inline bool isOnBoard(Square sq) {
+    return sq >= 0 && sq < 64;
+}
 
 #endif
