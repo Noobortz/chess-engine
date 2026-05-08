@@ -11,8 +11,40 @@ Bitboard pawnAttacks[2][64];
 static void initPawnAttacks(void);
 static void initKnightAttacks(void);
 static void initKingAttacks(void);
-static Bitboard rookAttacks(Square sq, Bitboard occupancy);
-static Bitboard bishopAttacks(Square sq, Bitboard occupancy);
+
+
+bool isSquareAttackedBB(const Game *g, Square sq, Color bySide) {
+    Bitboard occ = g->board.occupancies[BOTH];
+
+    Bitboard pawns   = g->board.bitboards[bitboardIndex(bySide, PAWN)];
+    Bitboard knights = g->board.bitboards[bitboardIndex(bySide, KNIGHT)];
+    Bitboard kings   = g->board.bitboards[bitboardIndex(bySide, KING)];
+    Bitboard rooks   = g->board.bitboards[bitboardIndex(bySide, ROOK)];
+    Bitboard bishops = g->board.bitboards[bitboardIndex(bySide, BISHOP)];
+    Bitboard queens  = g->board.bitboards[bitboardIndex(bySide, QUEEN)];
+
+    if (pawnAttacks[flipColor(bySide)][sq] & pawns) {
+        return true;
+    }
+
+    if (knightAttacks[sq] & knights) {
+        return true;
+    }
+
+    if (kingAttacks[sq] & kings) {
+        return true;
+    }
+
+    if (rookAttacks(sq, occ) & (rooks | queens)) {
+        return true;
+    }
+
+    if (bishopAttacks(sq, occ) & (bishops | queens)) {
+        return true;
+    }
+
+    return false;
+}
 
 
 void initAttackTables(void) {
@@ -132,41 +164,7 @@ static void initKingAttacks(void) {
 }
 
 
-bool isSquareAttackedBB(const Game *g, Square sq, Color bySide) {
-    Bitboard occ = g->board.occupancies[BOTH];
-
-    Bitboard pawns   = g->board.bitboards[bitboardIndex(bySide, PAWN)];
-    Bitboard knights = g->board.bitboards[bitboardIndex(bySide, KNIGHT)];
-    Bitboard kings   = g->board.bitboards[bitboardIndex(bySide, KING)];
-    Bitboard rooks   = g->board.bitboards[bitboardIndex(bySide, ROOK)];
-    Bitboard bishops = g->board.bitboards[bitboardIndex(bySide, BISHOP)];
-    Bitboard queens  = g->board.bitboards[bitboardIndex(bySide, QUEEN)];
-
-    if (pawnAttacks[flipColor(bySide)][sq] & pawns) {
-        return true;
-    }
-
-    if (knightAttacks[sq] & knights) {
-        return true;
-    }
-
-    if (kingAttacks[sq] & kings) {
-        return true;
-    }
-
-    if (rookAttacks(sq, occ) & (rooks | queens)) {
-        return true;
-    }
-
-    if (bishopAttacks(sq, occ) & (bishops | queens)) {
-        return true;
-    }
-
-    return false;
-}
-
-
-static Bitboard rookAttacks(Square sq, Bitboard occupancy) {
+Bitboard rookAttacks(Square sq, Bitboard occupancy) {
     int rookOffsets[4][2] = {
         {1, 0}, {-1, 0},
         {0, 1}, {0, -1}
@@ -190,7 +188,7 @@ static Bitboard rookAttacks(Square sq, Bitboard occupancy) {
 
             attacks |= step;
 
-            if ((occupancy & step)) {
+            if (occupancy & step) {
                 break;
             }
 
@@ -203,7 +201,7 @@ static Bitboard rookAttacks(Square sq, Bitboard occupancy) {
 }
 
 
-static Bitboard bishopAttacks(Square sq, Bitboard occupancy) {
+Bitboard bishopAttacks(Square sq, Bitboard occupancy) {
     int bishopOffsets[4][2] = {
         {1,  1}, {-1, -1},
         {1, -1}, {-1,  1}

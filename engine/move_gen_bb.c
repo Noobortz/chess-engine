@@ -6,8 +6,9 @@
 
 static int filterMovesBB(Game *g, Move moveList[], const Move pseudoMoveList[], int pseudoMoveCount);
 
-static void generateJumpMovesBB(const Game *g, Move moveList[], Color color, PieceType type, int *moveCount);
-static void generateCastlingMoves(const Game *g, Move moveList[], Color color, PieceType type, int *moveCount);
+static void generateSlidingMoves(const Game *g, Move moveList[], Color side, PieceType type, int *moveCount);
+static void generateJumpMovesBB(const Game *g, Move moveList[], Color side, PieceType type, int *moveCount);
+static void generateCastlingMovesBB(const Game *g, Move moveList[], Color side, int *moveCount);
 
 
 void generateMovesBB(Game *g, Move moveList[], int *moveCount) {
@@ -16,9 +17,14 @@ void generateMovesBB(Game *g, Move moveList[], int *moveCount) {
 
     Color side = g->turn;
 
+    generateSlidingMoves(g, pseudoMoveList, side, ROOK, &pseudoMoveCount);
+    generateSlidingMoves(g, pseudoMoveList, side, BISHOP, &pseudoMoveCount);
+    generateSlidingMoves(g, pseudoMoveList, side, QUEEN, &pseudoMoveCount);
+
     generateJumpMovesBB(g, pseudoMoveList, side, KNIGHT, &pseudoMoveCount);
     generateJumpMovesBB(g, pseudoMoveList, side, KING, &pseudoMoveCount);
-    generateCastlingMoves(g, pseudoMoveList, side, KING, &pseudoMoveCount);
+
+    generateCastlingMovesBB(g, pseudoMoveList, side, &pseudoMoveCount);
 
     *moveCount = filterMovesBB(g, moveList, pseudoMoveList, pseudoMoveCount);
 }
@@ -44,76 +50,98 @@ static int filterMovesBB(Game *g, Move moveList[], const Move pseudoMoveList[], 
 }
 
 
-/**static void generateSlidingMoves(const Game *g, Move moveList[], Square sq, int *moveCount) {
-    Piece piece = g->board.board[sq];
-    PieceType type = getType(piece);
-    Color color = getColor(piece);
+static void generateSlidingMoves(const Game *g, Move moveList[], Color side, PieceType type, int *moveCount) {
+    Bitboard occ = g->board.occupancies[BOTH];
+    Bitboard ownOcc = g->board.occupancies[side];
 
-    const int *dirs = pieceDirs[type];
-    int dirNum = dirCount[type];
-
-    for (int dirId = 0; dirId < dirNum; dirId++) {
-        Square targetSq = sq;
-
-        while (canSlide(targetSq, dirs[dirId])) {
-            targetSq += dirs[dirId];
-            Piece targetPiece = g->board.board[targetSq];
-
-            if (targetPiece == EMPTY) {
-                Move m = {piece, sq, targetSq, targetPiece, EMPTY, FLAG_NONE};
-                moveList[(*moveCount)++] = m;
-            } else if (getColor(targetPiece) != color) {
-                Move m = {piece, sq, targetSq, targetPiece, EMPTY, FLAG_NONE};
-                moveList[(*moveCount)++] = m;
-                break;
-            } else {
-                break;
-            }
-        }
-    }
-}**/
-
-
-static void generateJumpMovesBB(const Game *g, Move moveList[], Color color, PieceType type, int *moveCount) {
-    Bitboard pieces = g->board.bitboards[bitboardIndex(color, type)];
-
-    Bitboard attacks = 0ULL;
+    Bitboard pieces = g->board.bitboards[bitboardIndex(side, type)];
 
     while (pieces) {
+        Bitboard attacks = 0ULL;
         Square sq = popLSB(&pieces);
 
-        if (type == KNIGHT) {
-            attacks = knightAttacks[sq];
-        } else if (type == KING) {
-            attacks = kingAttacks[sq];
-        } else {
-            return;
+        switch (type) {
+            case ROOK: {
+                attacks = rookAttacks(sq, occ);
+                break;
+            } 
+
+            case BISHOP: {
+                attacks = bishopAttacks(sq, occ);
+                break;
+            } 
+            
+            case QUEEN: {
+                attacks = rookAttacks(sq, occ) | bishopAttacks(sq, occ);
+                break;
+            } 
+            
+            default: {
+                return;
+            }
         }
 
-        attacks &= ~g->board.occupancies[color];
+        attacks &= ~ownOcc;
 
         while (attacks) {
             Square targetSq = popLSB(&attacks);
             Piece targetPiece = g->board.board[targetSq];
 
-            Move m = {getPiece(color, type), sq, targetSq, targetPiece, EMPTY, FLAG_NONE};
+            Move m = {getPiece(side, type), sq, targetSq, targetPiece, EMPTY, FLAG_NONE};
             moveList[(*moveCount)++] = m;
         }
     }
 }
 
 
-static void generateCastlingMoves(const Game *g, Move moveList[], Color color, PieceType type, int *moveCount) {
-    Piece piece = getPiece(color, type);
+static void generateJumpMovesBB(const Game *g, Move moveList[], Color side, PieceType type, int *moveCount) {
+    Bitboard ownOcc = g->board.occupancies[side];
+    Bitboard pieces = g->board.bitboards[bitboardIndex(side, type)];
+
+    while (pieces) {
+        Bitboard attacks = 0ULL;
+        Square sq = popLSB(&pieces);
+
+        switch (type) {
+            case KNIGHT: {
+                attacks = knightAttacks[sq];
+                break;
+            }
+
+            case KING: {
+                attacks = kingAttacks[sq];
+                break;
+            }
+
+            default: {
+                return;
+            }
+        }
+
+        attacks &= ~ownOcc;
+
+        while (attacks) {
+            Square targetSq = popLSB(&attacks);
+            Piece targetPiece = g->board.board[targetSq];
+
+            Move m = {getPiece(side, type), sq, targetSq, targetPiece, EMPTY, FLAG_NONE};
+            moveList[(*moveCount)++] = m;
+        }
+    }
+}
+
+
+static void generateCastlingMovesBB(const Game *g, Move moveList[], Color side, int *moveCount) {
+    Piece piece = getPiece(side, KING);
     Square sq = getLSB(g->board.bitboards[piece]);
 
-    if (color == WHITE) {
+    if (side == WHITE) {
         if ((g->castling & CASTLE_WK)) {
             if (
                 !(g->board.occupancies[BOTH] & ((1ULL << f1) | (1ULL << g1))) &&
-                !isSquareAttackedBB(g, e1, flipColor(color)) &&
-                !isSquareAttackedBB(g, f1, flipColor(color)) &&
-                !isSquareAttackedBB(g, g1, flipColor(color))
+                !isSquareAttackedBB(g, e1, flipColor(side)) &&
+                !isSquareAttackedBB(g, f1, flipColor(side)) &&
+                !isSquareAttackedBB(g, g1, flipColor(side))
                 ) {
                     Move m = {piece, sq, g1, EMPTY, EMPTY, FLAG_CASTLE};
                     moveList[(*moveCount)++] = m;
@@ -123,10 +151,10 @@ static void generateCastlingMoves(const Game *g, Move moveList[], Color color, P
         if (g->castling & CASTLE_WQ) {
             if (
                 !(g->board.occupancies[BOTH] & ((1ULL << b1) | (1ULL << c1) | (1ULL << d1))) &&
-                !isSquareAttackedBB(g, e1, flipColor(color)) &&
-                !isSquareAttackedBB(g, b1, flipColor(color)) &&
-                !isSquareAttackedBB(g, c1, flipColor(color)) &&
-                !isSquareAttackedBB(g, d1, flipColor(color))
+                !isSquareAttackedBB(g, e1, flipColor(side)) &&
+                !isSquareAttackedBB(g, b1, flipColor(side)) &&
+                !isSquareAttackedBB(g, c1, flipColor(side)) &&
+                !isSquareAttackedBB(g, d1, flipColor(side))
             ) {
                 Move m = {piece, sq, c1, EMPTY, EMPTY, FLAG_CASTLE};
                 moveList[(*moveCount)++] = m;
@@ -136,9 +164,9 @@ static void generateCastlingMoves(const Game *g, Move moveList[], Color color, P
         if ((g->castling & CASTLE_BK)) {
             if (
                 !(g->board.occupancies[BOTH] & ((1ULL << f8) | (1ULL << g8))) &&
-                !isSquareAttackedBB(g, e8, flipColor(color)) &&
-                !isSquareAttackedBB(g, f8, flipColor(color)) &&
-                !isSquareAttackedBB(g, g8, flipColor(color))
+                !isSquareAttackedBB(g, e8, flipColor(side)) &&
+                !isSquareAttackedBB(g, f8, flipColor(side)) &&
+                !isSquareAttackedBB(g, g8, flipColor(side))
                 ) {
                     Move m = {piece, sq, g8, EMPTY, EMPTY, FLAG_CASTLE};
                     moveList[(*moveCount)++] = m;
@@ -148,10 +176,10 @@ static void generateCastlingMoves(const Game *g, Move moveList[], Color color, P
         if (g->castling & CASTLE_BQ) {
             if (
                 !(g->board.occupancies[BOTH] & ((1ULL << b8) | (1ULL << c8) | (1ULL << d8))) &&
-                !isSquareAttackedBB(g, e8, flipColor(color)) &&
-                !isSquareAttackedBB(g, b8, flipColor(color)) &&
-                !isSquareAttackedBB(g, c8, flipColor(color)) &&
-                !isSquareAttackedBB(g, d8, flipColor(color))
+                !isSquareAttackedBB(g, e8, flipColor(side)) &&
+                !isSquareAttackedBB(g, b8, flipColor(side)) &&
+                !isSquareAttackedBB(g, c8, flipColor(side)) &&
+                !isSquareAttackedBB(g, d8, flipColor(side))
             ) {
                 Move m = {piece, sq, c8, EMPTY, EMPTY, FLAG_CASTLE};
                 moveList[(*moveCount)++] = m;
@@ -163,11 +191,11 @@ static void generateCastlingMoves(const Game *g, Move moveList[], Color color, P
 /**
 static void generatePawnMoves(const Game *g, Move moveList[], Square sq, int *moveCount) {
     Piece piece = g->board.board[sq];
-    Color color = getColor(piece);
+    Color side = getColor(piece);
 
-    const int dir = pawnForward[color];
+    const int dir = pawnForward[side];
 
-    int startRank = (color == WHITE) ? 1 : 6;
+    int startRank = (side == WHITE) ? 1 : 6;
     int rank = sq / 8;
 
     Square forwardSq = sq + dir;
@@ -185,7 +213,7 @@ static void generatePawnMoves(const Game *g, Move moveList[], Square sq, int *mo
         }
     }
 
-    const int *captureDirs = pawnCaptures[color];
+    const int *captureDirs = pawnCaptures[side];
     int file = sq % 8;
 
     for (int i = 0; i < 2; i++) {
@@ -208,7 +236,7 @@ static void generatePawnMoves(const Game *g, Move moveList[], Square sq, int *mo
 
         if (
             targetPiece != EMPTY &&
-            getColor(targetPiece) != color
+            getColor(targetPiece) != side
         ) {
             addPawnMove(moveList, moveCount, piece, sq, targetSq, targetPiece);
         }
@@ -217,7 +245,7 @@ static void generatePawnMoves(const Game *g, Move moveList[], Square sq, int *mo
             g->enPassantSq != NO_SQUARE &&
             targetSq == g->enPassantSq
         ) {
-            Piece enPassantPawn = (color == WHITE) ? BLACK_PAWN : WHITE_PAWN;
+            Piece enPassantPawn = (side == WHITE) ? BLACK_PAWN : WHITE_PAWN;
             Move m = {piece, sq, targetSq, enPassantPawn, EMPTY, FLAG_ENPASSANT};
             moveList[(*moveCount)++] = m;
         }
@@ -226,9 +254,9 @@ static void generatePawnMoves(const Game *g, Move moveList[], Square sq, int *mo
 
 
 static void addPawnMove(Move moveList[], int *moveCount, Piece piece, Square from, Square to, Piece captured) {
-    Color color = getColor(piece);
+    Color side = getColor(piece);
     int rank = from / 8;
-    int promoRank = (color == WHITE) ? 6 : 1;
+    int promoRank = (side == WHITE) ? 6 : 1;
 
     static const Piece promoPiece[2][4] = {
         {WHITE_KNIGHT, WHITE_BISHOP, WHITE_ROOK, WHITE_QUEEN}, 
@@ -236,7 +264,7 @@ static void addPawnMove(Move moveList[], int *moveCount, Piece piece, Square fro
     };
 
     if (rank == promoRank) {
-        const Piece *promo = promoPiece[color];
+        const Piece *promo = promoPiece[side];
         for (int i = 0; i < 4; i++) {
             Move m = {piece, from, to, captured, promo[i], FLAG_PROMOTION};
             moveList[(*moveCount)++] = m;
@@ -245,38 +273,4 @@ static void addPawnMove(Move moveList[], int *moveCount, Piece piece, Square fro
         Move m = {piece, from, to, captured, EMPTY, FLAG_NONE};
         moveList[(*moveCount)++] = m;
     }
-}
-
-
-static bool isValidCastle(const Game *g, const Move *m, Color side) {
-    if (inCheck(g, side)) {
-        return false;
-    }
-
-    Color oppSide = flipColor(side);
-
-    switch (m->to) {
-        case g1: {
-            return (!isSquareAttacked(g, e1, oppSide) &&
-                    !isSquareAttacked(g, f1, oppSide) &&
-                    !isSquareAttacked(g, g1, oppSide));
-        }
-        case c1: {
-            return (!isSquareAttacked(g, e1, oppSide) &&
-                    !isSquareAttacked(g, d1, oppSide) &&
-                    !isSquareAttacked(g, c1, oppSide));
-        }
-        case g8: {
-            return (!isSquareAttacked(g, e8, oppSide) &&
-                    !isSquareAttacked(g, f8, oppSide) &&
-                    !isSquareAttacked(g, g8, oppSide));
-        }
-        case c8: {
-            return (!isSquareAttacked(g, e8, oppSide) &&
-                    !isSquareAttacked(g, d8, oppSide) &&
-                    !isSquareAttacked(g, c8, oppSide));
-        }
-    }
-
-    return true;
 }**/
