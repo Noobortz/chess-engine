@@ -1,34 +1,45 @@
-#include <stdbool.h>
 #include <stdio.h>
+#include <stdbool.h>
 #include "attack.h"
 #include "game.h"
-#include "move_gen.h"
+#include "bitboard.h"
 
-static bool isAttackedByPawn(const Game *g, Square sq, Color bySide);
-static bool isAttackedByKnight(const Game *g, Square sq, Color bySide);
-static bool isAttackedByKing(const Game *g, Square sq, Color bySide);
-static bool isOrthogonallyAttacked(const Game *g, Square sq, Color bySide);
-static bool isDiagonallyAttacked(const Game *g, Square sq, Color bySide);
+Bitboard knightAttacks[64];
+Bitboard kingAttacks[64];
+Bitboard pawnAttacks[2][64];
+
+static void initPawnAttacks(void);
+static void initKnightAttacks(void);
+static void initKingAttacks(void);
 
 
 bool isSquareAttacked(const Game *g, Square sq, Color bySide) {
-    if (isAttackedByPawn(g, sq, bySide)) {
+    Bitboard occ = g->board.occupancies[BOTH];
+
+    Bitboard pawns   = g->board.bitboards[bitboardIndex(bySide, PAWN)];
+    Bitboard knights = g->board.bitboards[bitboardIndex(bySide, KNIGHT)];
+    Bitboard kings   = g->board.bitboards[bitboardIndex(bySide, KING)];
+    Bitboard rooks   = g->board.bitboards[bitboardIndex(bySide, ROOK)];
+    Bitboard bishops = g->board.bitboards[bitboardIndex(bySide, BISHOP)];
+    Bitboard queens  = g->board.bitboards[bitboardIndex(bySide, QUEEN)];
+
+    if (pawnAttacks[flipColor(bySide)][sq] & pawns) {
         return true;
     }
 
-    if (isAttackedByKnight(g, sq, bySide)) {
+    if (knightAttacks[sq] & knights) {
         return true;
     }
 
-    if (isAttackedByKing(g, sq, bySide)) {
+    if (kingAttacks[sq] & kings) {
         return true;
     }
 
-    if (isOrthogonallyAttacked(g, sq, bySide)) {
+    if (rookAttacks(sq, occ) & (rooks | queens)) {
         return true;
     }
 
-    if (isDiagonallyAttacked(g, sq, bySide)) {
+    if (bishopAttacks(sq, occ) & (bishops | queens)) {
         return true;
     }
 
@@ -36,155 +47,201 @@ bool isSquareAttacked(const Game *g, Square sq, Color bySide) {
 }
 
 
-static bool isAttackedByPawn(const Game *g, Square sq, Color bySide) {
-    const int *captureDirs = pawnCaptures[flipColor(bySide)];
+void initAttackTables(void) {
+    initPawnAttacks();
+    initKnightAttacks();
+    initKingAttacks();
+}
+
+
+static void initPawnAttacks(void) {
+    int whitePawnOffsets[2][2] = {
+        {1, 1}, {1, -1}
+    };
+
+    int blackPawnOffsets[2][2] = {
+        {-1, -1}, {-1, 1}
+    };
+    
+    for (Square sq = a1; sq <= h8; sq++) {
+        int rank = sq / 8;
+        int file = sq % 8;
+
+        Bitboard whiteAttacks = 0ULL;
+        Bitboard blackAttacks = 0ULL;
+
+        for (int i = 0; i < 2; i++) {
+            int newWhiteRank = rank + whitePawnOffsets[i][0];
+            int newWhiteFile = file + whitePawnOffsets[i][1];
+
+            if (
+                (newWhiteRank >= 0 && newWhiteRank < 8) &&
+                (newWhiteFile >= 0 && newWhiteFile < 8)
+            ) {
+                Square targetSq = newWhiteRank * 8 + newWhiteFile;
+                whiteAttacks |= 1ULL << targetSq;
+            }
+        }
+
+        for (int i = 0; i < 2; i++) {
+            int newBlackRank = rank + blackPawnOffsets[i][0];
+            int newBlackFile = file + blackPawnOffsets[i][1];
+
+            if (
+                (newBlackRank >= 0 && newBlackRank < 8) &&
+                (newBlackFile >= 0 && newBlackFile < 8)
+            ) {
+                Square targetSq = newBlackRank * 8 + newBlackFile;
+                blackAttacks |= 1ULL << targetSq;
+            }
+        }
+
+        pawnAttacks[WHITE][sq] = whiteAttacks;
+        pawnAttacks[BLACK][sq] = blackAttacks;
+    }
+}
+
+
+static void initKnightAttacks(void) {
+    int knightOffsets[8][2] = {
+        {2, 1}, {2, -1}, {-2, 1}, {-2, -1},
+        {1, 2}, {1, -2}, {-1, 2}, {-1, -2}
+    };
+    
+    for (Square sq = a1; sq <= h8; sq++) {
+        int rank = sq / 8;
+        int file = sq % 8;
+
+        Bitboard attacks = 0ULL;
+
+        for (int i = 0; i < 8; i++) {
+            int newRank = rank + knightOffsets[i][0];
+            int newFile = file + knightOffsets[i][1];
+
+            if (
+                (newRank >= 0 && newRank < 8) &&
+                (newFile >= 0 && newFile < 8)
+            ) {
+                Square targetSq = newRank * 8 + newFile;
+                attacks |= 1ULL << targetSq;
+            }
+        }
+
+        knightAttacks[sq] = attacks;
+    }
+}
+
+
+static void initKingAttacks(void) {
+    int kingOffsets[8][2] = {
+        { 1,  0}, {-1,  0},
+        { 0,  1}, { 0, -1},
+        { 1,  1}, { 1, -1},
+        {-1,  1}, {-1, -1}
+    };
+    
+    for (Square sq = a1; sq <= h8; sq++) {
+        int rank = sq / 8;
+        int file = sq % 8;
+
+        Bitboard attacks = 0ULL;
+
+        for (int i = 0; i < 8; i++) {
+            int newRank = rank + kingOffsets[i][0];
+            int newFile = file + kingOffsets[i][1];
+
+            if (
+                (newRank >= 0 && newRank < 8) &&
+                (newFile >= 0 && newFile < 8)
+            ) {
+                Square targetSq = newRank * 8 + newFile;
+                attacks |= 1ULL << targetSq;
+            }
+        }
+
+        kingAttacks[sq] = attacks;
+    }
+}
+
+
+Bitboard rookAttacks(Square sq, Bitboard occupancy) {
+    int rookOffsets[4][2] = {
+        {1, 0}, {-1, 0},
+        {0, 1}, {0, -1}
+    };
+
+    int rank = sq / 8;
     int file = sq % 8;
 
-    for (int i = 0; i < 2; i++) {
-        int captureDir = captureDirs[i];
+    Bitboard attacks = 0ULL;
 
-        if (
-            (abs(captureDir) == +7 && file == 0)||
-            (abs(captureDir) == +9 && file == 7)
+    for (int i = 0; i < 4; i++) {
+        int newRank = rank + rookOffsets[i][0];
+        int newFile = file + rookOffsets[i][1];
+
+        while (
+                (newRank >= 0 && newRank < 8) &&
+                (newFile >= 0 && newFile < 8)
         ) {
-            continue;
-        }
+            Square targetSq = newRank * 8 + newFile;
+            Bitboard step = 1ULL << targetSq;
 
-        Square targetSq = sq + captureDir;
+            attacks |= step;
 
-        if (!isOnBoard(targetSq)) {
-            continue;
-        }
-
-        Piece targetPiece = g->board.board[targetSq];
-
-        if (getColor(targetPiece) == bySide &&
-            getType(targetPiece) == PAWN
-        ) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-
-static bool isAttackedByKnight(const Game *g, Square sq, Color bySide) {
-    const int *dirs = knightDirs;
-    const int dirNum = dirCount[KNIGHT];
-
-    for (int i = 0; i < dirNum; i++) {
-        Square targetSq = sq + dirs[i];
-
-        if (!isValidKnightJump(sq, targetSq)) {
-            continue;
-        }
-
-        Piece targetPiece = g->board.board[targetSq];
-
-        if (getColor(targetPiece) == bySide &&
-            getType(targetPiece) == KNIGHT
-        ) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-
-static bool isAttackedByKing(const Game *g, Square sq, Color bySide) {
-    const int *dirs = kingDirs;
-    const int dirNum = dirCount[KING];
-
-    for (int i = 0; i < dirNum; i++) {
-        Square targetSq = sq + dirs[i];
-
-        if (!isValidKingStep(sq, targetSq)) {
-            continue;
-        }
-
-        Piece targetPiece = g->board.board[targetSq];
-
-        if (getColor(targetPiece) == bySide &&
-            getType(targetPiece) == KING
-        ) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-
-static bool isOrthogonallyAttacked(const Game *g, Square sq, Color bySide) {
-    const int *dirs = rookDirs;
-    const int dirNum = dirCount[ROOK];
-
-    for (int i = 0; i < dirNum; i++) {
-        Square targetSq = sq;
-        int dir = dirs[i];
-
-        while (canSlide(targetSq, dir)) {
-            targetSq += dir;
-            Piece targetPiece = g->board.board[targetSq];
-
-            if (targetPiece != EMPTY) {
-                if (getColor(targetPiece) != bySide) {
-                    break;
-                }
-
-                if (getType(targetPiece) == ROOK || getType(targetPiece) == QUEEN) {
-                    return true;
-                } else {
-                    break;
-                } 
+            if (occupancy & step) {
+                break;
             }
+
+            newRank += rookOffsets[i][0];
+            newFile += rookOffsets[i][1];
         }
     }
 
-    return false;
+    return attacks;
 }
 
 
-static bool isDiagonallyAttacked(const Game *g, Square sq, Color bySide) {
-    const int *dirs = bishopDirs;
-    const int dirNum = dirCount[BISHOP];
+Bitboard bishopAttacks(Square sq, Bitboard occupancy) {
+    int bishopOffsets[4][2] = {
+        {1,  1}, {-1, -1},
+        {1, -1}, {-1,  1}
+    };
 
-    for (int i = 0; i < dirNum; i++) {
-        Square targetSq = sq;
-        int dir = dirs[i];
+    int rank = sq / 8;
+    int file = sq % 8;
 
-        while (canSlide(targetSq, dir)) {
-            targetSq += dir;
-            Piece targetPiece = g->board.board[targetSq];
+    Bitboard attacks = 0ULL;
 
-            if (targetPiece != EMPTY) {
-                if (getColor(targetPiece) != bySide) {
-                    break;
-                }
+    for (int i = 0; i < 4; i++) {
+        int newRank = rank + bishopOffsets[i][0];
+        int newFile = file + bishopOffsets[i][1];
 
-                if (getType(targetPiece) == BISHOP || getType(targetPiece) == QUEEN) {
-                    return true;
-                } else {
-                    break;
-                } 
+        while (
+                (newRank >= 0 && newRank < 8) &&
+                (newFile >= 0 && newFile < 8)
+        ) {
+            Square targetSq = newRank * 8 + newFile;
+            Bitboard step = 1ULL << targetSq;
+
+            attacks |= step;
+
+            if ((occupancy & step)) {
+                break;
             }
+
+            newRank += bishopOffsets[i][0];
+            newFile += bishopOffsets[i][1];
         }
     }
 
-    return false;
+    return attacks;
 }
 
 
 bool inCheck(const Game *g, Color side) {
-    Piece king = (side == WHITE) ? WHITE_KING : BLACK_KING;
+    Bitboard kingBB = g->board.bitboards[bitboardIndex(side, KING)];
 
-    for (int i = 0; i < 64; i++) {
-        if (g->board.board[i] == king) {
-            return isSquareAttacked(g, (Square)i, flipColor(side));
-        }
-    }
+    Square targetSq = getLSB(kingBB);
 
-    return false;
+    return isSquareAttacked(g, targetSq, flipColor(side));
 }

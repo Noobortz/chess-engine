@@ -2,9 +2,8 @@
 #include <string.h>
 #include "game.h"
 #include "fen.h"
-#include "move_gen_bb.h"
 #include "move_gen.h"
-#include "attack_bb.h"
+#include "attack.h"
 #include "notation.h"
 #include "debug.h"
 
@@ -14,13 +13,13 @@ int main(void) {
 
     Game game;
     loadGame(&game, PROJECT_ROOT "/saved_games/input.fen");
-
+    
     printBoard(&game.board);
 
     Move moveList[MAX_MOVE_COUNT];
     int moveCount = 0;
 
-    generateMovesBB(&game, moveList, &moveCount);
+    generateMoves(&game, moveList, &moveCount);
 
     printMoveList(moveList, moveCount);
 
