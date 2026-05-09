@@ -14,3 +14,7 @@ build/
 
 # Saved games
 saved_games/
+
+chess_roadmap.txt
+
+stockfish/

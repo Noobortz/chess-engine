@@ -7,7 +7,7 @@
 #include "types.h"
 
 typedef struct {
-    Bitboard bitboards[12];
+    Bitboard bitboards[2][6];
     Bitboard occupancies[3];
     Piece board[64];
 } Board;
@@ -24,9 +24,5 @@ void clearBoard(Board *board);
 void setPiece(Board *b, Square sq, Piece p);
 void removePiece(Board *b, Square sq);
 void initBoard(Board *b);
-
-static inline int bitboardIndex(Color color, PieceType type) {
-    return (int)color * 6 + (int)type;
-}
 
 #endif

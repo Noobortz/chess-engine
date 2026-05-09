@@ -1,16 +1,20 @@
 #include "notation.h"
 #include "piece.h"
 
-const char pieceToASCII[13] = {
-    '.',
-    'P', 'N', 'B', 'R', 'Q', 'K',
-    'p', 'n', 'b', 'r', 'q', 'k'
+const char pieceToASCIITable[2][6] = {
+    {'P', 'N', 'B', 'R', 'Q', 'K'}, 
+    {'p', 'n', 'b', 'r', 'q', 'k'}
 };
 
-const int ASCIIToPiece[256] = {
-    ['.'] = EMPTY, 
-    ['P'] = WHITE_PAWN, ['N'] = WHITE_KNIGHT, ['B'] = WHITE_BISHOP, ['R'] = WHITE_ROOK, ['Q'] = WHITE_QUEEN, ['K'] = WHITE_KING,
-    ['p'] = BLACK_PAWN, ['n'] = BLACK_KNIGHT, ['b'] = BLACK_BISHOP, ['r'] = BLACK_ROOK, ['q'] = BLACK_QUEEN, ['k'] = BLACK_KING,
+const Piece ASCIIToPiece[256] = {
+    ['P'] = {PAWN,   WHITE}, ['p'] = {PAWN,   BLACK},
+    ['N'] = {KNIGHT, WHITE}, ['n'] = {KNIGHT, BLACK},
+    ['B'] = {BISHOP, WHITE}, ['b'] = {BISHOP, BLACK},
+    ['R'] = {ROOK,   WHITE}, ['r'] = {ROOK,   BLACK},
+    ['Q'] = {QUEEN,  WHITE}, ['q'] = {QUEEN,  BLACK},
+    ['K'] = {KING,   WHITE}, ['k'] = {KING,   BLACK},
+    
+    ['.'] = {NO_TYPE, NO_COLOR}, 
 };
 
 const char* squareToASCII[65] = {

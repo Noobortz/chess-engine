@@ -32,8 +32,8 @@ typedef struct {
 void clearGame(Game *g);
 void initGame(Game *g);
 
-bool loadGame(Game *g, char *FENFile);
-bool saveGame(Game *g, char *FENFile);
+bool loadGame(Game *g, const char *FENFile);
+bool saveGame(const Game *g, const char *FENFile);
 
 void makeMove(Game *g, const Move *m);
 void unmakeMove(Game *g);

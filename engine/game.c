@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdbool.h>
 #include <string.h>
 #include "game.h"
@@ -46,30 +47,48 @@ void initGame(Game *g) {
 }
 
 
-bool loadGame(Game *g, char *FENFile) {
-    clearGame(g);
-
+bool loadGame(Game *g, const char *FENFile) {
     if (g == NULL || FENFile == NULL) {
         return false;
     }
 
-    if (!loadFEN(g, FENFile)) {
+    clearGame(g);
+
+    FILE *fp = fopen(FENFile, "r");
+
+    if (fp == NULL) {
         return false;
     }
 
-    memset(g->history, 0, sizeof(g->history));
-    g->ply = 0;
+    char FEN[MAX_FEN_LENGTH];
+    if (fgets(FEN, sizeof(FEN), fp) == NULL) {
+        fclose(fp);
+        return false;
+    }
 
+    cleanString(FEN);
+
+    if (!loadFEN(g, FEN)) {
+        fclose(fp);
+        return false;
+    }
+
+    fclose(fp);
     return true;
 }
 
 
-bool saveGame(Game *g, char *FENFile) {
+bool saveGame(const Game *g, const char *FENFile) {
     if (g == NULL || FENFile == NULL) {
         return false;
     }
 
-    if (!saveFEN(g, FENFile)) {
+    char fen[MAX_FEN_LENGTH];
+    if (!buildFEN(g, fen)) {
+        return false;
+    }
+
+    if (!saveToFile(fen, FENFile)) {
         return false;
     }
 
@@ -86,7 +105,7 @@ void makeMove(Game *g, const Move *m) {
 
     removePiece(&g->board, m->from);
 
-    if (m->captured != EMPTY) {
+    if (!isNoPiece(m->captured)) {
         handleCapture(g, m);
     }
     
@@ -124,7 +143,7 @@ static void saveUndo(const Game *g, const Move *m, Undo *u) {
 
 static void handleCapture(Game *g, const Move *m) {
     if (m->flags & FLAG_ENPASSANT) {
-        removePiece(&g->board, (getColor(m->piece) == WHITE) ? (m->to - 8) : (m->to + 8));
+        removePiece(&g->board, (m->piece.color == WHITE) ? (m->to - 8) : (m->to + 8));
     } else {
         removePiece(&g->board, m->to);
     }
@@ -135,22 +154,22 @@ static void handleCastling(Game *g, const Move *m) {
     switch (m->to) {
         case g1: {
             removePiece(&g->board, h1);
-            setPiece(&g->board, f1, WHITE_ROOK);
+            setPiece(&g->board, f1, (Piece){ROOK, WHITE});
             break;
         }
         case c1: {
             removePiece(&g->board, a1);
-            setPiece(&g->board, d1, WHITE_ROOK);
+            setPiece(&g->board, d1, (Piece){ROOK, WHITE});
             break;
         }
         case g8: {
             removePiece(&g->board, h8);
-            setPiece(&g->board, f8, BLACK_ROOK);
+            setPiece(&g->board, f8, (Piece){ROOK, BLACK});
             break;
         }
         case c8: {
             removePiece(&g->board, a8);
-            setPiece(&g->board, d8, BLACK_ROOK);
+            setPiece(&g->board, d8, (Piece){ROOK, BLACK});
             break;
         }
         default: {
@@ -161,7 +180,7 @@ static void handleCastling(Game *g, const Move *m) {
 
 
 static void updateClocks(Game *g, const Move *m) {
-    if (m->piece == WHITE_PAWN || m->piece == BLACK_PAWN || m->captured != EMPTY) {
+    if (m->piece.type == PAWN || !isNoPiece(m->captured)) {
         g->halfmove = 0;
     } else {
         g->halfmove++;
@@ -174,28 +193,31 @@ static void updateClocks(Game *g, const Move *m) {
 
 
 static void updateCastlingRights(Game *g, const Move *m) {
-    if (m->piece == WHITE_KING) {
-        g->castling &= ~(CASTLE_WK | CASTLE_WQ);
-    }
+    if (m->piece.type == KING) {
+        if (m->piece.color == WHITE) {
+            g->castling &= ~(CASTLE_WK | CASTLE_WQ);
+        }
 
-    if (m->from == h1 || m->to == h1) {
-        g->castling &= ~(CASTLE_WK);
+        if (m->piece.color == BLACK) {
+            g->castling &= ~(CASTLE_BK | CASTLE_BQ);
+        }
     }
+    else if (m->piece.type == ROOK || m->captured.type == ROOK){
+        if (m->from == h1 || m->to == h1) {
+            g->castling &= ~(CASTLE_WK);
+        }
 
-    if (m->from == a1 || m->to == a1) {
-        g->castling &= ~(CASTLE_WQ);
-    }
+        if (m->from == a1 || m->to == a1) {
+            g->castling &= ~(CASTLE_WQ);
+        }
 
-    if (m->piece == BLACK_KING) {
-        g->castling &= ~(CASTLE_BK | CASTLE_BQ);
-    }
+        if (m->from == h8 || m->to == h8) {
+            g->castling &= ~(CASTLE_BK);
+        }
 
-    if (m->from == h8 || m->to == h8) {
-        g->castling &= ~(CASTLE_BK);
-    }
-
-    if (m->from == a8 || m->to == a8) {
-        g->castling &= ~(CASTLE_BQ);
+        if (m->from == a8 || m->to == a8) {
+            g->castling &= ~(CASTLE_BQ);
+        }
     }
 }
 
@@ -207,7 +229,7 @@ void unmakeMove(Game *g) {
 
     const Undo *prev = &g->history[--g->ply];
 
-    g->turn ^= 1ULL;
+    g->turn = flipColor(g->turn);
 
     if (prev->move.flags & FLAG_CASTLE) {
         revertCastling(g, prev);
@@ -216,7 +238,7 @@ void unmakeMove(Game *g) {
         setPiece(&g->board, prev->move.from, prev->move.piece);
     }
 
-    if (prev->move.captured != EMPTY) {
+    if (!isNoPiece(prev->move.captured)) {
         revertCapture(g, prev);
     }
 
@@ -228,34 +250,34 @@ static void revertCastling(Game *g, const Undo *prev) {
     switch (prev->move.to) {
         case g1: {
             removePiece(&g->board, g1);
-            setPiece(&g->board, e1, WHITE_KING);
+            setPiece(&g->board, e1, (Piece){KING, WHITE});
 
             removePiece(&g->board, f1);
-            setPiece(&g->board, h1, WHITE_ROOK);
+            setPiece(&g->board, h1, (Piece){ROOK, WHITE});
             break;
         }
         case c1: {
             removePiece(&g->board, c1);
-            setPiece(&g->board, e1, WHITE_KING);
+            setPiece(&g->board, e1, (Piece){KING, WHITE});
 
             removePiece(&g->board, d1);
-            setPiece(&g->board, a1, WHITE_ROOK);
+            setPiece(&g->board, a1, (Piece){ROOK, WHITE});
             break;
         }
         case g8: {
             removePiece(&g->board, g8);
-            setPiece(&g->board, e8, BLACK_KING);
+            setPiece(&g->board, e8, (Piece){KING, BLACK});
 
             removePiece(&g->board, f8);
-            setPiece(&g->board, h8, BLACK_ROOK);
+            setPiece(&g->board, h8, (Piece){ROOK, BLACK});
             break;
         }
         case c8: {
             removePiece(&g->board, c8);
-            setPiece(&g->board, e8, BLACK_KING);
+            setPiece(&g->board, e8, (Piece){KING, BLACK});
 
             removePiece(&g->board, d8);
-            setPiece(&g->board, a8, BLACK_ROOK);
+            setPiece(&g->board, a8, (Piece){ROOK, BLACK});
             break;
         }
         default: {
@@ -267,7 +289,7 @@ static void revertCastling(Game *g, const Undo *prev) {
 
 static void revertCapture(Game *g, const Undo *prev) {
     if (prev->move.flags & FLAG_ENPASSANT) {
-        Square sq = (getColor(prev->move.piece) == WHITE) ? (prev->move.to - 8) : (prev->move.to + 8);
+        Square sq = (prev->move.piece.color == WHITE) ? (prev->move.to - 8) : (prev->move.to + 8);
 
         setPiece(&g->board, sq, prev->move.captured);
     } else {

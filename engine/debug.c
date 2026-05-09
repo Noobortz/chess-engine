@@ -10,7 +10,7 @@ void printBoard(const Board *b) {
         printf("%d  ", rank + 1);
         for (int file = 0; file < 8; file++) {
             Square sq = rank * 8 + file;
-            printf("%c ", pieceToASCII[b->board[sq]]);
+            printf("%c ", pieceToASCII(b->board[sq]));
         }
         putchar('\n');
     }
@@ -40,9 +40,11 @@ void printBitboard(Bitboard bb) {
 void printAllBitboards(const Game *g) {
     printf("PIECES: \n");
 
-    for (int i = 0; i < 12; i++) {
-        printf("%c: \n", pieceToASCII[i + 1]);
-        printBitboard(g->board.bitboards[i]);
+    for (int i = 0; i < 2; i++) {
+        for (int j = 0; j < 6; j++) {
+            printf("%c: \n", pieceToASCII((Piece){j, i}));
+            printBitboard(g->board.bitboards[i][j]);
+        }
     }
 
     printf("OCCUPANCIES: \n");
@@ -91,11 +93,11 @@ void printState(const Game *g) {
 
 void printMove(const Move *m) {
     printf("%c, %s, %s, %c, %c, %d\n", 
-        pieceToASCII[m->piece], 
+        pieceToASCII(m->piece), 
         squareToASCII[m->from], 
         squareToASCII[m->to], 
-        pieceToASCII[m->captured], 
-        pieceToASCII[m->promotion], 
+        pieceToASCII(m->captured), 
+        pieceToASCII(m->promotion), 
         m->flags
     );
 }
@@ -105,14 +107,14 @@ void printMoveList(const Move *moveList, int moveCount) {
     for (int i = 0; i < moveCount; i++) {
         Move m = moveList[i];
 
-        printf("%d. %c%s ", i + 1, pieceToASCII[m.piece], squareToASCII[m.to]);
+        printf("%d. %c%s ", i + 1, pieceToASCII(m.piece), squareToASCII[m.to]);
 
-        if (m.captured != EMPTY) {
-            printf("%c ", pieceToASCII[m.captured]);
+        if (!isNoPiece(m.captured)) {
+            printf("%c ", pieceToASCII(m.captured));
         }
 
         if (m.flags == FLAG_PROMOTION) {
-            printf("%c ", pieceToASCII[m.promotion]);
+            printf("%c ", pieceToASCII(m.promotion));
         }
 
         putchar('\n');
