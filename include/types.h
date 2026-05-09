@@ -3,6 +3,8 @@
 
 #include <stdint.h>
 
+typedef uint64_t Bitboard;
+
 typedef int Square;
 enum {
     a1, b1, c1, d1, e1, f1, g1, h1, 
@@ -21,8 +23,6 @@ typedef enum {
 } PieceType;
 
 typedef enum {WHITE, BLACK, BOTH, NO_COLOR} Color;
-
-typedef uint64_t Bitboard;
 
 static inline Color flipColor(Color c) {
     return c ^ 1;

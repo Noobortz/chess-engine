@@ -16,12 +16,12 @@ static void initKingAttacks(void);
 bool isSquareAttacked(const Game *g, Square sq, Color bySide) {
     Bitboard occ = g->board.occupancies[BOTH];
 
-    Bitboard pawns   = g->board.bitboards[bitboardIndex(bySide, PAWN)];
-    Bitboard knights = g->board.bitboards[bitboardIndex(bySide, KNIGHT)];
-    Bitboard kings   = g->board.bitboards[bitboardIndex(bySide, KING)];
-    Bitboard rooks   = g->board.bitboards[bitboardIndex(bySide, ROOK)];
-    Bitboard bishops = g->board.bitboards[bitboardIndex(bySide, BISHOP)];
-    Bitboard queens  = g->board.bitboards[bitboardIndex(bySide, QUEEN)];
+    Bitboard pawns   = g->board.bitboards[bySide][PAWN];
+    Bitboard knights = g->board.bitboards[bySide][KNIGHT];
+    Bitboard kings   = g->board.bitboards[bySide][KING];
+    Bitboard rooks   = g->board.bitboards[bySide][ROOK];
+    Bitboard bishops = g->board.bitboards[bySide][BISHOP];
+    Bitboard queens  = g->board.bitboards[bySide][QUEEN];
 
     if (pawnAttacks[flipColor(bySide)][sq] & pawns) {
         return true;
@@ -239,7 +239,7 @@ Bitboard bishopAttacks(Square sq, Bitboard occupancy) {
 
 
 bool inCheck(const Game *g, Color side) {
-    Bitboard kingBB = g->board.bitboards[bitboardIndex(side, KING)];
+    Bitboard kingBB = g->board.bitboards[side][KING];
 
     Square targetSq = getLSB(kingBB);
 

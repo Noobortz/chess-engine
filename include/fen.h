@@ -9,6 +9,5 @@
 
 bool saveFEN(const Game *g, const char *FENFile);
 bool loadFEN(Game *g, const char *FENFile);
-void cleanString(char *str);
 
 #endif

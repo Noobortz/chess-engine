@@ -2,17 +2,19 @@
 #define NOTATION_H
 
 #include "types.h"
+#include "piece.h"
 
-extern const char pieceToASCII[13];
-extern const int ASCIIToPiece[256];
+extern const Piece ASCIIToPiece[256];
 extern const char* squareToASCII[65];
 
-/**static inline int getFile(Square sq) {
-    return 'a' + (sq % 8);
-}
+extern const char pieceToASCIITable[2][6];
 
-static inline int getRank(Square sq) {
-    return (sq / 8) + 1;
-}**/
+static inline char pieceToASCII(Piece p) {
+    if (isNoPiece(p)) {
+        return '.';
+    }
+
+    return pieceToASCIITable[p.color][p.type];
+}
 
 #endif

@@ -25,6 +25,8 @@ static bool validateEnPassant(Game *g, const char *str);
 static bool validateHalfmove(Game *g, const char *str);
 static bool validateFullmove(Game *g, const char *str);
 
+static void cleanString(char *str);
+
 
 bool saveFEN(const Game *g, const char *FENFile) {
     if (g == NULL || FENFile == NULL) {
@@ -84,12 +86,12 @@ static void extractPiecePlacement(const Board *b, char *piecePlacement) {
             Square sq = rank * 8 + file;
             Piece p = b->board[sq];
             
-            if (p < EMPTY) { 
+            if (!isNoPiece(p)) { 
                 if (emptyCount > 0) {
                     piecePlacement[i++] = '0' + (char)emptyCount;
                     emptyCount = 0;
                 }
-                piecePlacement[i++] = pieceToASCII[p];
+                piecePlacement[i++] = pieceToASCII(p);
             } else {
                 emptyCount++;
             }
@@ -461,7 +463,7 @@ static bool validateFullmove(Game *g, const char *str) {
 }
 
 
-void cleanString(char *str) {
+static void cleanString(char *str) {
     if (str == NULL) {
         return;
     }
