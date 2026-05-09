@@ -12,11 +12,5 @@ build/
 # Visual Studio Code
 .vscode/
 
-# CMake
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-
 # Saved games
 saved_games/

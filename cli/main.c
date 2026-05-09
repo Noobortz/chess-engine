@@ -13,12 +13,12 @@ int main(void) {
     printf("Chess engine starting...\n\n");
 
     Game game;
-    loadGame(&game, "./saved_games/input.fen");
+    loadGame(&game, PROJECT_ROOT "/saved_games/input.fen");
+
+    printBoard(&game.board);
 
     Move moveList[MAX_MOVE_COUNT];
     int moveCount = 0;
-
-    printBoard(&game.board);
 
     generateMovesBB(&game, moveList, &moveCount);
 

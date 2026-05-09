@@ -37,6 +37,26 @@ void printBitboard(Bitboard bb) {
 }
 
 
+void printAllBitboards(const Game *g) {
+    printf("PIECES: \n");
+
+    for (int i = 0; i < 12; i++) {
+        printf("%c: \n", pieceToASCII[i + 1]);
+        printBitboard(g->board.bitboards[i]);
+    }
+
+    printf("OCCUPANCIES: \n");
+    printf("WHITE: \n");
+    printBitboard(g->board.occupancies[WHITE]);
+
+    printf("BLACK: \n");
+    printBitboard(g->board.occupancies[BLACK]);
+
+    printf("BOTH: \n");
+    printBitboard(g->board.occupancies[BOTH]);
+}
+
+
 void printState(const Game *g) {
     printf("%c ", (g->turn == WHITE) ? 'w' : 'b');
     
@@ -66,6 +86,18 @@ void printState(const Game *g) {
     printf("%d ", g->halfmove);
     printf("%d\n", g->fullmove);
     putchar('\n');
+}
+
+
+void printMove(const Move *m) {
+    printf("%c, %s, %s, %c, %c, %d\n", 
+        pieceToASCII[m->piece], 
+        squareToASCII[m->from], 
+        squareToASCII[m->to], 
+        pieceToASCII[m->captured], 
+        pieceToASCII[m->promotion], 
+        m->flags
+    );
 }
 
 

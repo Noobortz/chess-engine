@@ -47,6 +47,8 @@ void initGame(Game *g) {
 
 
 bool loadGame(Game *g, char *FENFile) {
+    clearGame(g);
+
     if (g == NULL || FENFile == NULL) {
         return false;
     }

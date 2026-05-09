@@ -1,13 +1,16 @@
 #ifndef DEBUG_H
 #define DEBUG_H
 
+#include <stdio.h>
 #include "game.h"
 #include "attack_bb.h"
 #include "notation.h"
 
 void printBoard(const Board *b);
 void printBitboard(Bitboard bb);
+void printAllBitboards(const Game *g);
 void printState(const Game *g);
+void printMove(const Move *m);
 void printMoveList(const Move *moveList, int moveCount);
 
 static inline void printIsAttacked(const Game *g, Square sq, Color bySide) {

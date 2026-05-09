@@ -18,7 +18,7 @@ static inline PieceType getType(Piece p) {
     if (p == EMPTY) {
         return NO_TYPE;
     } else {
-        return (p - 1) % 6;
+        return (PieceType)((p - 1) % 6);
     }
 }
 
