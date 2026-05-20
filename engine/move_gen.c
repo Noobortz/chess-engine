@@ -4,14 +4,14 @@
 #include "attack.h"
 #include "bitboard.h"
 
-static void filterMoves(Game *g, Move moveList[], int *moveCount, const Move pseudoMoveList[], int pseudoMoveCount);
+static int filterMoves(Game *g, Move moveList[], const Move pseudoMoveList[], int pseudoMoveCount);
 
-static void generateKnight(const Game *g, Move moveList[], int *moveCount, Color side);
-static void generateKing  (const Game *g, Move moveList[], int *moveCount, Color side);
-static void generateRook  (const Game *g, Move moveList[], int *moveCount, Color side);
-static void generateBishop(const Game *g, Move moveList[], int *moveCount, Color side);
-static void generateQueen (const Game *g, Move moveList[], int *moveCount, Color side);
 static void generatePawn  (const Game *g, Move moveList[], int *moveCount, Color side);
+static void generateKnight(const Game *g, Move moveList[], int *moveCount, Color side);
+static void generateBishop(const Game *g, Move moveList[], int *moveCount, Color side);
+static void generateRook  (const Game *g, Move moveList[], int *moveCount, Color side);
+static void generateQueen (const Game *g, Move moveList[], int *moveCount, Color side);
+static void generateKing  (const Game *g, Move moveList[], int *moveCount, Color side);
 
 static void generateSliding(const Game *g, Move moveList[], int *moveCount, Color side, PieceType type);
 static void generateJump(const Game *g, Move moveList[], int *moveCount, Color side, PieceType type);
@@ -20,38 +20,45 @@ static void generateCastling(const Game *g, Move moveList[], int *moveCount, Col
 static void addPromotion(Move moveList[], int *moveCount, Color side, Square from, Square to, Piece captured);
 
 
-void generateMoves(Game *g, Move moveList[], int *moveCount) {
+int generateMoves(Game *g, Move moveList[]) {
+    int moveCount = 0;
+
     Move pseudoMoveList[MAX_MOVE_COUNT];
     int pseudoMoveCount = 0;
 
     Color side = g->turn;
 
-    generateKnight(g, pseudoMoveList, &pseudoMoveCount, side);
-    generateKing  (g, pseudoMoveList, &pseudoMoveCount, side);
-    generateRook  (g, pseudoMoveList, &pseudoMoveCount, side);
-    generateBishop(g, pseudoMoveList, &pseudoMoveCount, side);
-    generateQueen (g, pseudoMoveList, &pseudoMoveCount, side);
     generatePawn  (g, pseudoMoveList, &pseudoMoveCount, side);
+    generateKnight(g, pseudoMoveList, &pseudoMoveCount, side);
+    generateBishop(g, pseudoMoveList, &pseudoMoveCount, side);
+    generateRook  (g, pseudoMoveList, &pseudoMoveCount, side);
+    generateQueen (g, pseudoMoveList, &pseudoMoveCount, side);
+    generateKing  (g, pseudoMoveList, &pseudoMoveCount, side);
 
     generateCastling(g, pseudoMoveList, &pseudoMoveCount, side);
 
-    filterMoves(g, moveList, moveCount, pseudoMoveList, pseudoMoveCount);
+    moveCount = filterMoves(g, moveList, pseudoMoveList, pseudoMoveCount);
+
+    return moveCount;
 }
 
 
-static void filterMoves(Game *g, Move moveList[], int *moveCount, const Move pseudoMoveList[], int pseudoMoveCount) {
+static int filterMoves(Game *g, Move moveList[], const Move pseudoMoveList[], int pseudoMoveCount) {
     Color side = g->turn;
+    int moveCount = 0;
 
     for (int i = 0; i < pseudoMoveCount; i++) {
         const Move *m = &pseudoMoveList[i];
         makeMove(g, m);
 
         if (!inCheck(g, side)) {
-            moveList[(*moveCount)++] = *m;
+            moveList[moveCount++] = *m;
         }
 
         unmakeMove(g);
     }
+
+    return moveCount;
 }
 
 
@@ -60,8 +67,8 @@ static void generateKnight(const Game *g, Move moveList[], int *moveCount, Color
 }
 
 
-static void generateKing(const Game *g, Move moveList[], int *moveCount, Color side) {
-    generateJump(g, moveList, moveCount, side, KING);
+static void generateBishop(const Game *g, Move moveList[], int *moveCount, Color side) {
+    generateSliding(g, moveList, moveCount, side, BISHOP);
 }
 
 
@@ -70,13 +77,13 @@ static void generateRook(const Game *g, Move moveList[], int *moveCount, Color s
 }
 
 
-static void generateBishop(const Game *g, Move moveList[], int *moveCount, Color side) {
-    generateSliding(g, moveList, moveCount, side, BISHOP);
+static void generateQueen(const Game *g, Move moveList[], int *moveCount, Color side) {
+    generateSliding(g, moveList, moveCount, side, QUEEN);
 }
 
 
-static void generateQueen(const Game *g, Move moveList[], int *moveCount, Color side) {
-    generateSliding(g, moveList, moveCount, side, QUEEN);
+static void generateKing(const Game *g, Move moveList[], int *moveCount, Color side) {
+    generateJump(g, moveList, moveCount, side, KING);
 }
 
 
@@ -114,64 +121,6 @@ static void generateJump(const Game *g, Move moveList[], int *moveCount, Color s
 
             Move m = {p, sq, targetSq, targetPiece, NO_PIECE, FLAG_NONE};
             moveList[(*moveCount)++] = m;
-        }
-    }
-}
-
-
-static void generateCastling(const Game *g, Move moveList[], int *moveCount, Color side) {
-    Piece p = (Piece){KING, side};
-    Square sq = getLSB(g->board.bitboards[side][KING]);
-
-    if (side == WHITE) {
-        if ((g->castling & CASTLE_WK)) {
-            if (
-                !(g->board.occupancies[BOTH] & ((1ULL << f1) | (1ULL << g1))) &&
-                !isSquareAttacked(g, e1, flipColor(side)) &&
-                !isSquareAttacked(g, f1, flipColor(side)) &&
-                !isSquareAttacked(g, g1, flipColor(side))
-                ) {
-                    Move m = {p, sq, g1, NO_PIECE, NO_PIECE, FLAG_CASTLE};
-                    moveList[(*moveCount)++] = m;
-            } 
-        }
-        
-        if (g->castling & CASTLE_WQ) {
-            if (
-                !(g->board.occupancies[BOTH] & ((1ULL << b1) | (1ULL << c1) | (1ULL << d1))) &&
-                !isSquareAttacked(g, e1, flipColor(side)) &&
-                !isSquareAttacked(g, b1, flipColor(side)) &&
-                !isSquareAttacked(g, c1, flipColor(side)) &&
-                !isSquareAttacked(g, d1, flipColor(side))
-            ) {
-                Move m = {p, sq, c1, NO_PIECE, NO_PIECE, FLAG_CASTLE};
-                moveList[(*moveCount)++] = m;
-            }
-        }
-    } else if (g->turn == BLACK) {
-        if ((g->castling & CASTLE_BK)) {
-            if (
-                !(g->board.occupancies[BOTH] & ((1ULL << f8) | (1ULL << g8))) &&
-                !isSquareAttacked(g, e8, flipColor(side)) &&
-                !isSquareAttacked(g, f8, flipColor(side)) &&
-                !isSquareAttacked(g, g8, flipColor(side))
-                ) {
-                    Move m = {p, sq, g8, NO_PIECE, NO_PIECE, FLAG_CASTLE};
-                    moveList[(*moveCount)++] = m;
-            } 
-        }
-        
-        if (g->castling & CASTLE_BQ) {
-            if (
-                !(g->board.occupancies[BOTH] & ((1ULL << b8) | (1ULL << c8) | (1ULL << d8))) &&
-                !isSquareAttacked(g, e8, flipColor(side)) &&
-                !isSquareAttacked(g, b8, flipColor(side)) &&
-                !isSquareAttacked(g, c8, flipColor(side)) &&
-                !isSquareAttacked(g, d8, flipColor(side))
-            ) {
-                Move m = {p, sq, c8, NO_PIECE, NO_PIECE, FLAG_CASTLE};
-                moveList[(*moveCount)++] = m;
-            }
         }
     }
 }
@@ -218,6 +167,62 @@ static void generateSliding(const Game *g, Move moveList[], int *moveCount, Colo
 
             Move m = {p, sq, targetSq, targetPiece, NO_PIECE, FLAG_NONE};
             moveList[(*moveCount)++] = m;
+        }
+    }
+}
+
+
+static void generateCastling(const Game *g, Move moveList[], int *moveCount, Color side) {
+    Piece p = (Piece){KING, side};
+    Square sq = getLSB(g->board.bitboards[side][KING]);
+
+    if (side == WHITE) {
+        if ((g->castling & CASTLE_WK)) {
+            if (
+                !(g->board.occupancies[BOTH] & ((1ULL << f1) | (1ULL << g1))) &&
+                !isSquareAttacked(g, e1, flipColor(side)) &&
+                !isSquareAttacked(g, f1, flipColor(side)) &&
+                !isSquareAttacked(g, g1, flipColor(side))
+                ) {
+                    Move m = {p, sq, g1, NO_PIECE, NO_PIECE, FLAG_CASTLE};
+                    moveList[(*moveCount)++] = m;
+            } 
+        }
+        
+        if (g->castling & CASTLE_WQ) {
+            if (
+                !(g->board.occupancies[BOTH] & ((1ULL << b1) | (1ULL << c1) | (1ULL << d1))) &&
+                !isSquareAttacked(g, e1, flipColor(side)) &&
+                !isSquareAttacked(g, d1, flipColor(side)) &&
+                !isSquareAttacked(g, c1, flipColor(side))
+            ) {
+                Move m = {p, sq, c1, NO_PIECE, NO_PIECE, FLAG_CASTLE};
+                moveList[(*moveCount)++] = m;
+            }
+        }
+    } else if (g->turn == BLACK) {
+        if ((g->castling & CASTLE_BK)) {
+            if (
+                !(g->board.occupancies[BOTH] & ((1ULL << f8) | (1ULL << g8))) &&
+                !isSquareAttacked(g, e8, flipColor(side)) &&
+                !isSquareAttacked(g, f8, flipColor(side)) &&
+                !isSquareAttacked(g, g8, flipColor(side))
+                ) {
+                    Move m = {p, sq, g8, NO_PIECE, NO_PIECE, FLAG_CASTLE};
+                    moveList[(*moveCount)++] = m;
+            } 
+        }
+        
+        if (g->castling & CASTLE_BQ) {
+            if (
+                !(g->board.occupancies[BOTH] & ((1ULL << b8) | (1ULL << c8) | (1ULL << d8))) &&
+                !isSquareAttacked(g, e8, flipColor(side)) &&
+                !isSquareAttacked(g, d8, flipColor(side)) &&
+                !isSquareAttacked(g, c8, flipColor(side))
+            ) {
+                Move m = {p, sq, c8, NO_PIECE, NO_PIECE, FLAG_CASTLE};
+                moveList[(*moveCount)++] = m;
+            }
         }
     }
 }
@@ -298,7 +303,7 @@ static void addPromotion(Move moveList[], int *moveCount, Color side, Square fro
     Piece p = (Piece){PAWN, side};
 
     static const PieceType promoPieceType[4] = {
-        KNIGHT, BISHOP, ROOK, QUEEN
+        QUEEN, ROOK, BISHOP, KNIGHT
     };
 
     for (int i = 0; i < 4; i++) {

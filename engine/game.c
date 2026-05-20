@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdbool.h>
 #include <string.h>
 #include "game.h"
@@ -46,30 +47,48 @@ void initGame(Game *g) {
 }
 
 
-bool loadGame(Game *g, char *FENFile) {
-    clearGame(g);
-
+bool loadGame(Game *g, const char *FENFile) {
     if (g == NULL || FENFile == NULL) {
         return false;
     }
 
-    if (!loadFEN(g, FENFile)) {
+    clearGame(g);
+
+    FILE *fp = fopen(FENFile, "r");
+
+    if (fp == NULL) {
         return false;
     }
 
-    memset(g->history, 0, sizeof(g->history));
-    g->ply = 0;
+    char FEN[MAX_FEN_LENGTH];
+    if (fgets(FEN, sizeof(FEN), fp) == NULL) {
+        fclose(fp);
+        return false;
+    }
 
+    cleanString(FEN);
+
+    if (!loadFEN(g, FEN)) {
+        fclose(fp);
+        return false;
+    }
+
+    fclose(fp);
     return true;
 }
 
 
-bool saveGame(Game *g, char *FENFile) {
+bool saveGame(const Game *g, const char *FENFile) {
     if (g == NULL || FENFile == NULL) {
         return false;
     }
 
-    if (!saveFEN(g, FENFile)) {
+    char fen[MAX_FEN_LENGTH];
+    if (!buildFEN(g, fen)) {
+        return false;
+    }
+
+    if (!saveToFile(fen, FENFile)) {
         return false;
     }
 
@@ -179,16 +198,17 @@ static void updateCastlingRights(Game *g, const Move *m) {
             g->castling &= ~(CASTLE_WK | CASTLE_WQ);
         }
 
+        if (m->piece.color == BLACK) {
+            g->castling &= ~(CASTLE_BK | CASTLE_BQ);
+        }
+    }
+    else if (m->piece.type == ROOK || m->captured.type == ROOK){
         if (m->from == h1 || m->to == h1) {
             g->castling &= ~(CASTLE_WK);
         }
 
         if (m->from == a1 || m->to == a1) {
             g->castling &= ~(CASTLE_WQ);
-        }
-
-        if (m->piece.color == BLACK) {
-            g->castling &= ~(CASTLE_BK | CASTLE_BQ);
         }
 
         if (m->from == h8 || m->to == h8) {
@@ -209,7 +229,7 @@ void unmakeMove(Game *g) {
 
     const Undo *prev = &g->history[--g->ply];
 
-    g->turn ^= 1ULL;
+    g->turn = flipColor(g->turn);
 
     if (prev->move.flags & FLAG_CASTLE) {
         revertCastling(g, prev);

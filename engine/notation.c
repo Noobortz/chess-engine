@@ -7,12 +7,12 @@ const char pieceToASCIITable[2][6] = {
 };
 
 const Piece ASCIIToPiece[256] = {
-    ['P'] = {PAWN, WHITE},   ['p'] = {PAWN, BLACK},
+    ['P'] = {PAWN,   WHITE}, ['p'] = {PAWN,   BLACK},
     ['N'] = {KNIGHT, WHITE}, ['n'] = {KNIGHT, BLACK},
     ['B'] = {BISHOP, WHITE}, ['b'] = {BISHOP, BLACK},
-    ['R'] = {ROOK, WHITE},   ['r'] = {ROOK, BLACK},
-    ['Q'] = {QUEEN, WHITE},  ['q'] = {QUEEN, BLACK},
-    ['K'] = {KING, WHITE},   ['k'] = {KING, BLACK},
+    ['R'] = {ROOK,   WHITE}, ['r'] = {ROOK,   BLACK},
+    ['Q'] = {QUEEN,  WHITE}, ['q'] = {QUEEN,  BLACK},
+    ['K'] = {KING,   WHITE}, ['k'] = {KING,   BLACK},
     
     ['.'] = {NO_TYPE, NO_COLOR}, 
 };

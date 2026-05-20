@@ -10,14 +10,9 @@
 #include "notation.h"
 #include "types.h"
 
-#define FEN_LENGTH 126
-
-static bool buildFEN(const Game *g, char *fen);
 static void extractPiecePlacement(const Board *b, char *piecePlacement);
 static void extractCastleRights(const Game *g, char *castling);
-static bool saveToFile(const char *fen, const char *FENFile);
 
-static bool parseFEN(Game *g, const char *FEN);
 static bool validatePiecePlacement(Board *b, const char *str);
 static bool validateTurn(Game *g, const char *str);
 static bool validateCastleRights(Game *g, const char *str);
@@ -25,28 +20,29 @@ static bool validateEnPassant(Game *g, const char *str);
 static bool validateHalfmove(Game *g, const char *str);
 static bool validateFullmove(Game *g, const char *str);
 
-static void cleanString(char *str);
 
-
-bool saveFEN(const Game *g, const char *FENFile) {
-    if (g == NULL || FENFile == NULL) {
+bool saveToFile(const char *content, const char *filename) {
+    if (content == NULL || filename == NULL) {
         return false;
     }
 
-    char fen[FEN_LENGTH];
-    if (!buildFEN(g, fen)) {
+    FILE *fp = fopen(filename, "w");
+
+    if (fp == NULL) {
         return false;
     }
 
-    if (!saveToFile(fen, FENFile)) {
+    if(fprintf(fp, "%s\n", content) < 0) {
+        fclose(fp);
         return false;
     }
 
+    fclose(fp);
     return true;
 }
 
 
-static bool buildFEN(const Game *g, char *fen) {
+bool buildFEN(const Game *g, char *fen) {
     if (g == NULL || fen == NULL) {
         return false;
     }
@@ -67,9 +63,9 @@ static bool buildFEN(const Game *g, char *fen) {
     char fullmove[6];
     snprintf(fullmove, 6, "%d", g->fullmove);
 
-    int result = snprintf(fen, FEN_LENGTH, "%s %c %s %s %s %s", piecePlacement, turn, castling, enPassant, halfmove, fullmove);
+    int result = snprintf(fen, MAX_FEN_LENGTH, "%s %c %s %s %s %s", piecePlacement, turn, castling, enPassant, halfmove, fullmove);
 
-    if (result < 0 || result >= FEN_LENGTH) {
+    if (result < 0 || result >= MAX_FEN_LENGTH) {
         return false;
     }
 
@@ -138,68 +134,21 @@ static void extractCastleRights(const Game *g, char *castling) {
 }
 
 
-static bool saveToFile(const char *fen, const char *FENFile) {
-    if (fen == NULL || FENFile == NULL) {
-        return false;
-    }
-
-    FILE *fFEN = fopen(FENFile, "w");
-
-    if (fFEN == NULL) {
-        return false;
-    }
-
-    if(fprintf(fFEN, "%s\n", fen) < 0) {
-        fclose(fFEN);
-        return false;
-    }
-
-    fclose(fFEN);
-    return true;
-}
-
-
-bool loadFEN(Game *g, const char *FENFile) {
-    if (g == NULL || FENFile == NULL) {
-        return false;
-    }
-
-    FILE *fFEN = fopen(FENFile, "r");
-
-    if (fFEN == NULL) {
-        return false;
-    }
-
-    char tempFEN[FEN_LENGTH];
-    if (fgets(tempFEN, sizeof(tempFEN), fFEN) == NULL) {
-        fclose(fFEN);
-        return false;
-    }
-
-    cleanString(tempFEN);
-
-    bool result = parseFEN(g, tempFEN);
-
-    fclose(fFEN);
-    return result;
-}
-
-
-static bool parseFEN(Game *g, const char *FEN) {
-    if (FEN == NULL) {
+bool loadFEN(Game *g, const char *fen) {
+    if (fen == NULL) {
         return false;
     }
 
     Game tempGame;
     clearGame(&tempGame);
 
-    char buffer[FEN_LENGTH];
+    char buffer[MAX_FEN_LENGTH];
 
-    if (strlen(FEN) >= sizeof(buffer)) {
+    if (strlen(fen) >= sizeof(buffer)) {
         return false;
     }
 
-    strcpy(buffer, FEN);
+    strcpy(buffer, fen);
 
     char *pFEN = buffer;
 
@@ -463,7 +412,7 @@ static bool validateFullmove(Game *g, const char *str) {
 }
 
 
-static void cleanString(char *str) {
+void cleanString(char *str) {
     if (str == NULL) {
         return;
     }

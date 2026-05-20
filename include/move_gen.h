@@ -9,6 +9,6 @@
 #include "move.h"
 #include "types.h"
 
-void generateMoves(Game *g, Move moveList[], int *moveCount);
+int generateMoves(Game *g, Move moveList[]);
 
 #endif
