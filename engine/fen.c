@@ -6,7 +6,7 @@
 #include "fen.h"
 #include "game.h"
 #include "board.h"
-#include "bitboard.h"
+#include "bit_funcs.h"
 #include "notation.h"
 #include "types.h"
 

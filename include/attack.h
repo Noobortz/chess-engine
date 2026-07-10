@@ -11,7 +11,7 @@ Bitboard rookAttacks(Square sq, Bitboard occupancy);
 Bitboard bishopAttacks(Square sq, Bitboard occupancy);
 
 void initAttackTables(void);
-bool isSquareAttacked(const Game *g, Square sq, Color bySide);
-bool inCheck(const Game *g, Color side);
+bool isSquareAttacked(const Game *g, Square sq, PieceColor bySide);
+bool inCheck(const Game *g, PieceColor side);
 
 #endif

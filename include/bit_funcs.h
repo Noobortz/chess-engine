@@ -1,5 +1,5 @@
-#ifndef BITBOARD_H
-#define BITBOARD_H
+#ifndef BIT_FUNCS_H
+#define BIT_FUNCS_H
 
 #include "types.h"
 

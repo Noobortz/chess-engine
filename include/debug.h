@@ -13,11 +13,11 @@ void printState(const Game *g);
 void printMove(const Move *m);
 void printMoveList(const Move *moveList, int moveCount);
 
-static inline void printIsAttacked(const Game *g, Square sq, Color bySide) {
+static inline void printIsAttacked(const Game *g, Square sq, PieceColor bySide) {
     printf("%s is %s by %s\n", squareToASCII[sq], (isSquareAttacked(g, sq, bySide)) ? "attacked" : "not attacked", (bySide == WHITE) ? "White" : "Black");
 }
 
-static inline void printInCheck(const Game *g, Color side) {
+static inline void printInCheck(const Game *g, PieceColor side) {
     printf("%s %s in check\n", (side == WHITE) ? "White King" : "Black King", (inCheck(g, side)) ? "is" : "is not");
 }
 

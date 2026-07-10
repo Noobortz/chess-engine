@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include "attack.h"
 #include "game.h"
-#include "bitboard.h"
+#include "bit_funcs.h"
 
 Bitboard knightAttacks[64];
 Bitboard kingAttacks[64];
@@ -13,7 +13,7 @@ static void initKnightAttacks(void);
 static void initKingAttacks(void);
 
 
-bool isSquareAttacked(const Game *g, Square sq, Color bySide) {
+bool isSquareAttacked(const Game *g, Square sq, PieceColor bySide) {
     Bitboard occ = g->board.occupancies[BOTH];
 
     Bitboard pawns   = g->board.bitboards[bySide][PAWN];
@@ -238,7 +238,7 @@ Bitboard bishopAttacks(Square sq, Bitboard occupancy) {
 }
 
 
-bool inCheck(const Game *g, Color side) {
+bool inCheck(const Game *g, PieceColor side) {
     Bitboard kingBB = g->board.bitboards[side][KING];
 
     Square targetSq = getLSB(kingBB);

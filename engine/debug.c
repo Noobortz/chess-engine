@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include "debug.h"
 #include "game.h"
-#include "bitboard.h"
+#include "bit_funcs.h"
 #include "notation.h"
 
 void printBoard(const Board *b) {

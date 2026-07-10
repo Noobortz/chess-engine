@@ -2,22 +2,22 @@
 #include "game.h"
 #include "move.h"
 #include "attack.h"
-#include "bitboard.h"
+#include "bit_funcs.h"
 
 static int filterMoves(Game *g, Move moveList[], const Move pseudoMoveList[], int pseudoMoveCount);
 
-static void generatePawn  (const Game *g, Move moveList[], int *moveCount, Color side);
-static void generateKnight(const Game *g, Move moveList[], int *moveCount, Color side);
-static void generateBishop(const Game *g, Move moveList[], int *moveCount, Color side);
-static void generateRook  (const Game *g, Move moveList[], int *moveCount, Color side);
-static void generateQueen (const Game *g, Move moveList[], int *moveCount, Color side);
-static void generateKing  (const Game *g, Move moveList[], int *moveCount, Color side);
+static void generatePawn  (const Game *g, Move moveList[], int *moveCount, PieceColor side);
+static void generateKnight(const Game *g, Move moveList[], int *moveCount, PieceColor side);
+static void generateBishop(const Game *g, Move moveList[], int *moveCount, PieceColor side);
+static void generateRook  (const Game *g, Move moveList[], int *moveCount, PieceColor side);
+static void generateQueen (const Game *g, Move moveList[], int *moveCount, PieceColor side);
+static void generateKing  (const Game *g, Move moveList[], int *moveCount, PieceColor side);
 
-static void generateSliding(const Game *g, Move moveList[], int *moveCount, Color side, PieceType type);
-static void generateJump(const Game *g, Move moveList[], int *moveCount, Color side, PieceType type);
-static void generateCastling(const Game *g, Move moveList[], int *moveCount, Color side);
+static void generateSliding(const Game *g, Move moveList[], int *moveCount, PieceColor side, PieceType type);
+static void generateJump(const Game *g, Move moveList[], int *moveCount, PieceColor side, PieceType type);
+static void generateCastling(const Game *g, Move moveList[], int *moveCount, PieceColor side);
 
-static void addPromotion(Move moveList[], int *moveCount, Color side, Square from, Square to, Piece captured);
+static void addPromotion(Move moveList[], int *moveCount, PieceColor side, Square from, Square to, Piece captured);
 
 
 int generateMoves(Game *g, Move moveList[]) {
@@ -26,7 +26,7 @@ int generateMoves(Game *g, Move moveList[]) {
     Move pseudoMoveList[MAX_MOVE_COUNT];
     int pseudoMoveCount = 0;
 
-    Color side = g->turn;
+    PieceColor side = g->turn;
 
     generatePawn  (g, pseudoMoveList, &pseudoMoveCount, side);
     generateKnight(g, pseudoMoveList, &pseudoMoveCount, side);
@@ -44,7 +44,7 @@ int generateMoves(Game *g, Move moveList[]) {
 
 
 static int filterMoves(Game *g, Move moveList[], const Move pseudoMoveList[], int pseudoMoveCount) {
-    Color side = g->turn;
+    PieceColor side = g->turn;
     int moveCount = 0;
 
     for (int i = 0; i < pseudoMoveCount; i++) {
@@ -62,32 +62,32 @@ static int filterMoves(Game *g, Move moveList[], const Move pseudoMoveList[], in
 }
 
 
-static void generateKnight(const Game *g, Move moveList[], int *moveCount, Color side) {
+static void generateKnight(const Game *g, Move moveList[], int *moveCount, PieceColor side) {
     generateJump(g, moveList, moveCount, side, KNIGHT);
 }
 
 
-static void generateBishop(const Game *g, Move moveList[], int *moveCount, Color side) {
+static void generateBishop(const Game *g, Move moveList[], int *moveCount, PieceColor side) {
     generateSliding(g, moveList, moveCount, side, BISHOP);
 }
 
 
-static void generateRook(const Game *g, Move moveList[], int *moveCount, Color side) {
+static void generateRook(const Game *g, Move moveList[], int *moveCount, PieceColor side) {
     generateSliding(g, moveList, moveCount, side, ROOK);
 }
 
 
-static void generateQueen(const Game *g, Move moveList[], int *moveCount, Color side) {
+static void generateQueen(const Game *g, Move moveList[], int *moveCount, PieceColor side) {
     generateSliding(g, moveList, moveCount, side, QUEEN);
 }
 
 
-static void generateKing(const Game *g, Move moveList[], int *moveCount, Color side) {
+static void generateKing(const Game *g, Move moveList[], int *moveCount, PieceColor side) {
     generateJump(g, moveList, moveCount, side, KING);
 }
 
 
-static void generateJump(const Game *g, Move moveList[], int *moveCount, Color side, PieceType type) {
+static void generateJump(const Game *g, Move moveList[], int *moveCount, PieceColor side, PieceType type) {
     Bitboard ownOcc = g->board.occupancies[side];
     Bitboard pieces = g->board.bitboards[side][type];
 
@@ -126,7 +126,7 @@ static void generateJump(const Game *g, Move moveList[], int *moveCount, Color s
 }
 
 
-static void generateSliding(const Game *g, Move moveList[], int *moveCount, Color side, PieceType type) {
+static void generateSliding(const Game *g, Move moveList[], int *moveCount, PieceColor side, PieceType type) {
     Piece p = (Piece){type, side};
 
     Bitboard occ = g->board.occupancies[BOTH];
@@ -172,7 +172,7 @@ static void generateSliding(const Game *g, Move moveList[], int *moveCount, Colo
 }
 
 
-static void generateCastling(const Game *g, Move moveList[], int *moveCount, Color side) {
+static void generateCastling(const Game *g, Move moveList[], int *moveCount, PieceColor side) {
     Piece p = (Piece){KING, side};
     Square sq = getLSB(g->board.bitboards[side][KING]);
 
@@ -228,7 +228,7 @@ static void generateCastling(const Game *g, Move moveList[], int *moveCount, Col
 }
 
 
-static void generatePawn(const Game *g, Move moveList[], int *moveCount, Color side) {
+static void generatePawn(const Game *g, Move moveList[], int *moveCount, PieceColor side) {
     Bitboard occ = g->board.occupancies[BOTH];
     Bitboard oppOcc = g->board.occupancies[flipColor(side)];
 
@@ -299,7 +299,7 @@ static void generatePawn(const Game *g, Move moveList[], int *moveCount, Color s
 }
 
 
-static void addPromotion(Move moveList[], int *moveCount, Color side, Square from, Square to, Piece captured) {
+static void addPromotion(Move moveList[], int *moveCount, PieceColor side, Square from, Square to, Piece captured) {
     Piece p = (Piece){PAWN, side};
 
     static const PieceType promoPieceType[4] = {

@@ -6,7 +6,7 @@
 
 typedef struct {
     PieceType type;
-    Color color;
+    PieceColor color;
 } Piece;
 
 static const Piece NO_PIECE = {

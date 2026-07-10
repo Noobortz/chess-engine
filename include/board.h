@@ -7,8 +7,8 @@
 #include "types.h"
 
 typedef struct {
-    Bitboard bitboards[2][6];
-    Bitboard occupancies[3];
+    Bitboard bitboards[2][6]; // [white/black][pawn/knight/bishop/rook/queen/king]
+    Bitboard occupancies[3];  // [white/black/both]
     Piece board[64];
 } Board;
 

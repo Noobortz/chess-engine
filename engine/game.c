@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include <string.h>
 #include "game.h"
-#include "bitboard.h"
+#include "bit_funcs.h"
 #include "board.h"
 #include "fen.h"
 

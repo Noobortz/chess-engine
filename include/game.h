@@ -17,7 +17,7 @@ typedef struct {
 typedef struct {
     Board board;
 
-    Color turn;
+    PieceColor turn;
     
     int castling;
     Square enPassantSq;

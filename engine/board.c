@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "board.h"
-#include "bitboard.h"
+#include "bit_funcs.h"
 #include "notation.h"
 
 void clearBoard(Board *b) {
