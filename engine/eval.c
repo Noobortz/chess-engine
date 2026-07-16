@@ -5,6 +5,8 @@
 #include "piece.h"
 #include "types.h"
 
+#include "debug.h"
+
 const int PieceValue[] = {100, 320, 330, 500, 900, 0, 0};
 
 static int evaluateMaterial(const Board *b, PieceColor side);

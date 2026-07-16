@@ -7,11 +7,11 @@
 #include "perft.h"
 #include "debug.h"
 #include "eval.h"
+#include "search.h"
 
 int main(void) {
     initAttackTables();
     printf("Chess engine starting...\n\n");
-
 
     Game game;
     loadGame(&game, PROJECT_ROOT "/saved_games/input.fen");
@@ -19,7 +19,15 @@ int main(void) {
 
     printBoard(&game.board);
 
-    printf("score = %d", evaluate(&game));
+    Move moveList[MAX_MOVE_COUNT];
+    int moveCount = generateMoves(&game, moveList);
+    printMoveList(moveList, moveCount);
+
+    //printAllBitboards(&game);
+
+    Move bestMove = searchBestMove(&game, 3);
+
+    printMove(&bestMove);
 
     return 0;
 }

@@ -1,5 +1,6 @@
 #ifndef GAME_H
 #define GAME_H
+
 #define MAX_PLY 256
 
 #include "board.h"

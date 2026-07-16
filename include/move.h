@@ -20,4 +20,13 @@ typedef struct {
     int flags;
 } Move;
 
+static const Move NO_MOVE = {
+    .piece     = NO_PIECE,
+    .from      = NO_SQUARE,
+    .to        = NO_SQUARE,
+    .captured  = NO_PIECE,
+    .promotion = NO_PIECE,
+    .flags = 0
+};
+
 #endif
