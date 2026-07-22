@@ -25,7 +25,7 @@ int main(void) {
 
     //printAllBitboards(&game);
 
-    Move bestMove = searchBestMove(&game, 3);
+    Move bestMove = searchBestMove(&game, 1);
 
     printMove(&bestMove);
 
