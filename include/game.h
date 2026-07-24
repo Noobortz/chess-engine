@@ -1,10 +1,10 @@
 #ifndef GAME_H
 #define GAME_H
 
-#define MAX_PLY 256
-
 #include "board.h"
 #include "move.h"
+
+#define MAX_PLY 256
 
 typedef struct {
     Move move;

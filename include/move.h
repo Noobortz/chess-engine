@@ -27,7 +27,8 @@ static const Move NO_MOVE = {
     .to        = NO_SQUARE,
     .captured  = NO_PIECE,
     .promotion = NO_PIECE,
-    .flags = 0
+    .flags = 0,
+    .orderScore = 0
 };
 
 #endif

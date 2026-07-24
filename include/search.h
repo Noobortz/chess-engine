@@ -8,9 +8,14 @@
 
 typedef struct {
     uint64_t nodes;
-    double time;
+    double elapsedTime;
 } SearchContext;
 
-Move searchBestMove(Game *g, int depth, SearchContext *search);
+typedef struct {
+    Move move;
+    int score;
+} BestMove;
+
+BestMove searchBestMove(Game *g, int depth, SearchContext *search);
 
 #endif

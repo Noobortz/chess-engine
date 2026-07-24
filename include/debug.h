@@ -9,9 +9,10 @@
 void printBoard(const Board *b);
 void printBitboard(Bitboard bb);
 void printAllBitboards(const Game *g);
-void printState(const Game *g);
+void printGameState(const Game *g);
 void printMove(const Move *m);
 void printMoveList(const Move *moveList, int moveCount);
+void printSearch(Game *g, int depth);
 
 static inline void printIsAttacked(const Game *g, Square sq, PieceColor bySide) {
     printf("%s is %s by %s\n", squareToASCII[sq], (isSquareAttacked(g, sq, bySide)) ? "attacked" : "not attacked", (bySide == WHITE) ? "White" : "Black");

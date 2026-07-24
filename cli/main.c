@@ -14,7 +14,7 @@ int main(void) {
     printf("Chess engine starting...\n\n");
 
     Game game;
-    loadGame(&game, PROJECT_ROOT "/saved_games/input.fen");
+    loadGame(&game, PROJECT_ROOT "/saved_games/kiwipete.fen");
     //initGame(&game);
 
     printBoard(&game.board);
@@ -23,11 +23,8 @@ int main(void) {
     int moveCount = generateMoves(&game, moveList);
     printMoveList(moveList, moveCount);
 
-    //printAllBitboards(&game);
+    printSearch(&game, 5);
 
-    Move bestMove = searchBestMove(&game, 1);
-
-    printMove(&bestMove);
 
     return 0;
 }

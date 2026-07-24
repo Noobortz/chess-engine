@@ -1,5 +1,4 @@
 #include <stdbool.h>
-#include <math.h>
 #include <time.h>
 #include "search.h"
 #include "move.h"
@@ -9,11 +8,12 @@
 #include "attack.h"
 
 static int negamax(Game *g, SearchContext *search, int depth, int alpha, int beta);
-
 static double elapsedSeconds(const struct timespec *start, const struct timespec *end);
 
 
-Move searchBestMove(Game *g, int depth, SearchContext *search) {
+BestMove searchBestMove(Game *g, int depth, SearchContext *search) {
+    search->nodes++;
+
     struct timespec start, end;
 
     timespec_get(&start, TIME_UTC);
@@ -23,39 +23,41 @@ Move searchBestMove(Game *g, int depth, SearchContext *search) {
     Move moveList[MAX_MOVE_COUNT];
     int moveCount = generateMoves(g, moveList);
 
+    BestMove best = {NO_MOVE, 0};
+
     if (moveCount == 0) {
-        return NO_MOVE;
+        return best;
     }
 
-    Move bestMove = NO_MOVE;
-
-    int alpha = -INFINITY; // current best
-    int beta = INFINITY; // cutoff threshold
+    int alpha = -SEARCH_INF; // current best
+    int beta = SEARCH_INF;   // cutoff threshold
 
     for (int i = 0; i < moveCount; i++) {
-        search->nodes++;
         Move currMove = moveList[i];
 
         makeMove(g, &currMove);
-        int currMoveScore = -negamax(g, &search, depth - 1, -beta, -alpha);
+        int currMoveScore = -negamax(g, search, depth - 1, -beta, -alpha);
         unmakeMove(g);
 
         if (currMoveScore > alpha) {
             alpha = currMoveScore;
-            bestMove = currMove;
+            best.move = currMove;
+            best.score = currMoveScore;
         }
     }
 
     //--------------------------------------------------
 
     timespec_get(&end, TIME_UTC);
-    search->time = elapsedSeconds(&start, &end);
+    search->elapsedTime = elapsedSeconds(&start, &end);
 
-    return bestMove;
+    return best;
 }
 
 
 int negamax(Game *g, SearchContext *search, int depth, int alpha, int beta) {
+    search->nodes++;
+
     Move moveList[MAX_MOVE_COUNT];
     int moveCount = generateMoves(g, moveList);
 
@@ -71,11 +73,9 @@ int negamax(Game *g, SearchContext *search, int depth, int alpha, int beta) {
         return evaluate(g);
     }
 
-    int bestScore = -INFINITY;
+    int bestScore = -SEARCH_INF;
 
     for (int i = 0; i < moveCount; i++) {
-        search->nodes++;
-
         Move currMove = moveList[i];
 
         makeMove(g, &currMove);
@@ -100,5 +100,5 @@ int negamax(Game *g, SearchContext *search, int depth, int alpha, int beta) {
 
 
 double elapsedSeconds(const struct timespec *start, const struct timespec *end) {
-    return (end->tv_sec - start->tv_sec) + (end->tv_nsec - start->tv_nsec) / 1e9;
+    return (double)(end->tv_sec - start->tv_sec) + (end->tv_nsec - start->tv_nsec) / 1e9;
 }

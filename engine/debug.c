@@ -4,6 +4,7 @@
 #include "game.h"
 #include "bit_funcs.h"
 #include "notation.h"
+#include "search.h"
 
 void printBoard(const Board *b) {
     for (int rank = 7; rank >= 0; rank--) {
@@ -59,7 +60,7 @@ void printAllBitboards(const Game *g) {
 }
 
 
-void printState(const Game *g) {
+void printGameState(const Game *g) {
     printf("%c ", (g->turn == WHITE) ? 'w' : 'b');
     
     if (g->castling == CASTLE_NONE) {
@@ -120,4 +121,22 @@ void printMoveList(const Move *moveList, int moveCount) {
         putchar('\n');
     }
     putchar('\n');
+}
+
+
+void printSearch(Game *g, int depth) {
+    SearchContext search = {0};
+
+    BestMove best = searchBestMove(g, depth, &search);
+
+    printf("Depth: %d\n", depth);
+
+    printf("Best move: ");
+    printMove(&best.move);
+
+    printf("Score: %d\n", best.score);
+    
+    printf("Nodes: %lld\n", search.nodes);
+    printf("Elapsed time: %.3f s\n", search.elapsedTime);
+    printf("NPS: %.2f N/s\n", (double)search.nodes / search.elapsedTime);
 }
