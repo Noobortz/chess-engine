@@ -13,8 +13,8 @@ static void generateRook  (const Game *g, Move moveList[], int *moveCount, Piece
 static void generateQueen (const Game *g, Move moveList[], int *moveCount, PieceColor side);
 static void generateKing  (const Game *g, Move moveList[], int *moveCount, PieceColor side);
 
-static void generateSliding(const Game *g, Move moveList[], int *moveCount, PieceColor side, PieceType type);
-static void generateJump(const Game *g, Move moveList[], int *moveCount, PieceColor side, PieceType type);
+static void generateSliding (const Game *g, Move moveList[], int *moveCount, PieceColor side, PieceType type);
+static void generateJump    (const Game *g, Move moveList[], int *moveCount, PieceColor side, PieceType type);
 static void generateCastling(const Game *g, Move moveList[], int *moveCount, PieceColor side);
 
 static void addPromotion(Move moveList[], int *moveCount, PieceColor side, Square from, Square to, Piece captured);
@@ -119,7 +119,7 @@ static void generateJump(const Game *g, Move moveList[], int *moveCount, PieceCo
             Square targetSq = popLSB(&attacks);
             Piece targetPiece = g->board.board[targetSq];
 
-            Move m = {p, sq, targetSq, targetPiece, NO_PIECE, FLAG_NONE};
+            Move m = {p, sq, targetSq, targetPiece, NO_PIECE, FLAG_NONE, 0};
             moveList[(*moveCount)++] = m;
         }
     }
@@ -165,7 +165,7 @@ static void generateSliding(const Game *g, Move moveList[], int *moveCount, Piec
             Square targetSq = popLSB(&attacks);
             Piece targetPiece = g->board.board[targetSq];
 
-            Move m = {p, sq, targetSq, targetPiece, NO_PIECE, FLAG_NONE};
+            Move m = {p, sq, targetSq, targetPiece, NO_PIECE, FLAG_NONE, 0};
             moveList[(*moveCount)++] = m;
         }
     }
@@ -184,7 +184,7 @@ static void generateCastling(const Game *g, Move moveList[], int *moveCount, Pie
                 !isSquareAttacked(g, f1, flipColor(side)) &&
                 !isSquareAttacked(g, g1, flipColor(side))
                 ) {
-                    Move m = {p, sq, g1, NO_PIECE, NO_PIECE, FLAG_CASTLE};
+                    Move m = {p, sq, g1, NO_PIECE, NO_PIECE, FLAG_CASTLE, 0};
                     moveList[(*moveCount)++] = m;
             } 
         }
@@ -196,7 +196,7 @@ static void generateCastling(const Game *g, Move moveList[], int *moveCount, Pie
                 !isSquareAttacked(g, d1, flipColor(side)) &&
                 !isSquareAttacked(g, c1, flipColor(side))
             ) {
-                Move m = {p, sq, c1, NO_PIECE, NO_PIECE, FLAG_CASTLE};
+                Move m = {p, sq, c1, NO_PIECE, NO_PIECE, FLAG_CASTLE, 0};
                 moveList[(*moveCount)++] = m;
             }
         }
@@ -208,7 +208,7 @@ static void generateCastling(const Game *g, Move moveList[], int *moveCount, Pie
                 !isSquareAttacked(g, f8, flipColor(side)) &&
                 !isSquareAttacked(g, g8, flipColor(side))
                 ) {
-                    Move m = {p, sq, g8, NO_PIECE, NO_PIECE, FLAG_CASTLE};
+                    Move m = {p, sq, g8, NO_PIECE, NO_PIECE, FLAG_CASTLE, 0};
                     moveList[(*moveCount)++] = m;
             } 
         }
@@ -220,7 +220,7 @@ static void generateCastling(const Game *g, Move moveList[], int *moveCount, Pie
                 !isSquareAttacked(g, d8, flipColor(side)) &&
                 !isSquareAttacked(g, c8, flipColor(side))
             ) {
-                Move m = {p, sq, c8, NO_PIECE, NO_PIECE, FLAG_CASTLE};
+                Move m = {p, sq, c8, NO_PIECE, NO_PIECE, FLAG_CASTLE, 0};
                 moveList[(*moveCount)++] = m;
             }
         }
@@ -254,13 +254,13 @@ static void generatePawn(const Game *g, Move moveList[], int *moveCount, PieceCo
                 if (rank == promoRank) {
                     addPromotion(moveList, moveCount, side, sq, forwardSq, NO_PIECE);
                 } else {
-                    Move singlePush = {p, sq, forwardSq, NO_PIECE, NO_PIECE, FLAG_NONE};
+                    Move singlePush = {p, sq, forwardSq, NO_PIECE, NO_PIECE, FLAG_NONE, 0};
                     moveList[(*moveCount)++] = singlePush;
 
                     Square doubleSq = forwardSq + forwardOffset;
 
                     if (rank == startRank && !(occ & (1ULL << doubleSq))) {
-                        Move doublePush = {p, sq, doubleSq, NO_PIECE, NO_PIECE, FLAG_DOUBLE_PAWN};
+                        Move doublePush = {p, sq, doubleSq, NO_PIECE, NO_PIECE, FLAG_DOUBLE_PAWN, 0};
                         moveList[(*moveCount)++] = doublePush;
                     }
                 }
@@ -278,7 +278,7 @@ static void generatePawn(const Game *g, Move moveList[], int *moveCount, PieceCo
             ) {
                 Piece capturedPawn = (Piece){PAWN, flipColor(side)};
 
-                Move m = {p, sq, attackSq, capturedPawn, NO_PIECE, FLAG_ENPASSANT};
+                Move m = {p, sq, attackSq, capturedPawn, NO_PIECE, FLAG_ENPASSANT, 0};
                 moveList[(*moveCount)++] = m;
 
                 continue;
@@ -290,7 +290,7 @@ static void generatePawn(const Game *g, Move moveList[], int *moveCount, PieceCo
                 if (rank == promoRank) {
                     addPromotion(moveList, moveCount, side, sq, attackSq, captured);
                 } else {
-                    Move m = {p, sq, attackSq, captured, NO_PIECE, FLAG_NONE};
+                    Move m = {p, sq, attackSq, captured, NO_PIECE, FLAG_NONE, 0};
                     moveList[(*moveCount)++] = m;
                 }
             }
@@ -307,7 +307,7 @@ static void addPromotion(Move moveList[], int *moveCount, PieceColor side, Squar
     };
 
     for (int i = 0; i < 4; i++) {
-        Move m = {p, from, to, captured, (Piece){promoPieceType[i], side}, FLAG_PROMOTION};
+        Move m = {p, from, to, captured, (Piece){promoPieceType[i], side}, FLAG_PROMOTION, 0};
         moveList[(*moveCount)++] = m;
     }
 }

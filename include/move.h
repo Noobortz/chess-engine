@@ -18,6 +18,7 @@ typedef struct {
     Piece captured;
     Piece promotion;
     int flags;
+    int orderScore;
 } Move;
 
 static const Move NO_MOVE = {
