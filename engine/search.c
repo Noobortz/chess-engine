@@ -6,6 +6,7 @@
 #include "move_gen.h"
 #include "eval.h"
 #include "attack.h"
+#include "move_ordering.h"
 
 static int negamax(Game *g, SearchContext *search, int depth, int alpha, int beta);
 static double elapsedSeconds(const struct timespec *start, const struct timespec *end);
@@ -15,7 +16,6 @@ BestMove searchBestMove(Game *g, int depth, SearchContext *search) {
     search->nodes++;
 
     struct timespec start, end;
-
     timespec_get(&start, TIME_UTC);
 
     //--------------------------------------------------
@@ -29,11 +29,15 @@ BestMove searchBestMove(Game *g, int depth, SearchContext *search) {
         return best;
     }
 
+    ScoredMove scoredMoveList[moveCount];
+    scoreMoves(moveList, moveCount, scoredMoveList);
+
     int alpha = -SEARCH_INF; // current best
     int beta = SEARCH_INF;   // cutoff threshold
 
-    for (int i = 0; i < moveCount; i++) {
-        Move currMove = moveList[i];
+    for (int currID = 0; currID < moveCount; currID++) {
+        pickNextMove(scoredMoveList, moveCount, currID);
+        Move currMove = scoredMoveList[currID].move;
 
         makeMove(g, &currMove);
         int currMoveScore = -negamax(g, search, depth - 1, -beta, -alpha);
@@ -73,10 +77,14 @@ int negamax(Game *g, SearchContext *search, int depth, int alpha, int beta) {
         return evaluate(g);
     }
 
+    ScoredMove scoredMoveList[moveCount];
+    scoreMoves(moveList, moveCount, scoredMoveList);
+
     int bestScore = -SEARCH_INF;
 
-    for (int i = 0; i < moveCount; i++) {
-        Move currMove = moveList[i];
+    for (int currID = 0; currID < moveCount; currID++) {
+        pickNextMove(scoredMoveList, moveCount, currID);
+        Move currMove = scoredMoveList[currID].move;
 
         makeMove(g, &currMove);
         int currMoveScore = -negamax(g, search, depth - 1, -beta, -alpha);

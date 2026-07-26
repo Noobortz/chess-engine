@@ -23,7 +23,7 @@ int main(void) {
     int moveCount = generateMoves(&game, moveList);
     printMoveList(moveList, moveCount);
 
-    printSearch(&game, 5);
+    printSearch(&game, 7);
 
 
     return 0;
