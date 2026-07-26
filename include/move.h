@@ -18,7 +18,6 @@ typedef struct {
     Piece captured;
     Piece promotion;
     int flags;
-    int orderScore;
 } Move;
 
 static const Move NO_MOVE = {
@@ -28,7 +27,6 @@ static const Move NO_MOVE = {
     .captured  = NO_PIECE,
     .promotion = NO_PIECE,
     .flags = 0,
-    .orderScore = 0
 };
 
 #endif
