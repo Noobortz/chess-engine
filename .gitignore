@@ -13,12 +13,8 @@ build/
 .vscode/
 
 # Saved games
-saved_games/
+positions/
 
-<<<<<<< HEAD
-chess_roadmap.txt
-=======
 chess_roadmap.txt
 
 stockfish/
->>>>>>> perft

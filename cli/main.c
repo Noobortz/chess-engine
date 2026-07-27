@@ -13,8 +13,8 @@ int main(void) {
     initAttackTables();
     printf("Chess engine starting...\n\n");
 
-    Game game;
-    loadGame(&game, PROJECT_ROOT "/saved_games/kiwipete.fen");
+    /*Game game;
+    loadGame(&game, PROJECT_ROOT "/positions/kiwipete.fen");
     //initGame(&game);
 
     printBoard(&game.board);
@@ -23,8 +23,9 @@ int main(void) {
     int moveCount = generateMoves(&game, moveList);
     printMoveList(moveList, moveCount);
 
-    printSearch(&game, 7);
+    printSearch(&game, 5);*/
 
+    perfectPerft();
 
     return 0;
 }

@@ -32,7 +32,7 @@ bool saveToFile(const char *content, const char *filename) {
         return false;
     }
 
-    if(fprintf(fp, "%s\n", content) < 0) {
+    if (fprintf(fp, "%s\n", content) < 0) {
         fclose(fp);
         return false;
     }

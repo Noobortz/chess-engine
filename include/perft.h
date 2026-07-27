@@ -13,8 +13,8 @@ typedef struct {
 typedef struct {
     char position[MAX_FEN_LENGTH];
     int depth;
-    uint64_t result;
-} Test;
+    uint64_t expected;
+} PerftTest;
 
 uint64_t perft(Game *g, int depth);
 uint64_t divide(Game *g, int depth);

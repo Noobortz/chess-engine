@@ -1,5 +1,15 @@
 #include "move_ordering.h"
 #include "move.h"
+#include "types.h"
+
+static const int MVV_LVA[5][5] = {
+    // Attacker:    P   N   B   R   Q
+    /* Victim P */ {14, 13, 12, 11, 10},
+    /* Victim N */ {24, 23, 22, 21, 20},
+    /* Victim B */ {34, 33, 32, 31, 30},
+    /* Victim R */ {44, 43, 42, 41, 40},
+    /* Victim Q */ {54, 53, 52, 51, 50}
+};
 
 void scoreMoves(const Move moves[], int moveCount, ScoredMove scoredMoves[]) {
     for (int i = 0; i < moveCount; i++) {
@@ -9,7 +19,10 @@ void scoreMoves(const Move moves[], int moveCount, ScoredMove scoredMoves[]) {
         *currScoredMove = (ScoredMove){*move, 0};
 
         if (!isNoPiece(move->captured)) {
-            currScoredMove->orderScore += CAPTURE_SCORE;
+            PieceType victim   = move->captured.type;
+            PieceType attacker = move->piece.type;
+
+            currScoredMove->orderScore += CAPTURE_SCORE + MVV_LVA[victim][attacker];
         }
     }
 }

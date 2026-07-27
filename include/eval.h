@@ -8,8 +8,6 @@
 #define DRAW_SCORE 0
 #define SEARCH_INF INT_MAX
 
-extern const int PieceValue[7];
-
 int evaluate(const Game *g);
 
 #endif
