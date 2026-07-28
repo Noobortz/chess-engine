@@ -59,20 +59,16 @@ BestMove searchBestMove(Game *g, int depth, SearchContext *search) {
 }
 
 
-int negamax(Game *g, SearchContext *search, int depth, int alpha, int beta) {
+static int negamax(Game *g, SearchContext *search, int depth, int alpha, int beta) {
     search->nodes++;
 
     Move moveList[MAX_MOVE_COUNT];
     int moveCount = generateMoves(g, moveList);
 
     if (moveCount == 0) {
-        if (inCheck(g, g->turn)) {
-            return -(MATE_SCORE - g->ply);
-        }
-
-        return DRAW_SCORE;
+        return (inCheck(g, g->turn)) ? -(MATE_SCORE - g->ply) : DRAW_SCORE;
     }
-
+    
     if (depth == 0) {
         return evaluate(g);
     }
@@ -107,6 +103,6 @@ int negamax(Game *g, SearchContext *search, int depth, int alpha, int beta) {
 }
 
 
-double elapsedSeconds(const struct timespec *start, const struct timespec *end) {
+static double elapsedSeconds(const struct timespec *start, const struct timespec *end) {
     return (double)(end->tv_sec - start->tv_sec) + (end->tv_nsec - start->tv_nsec) / 1e9;
 }

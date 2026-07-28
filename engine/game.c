@@ -5,6 +5,8 @@
 #include "bit_funcs.h"
 #include "board.h"
 #include "fen.h"
+#include "attack.h"
+#include "move_gen.h"
 
 static void saveUndo(const Game *g, const Move *m, Undo *u);
 static void handleCapture(Game *g, const Move *m);
@@ -303,4 +305,17 @@ static void revertState(Game *g, const Undo *prev) {
     g->enPassantSq = prev->enPassant;
     g->halfmove = prev->halfmove;
     g->fullmove = prev->fullmove;
+}
+
+
+PositionStatus getPositionStatus(Game *g) {
+    Move moveList[MAX_MOVE_COUNT];
+    int moveCount = generateMoves(g, moveList);
+    bool check = inCheck(g, g->turn);
+
+    if (moveCount == 0) {
+        return (check) ? POSITION_CHECKMATE : POSITION_STALEMATE;
+    }
+
+    return (check) ? POSITION_CHECK : POSITION_NORMAL;
 }

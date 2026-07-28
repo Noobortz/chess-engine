@@ -30,6 +30,14 @@ typedef struct {
     int ply;
 } Game;
 
+typedef enum {
+    POSITION_NORMAL,
+    POSITION_CHECK,
+    POSITION_CHECKMATE,
+    POSITION_STALEMATE
+} PositionStatus;
+
+
 void clearGame(Game *g);
 void initGame(Game *g);
 
@@ -38,5 +46,7 @@ bool saveGame(const Game *g, const char *FENFile);
 
 void makeMove(Game *g, const Move *m);
 void unmakeMove(Game *g);
+
+PositionStatus getPositionStatus(Game *g);
 
 #endif

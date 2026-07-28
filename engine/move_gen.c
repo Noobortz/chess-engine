@@ -44,14 +44,13 @@ int generateMoves(Game *g, Move moveList[]) {
 
 
 static int filterMoves(Game *g, Move moveList[], const Move pseudoMoveList[], int pseudoMoveCount) {
-    PieceColor side = g->turn;
     int moveCount = 0;
 
     for (int i = 0; i < pseudoMoveCount; i++) {
         const Move *m = &pseudoMoveList[i];
         makeMove(g, m);
 
-        if (!inCheck(g, side)) {
+        if (!inCheck(g, flipColor(g->turn)) && m->captured.type != KING) {
             moveList[moveCount++] = *m;
         }
 

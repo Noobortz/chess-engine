@@ -30,4 +30,12 @@ static inline PieceColor flipColor(PieceColor c) {
     return c ^ 1;
 }
 
+static inline int fileOf(Square sq) {
+    return sq % 8;
+}
+
+static inline int rankOf(Square sq) {
+    return sq / 8;
+}
+
 #endif

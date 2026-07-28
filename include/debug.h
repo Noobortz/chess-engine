@@ -6,12 +6,23 @@
 #include "attack.h"
 #include "notation.h"
 #include "fen.h"
+#include "move_gen.h"
+
+#define MAX_STR_LENGTH 256
 
 typedef struct {
     char position[MAX_FEN_LENGTH];
     int depth;
     uint64_t expected;
 } PerftTest;
+
+typedef struct {
+    char position[MAX_FEN_LENGTH];
+
+    int bestMovesCount;
+    char *bestMoves[MAX_MOVE_COUNT];
+} SearchTest;
+
 
 // Board Debug
 void printBoard(const Board *b);
@@ -24,12 +35,14 @@ void printGameState(const Game *g);
 // Move Debug
 void printMove(const Move *m);
 void printMoveList(const Move *moveList, int moveCount);
-
-// Search Debug
-void printSearch(Game *g, int depth);
+void printMoveListSAN(Game *g, const Move *moveList, int moveCount);
 
 // Perft Debug
 void perftTest(void);
+
+// Search Debug
+void printSearch(Game *g, int depth);
+void searchTest(int depth);
 
 
 static inline void printIsAttacked(const Game *g, Square sq, PieceColor bySide) {

@@ -3,6 +3,7 @@
 #include "attack.h"
 #include "game.h"
 #include "bit_funcs.h"
+#include "move_gen.h"
 
 Bitboard knightAttacks[64];
 Bitboard kingAttacks[64];

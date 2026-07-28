@@ -82,9 +82,5 @@ static void sortDivide(DivideEntry entries[], int count) {
 
 
 static inline bool isBefore(Move a, Move b) {
-    if (a.from == b.from) {
-        return a.to < b.to;
-    }
-    
-    return a.from < b.from;
+    return (a.from == b.from) ? (a.to < b.to) : (a.from < b.from);
 }

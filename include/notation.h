@@ -3,11 +3,14 @@
 
 #include "types.h"
 #include "piece.h"
+#include "game.h"
+
+#define MAX_SAN_LENGTH 9
+
+extern const char pieceToASCIITable[2][6];
 
 extern const Piece ASCIIToPiece[256];
 extern const char* squareToASCII[65];
-
-extern const char pieceToASCIITable[2][6];
 
 static inline char pieceToASCII(Piece p) {
     if (isNoPiece(p)) {
@@ -16,5 +19,7 @@ static inline char pieceToASCII(Piece p) {
 
     return pieceToASCIITable[p.color][p.type];
 }
+
+void moveToSAN(Game *g, Move move, char *SAN);
 
 #endif

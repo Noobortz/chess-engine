@@ -20,7 +20,7 @@ int evaluate(const Game *g) {
     return (g->turn == WHITE) ? score : -score;
 }
 
-int evaluateMaterial(const Board *b, PieceColor side) {
+static int evaluateMaterial(const Board *b, PieceColor side) {
     int score = 0;
 
     for (PieceType type = PAWN; type <= QUEEN; type++) {

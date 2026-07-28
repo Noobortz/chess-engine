@@ -10,6 +10,7 @@
 #include "perft.h"
 
 static bool readPerftTest(FILE *fp, PerftTest *test);
+//static bool readSearchTest(FILE *fp, SearchTest *test);
 
 void printBoard(const Board *b) {
     for (int rank = 7; rank >= 0; rank--) {
@@ -129,6 +130,18 @@ void printMoveList(const Move *moveList, int moveCount) {
 }
 
 
+void printMoveListSAN(Game *g, const Move *moveList, int moveCount) {
+    char SAN[MAX_SAN_LENGTH];
+
+    for (int i = 0; i < moveCount; i++) {
+        strcpy(SAN, "");
+
+        moveToSAN(g, moveList[i], SAN);
+        printf("%d. %s\n", i + 1, SAN);
+    }
+}
+
+
 void printSearch(Game *g, int depth) {
     SearchContext search = {0};
 
@@ -157,7 +170,8 @@ void perftTest(void) {
     //--------------------------------------------------
 
     Game g;
-    PerftTest currTest = (PerftTest){"", 0, 0};
+    PerftTest currTest;
+    int success = 1;
 
     while (readPerftTest(fp, &currTest)) {
         clearGame(&g);
@@ -167,14 +181,19 @@ void perftTest(void) {
         uint64_t expected = currTest.expected;
 
         if (result == expected) {
-            printf("\x1B[32m" " HIT" "\x1B[0m");
+            printf(" %s", "[" "\x1B[32m" "HIT" "\x1B[0m" "]");
         } else {
-            printf("\x1B[31m" "MISS" "\x1B[0m");
+            printf("%s", "[" "\x1B[31m" "MISS" "\x1B[0m" "]");
+            success = 0;
         }
-        printf(" - ");
-        printf("Expected: %-10llu ", expected);
+        
+        putchar(' ');
+        printf("Expected: %-10llu", expected);
         printf("Result: %llu\n", result);
     }
+
+    putchar('\n');
+    printf("Final Result: %s\n", (success) ? "\x1B[32m" " SUCCESS" "\x1B[0m" : "\x1B[31m" " FAILURE" "\x1B[0m");
 
     //--------------------------------------------------
 
@@ -182,7 +201,7 @@ void perftTest(void) {
 }
 
 
-bool readPerftTest(FILE *fp, PerftTest *test) {
+static bool readPerftTest(FILE *fp, PerftTest *test) {
     char content[MAX_FEN_LENGTH];
 
     if (fgets(content, sizeof(content), fp) == NULL) {return 0;}
@@ -201,3 +220,29 @@ bool readPerftTest(FILE *fp, PerftTest *test) {
 
     return 1;
 }
+
+
+/*static void searchTest(int depth) {
+    FILE *fp = fopen(PROJECT_ROOT "/positions/search_test.txt", "r");
+
+    if (fp == NULL) {
+        return;
+    }
+
+    Game *g;
+    SearchTest currTest;
+
+    while (readSearchTest(fp, &currTest)) {
+        clearGame(g);
+        loadGame(g, currTest.position);
+
+        BestMove best = searchBestMove(g, depth, NULL);
+    }
+
+    fclose(fp);
+}
+
+
+bool readSearchTest(FILE *fp, SearchTest *test) {
+
+}*/
