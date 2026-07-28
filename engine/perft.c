@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <string.h>
-#include <stdint.h>
 #include "perft.h"
 #include "game.h"
 #include "move_gen.h"
@@ -88,55 +87,4 @@ static inline bool isBefore(Move a, Move b) {
     }
     
     return a.from < b.from;
-}
-
-
-void perfectPerft(void) {
-    FILE *fp = fopen(PROJECT_ROOT "/positions/perfect_perft.txt", "r");
-
-    if (fp == NULL) {
-        return;
-    }
-
-    //--------------------------------------------------
-
-    Game g;
-    char content[MAX_FEN_LENGTH];
-    PerftTest currTest = (PerftTest){"", 0, 0};
-
-    while (fgets(content, sizeof(content), fp) != NULL) {
-        cleanString(content);
-        strcpy(currTest.position, content); // read position
-
-        if (fgets(content, sizeof(content), fp) == NULL) {break;}
-        cleanString(content);
-        currTest.depth = (int)strtol(content, NULL, 10); // read depth
-
-        if (fgets(content, sizeof(content), fp) == NULL) {break;}
-        cleanString(content);
-        currTest.expected = strtoull(content, NULL, 10); // read expected
-
-        fgets(content, sizeof(content), fp); // consume blank line
-
-        //--------------------------------------------------
-
-        clearGame(&g);
-        loadFEN(&g, currTest.position);
-
-        uint64_t result = perft(&g, currTest.depth);
-        uint64_t expected = currTest.expected;
-
-        if (result == expected) {
-            printf("\x1B[32m" " HIT" "\x1B[0m");
-        } else {
-            printf("\x1B[31m" "MISS" "\x1B[0m");
-        }
-        printf(" - ");
-        printf("Expected: %-10llu ", expected);
-        printf("Result: %llu\n", result);
-    }
-
-    //--------------------------------------------------
-
-    fclose(fp);
 }

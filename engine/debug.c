@@ -1,10 +1,15 @@
 #include <stdio.h>
 #include <stdbool.h>
+#include <stdlib.h>
+#include <string.h>
 #include "debug.h"
 #include "game.h"
 #include "bit_funcs.h"
 #include "notation.h"
 #include "search.h"
+#include "perft.h"
+
+static bool readPerftTest(FILE *fp, PerftTest *test);
 
 void printBoard(const Board *b) {
     for (int rank = 7; rank >= 0; rank--) {
@@ -139,4 +144,60 @@ void printSearch(Game *g, int depth) {
     printf("Nodes: %lld\n", search.nodes);
     printf("Elapsed time: %.3f s\n", search.elapsedTime);
     printf("NPS: %.2f N/s\n", (double)search.nodes / search.elapsedTime);
+}
+
+
+void perftTest(void) {
+    FILE *fp = fopen(PROJECT_ROOT "/positions/perft_test.txt", "r");
+
+    if (fp == NULL) {
+        return;
+    }
+
+    //--------------------------------------------------
+
+    Game g;
+    PerftTest currTest = (PerftTest){"", 0, 0};
+
+    while (readPerftTest(fp, &currTest)) {
+        clearGame(&g);
+        loadFEN(&g, currTest.position);
+
+        uint64_t result = perft(&g, currTest.depth);
+        uint64_t expected = currTest.expected;
+
+        if (result == expected) {
+            printf("\x1B[32m" " HIT" "\x1B[0m");
+        } else {
+            printf("\x1B[31m" "MISS" "\x1B[0m");
+        }
+        printf(" - ");
+        printf("Expected: %-10llu ", expected);
+        printf("Result: %llu\n", result);
+    }
+
+    //--------------------------------------------------
+
+    fclose(fp);
+}
+
+
+bool readPerftTest(FILE *fp, PerftTest *test) {
+    char content[MAX_FEN_LENGTH];
+
+    if (fgets(content, sizeof(content), fp) == NULL) {return 0;}
+    cleanString(content);
+    strcpy(test->position, content); // read position
+
+    if (fgets(content, sizeof(content), fp) == NULL) {return 0;}
+    cleanString(content);
+    test->depth = (int)strtol(content, NULL, 10); // read depth
+
+    if (fgets(content, sizeof(content), fp) == NULL) {return 0;}
+    cleanString(content);
+    test->expected = strtoull(content, NULL, 10); // read expected
+
+    fgets(content, sizeof(content), fp); // consume blank line
+
+    return 1;
 }
