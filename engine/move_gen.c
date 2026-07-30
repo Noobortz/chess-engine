@@ -50,7 +50,7 @@ static int filterMoves(Game *g, Move moveList[], const Move pseudoMoveList[], in
         const Move *m = &pseudoMoveList[i];
         makeMove(g, m);
 
-        if (!inCheck(g, flipColor(g->turn)) && m->captured.type != KING) {
+        if (!inCheck(g, flipColor(g->turn))) {
             moveList[moveCount++] = *m;
         }
 
@@ -118,6 +118,10 @@ static void generateJump(const Game *g, Move moveList[], int *moveCount, PieceCo
             Square targetSq = popLSB(&attacks);
             Piece targetPiece = g->board.board[targetSq];
 
+            if (targetPiece.type == KING) {
+                continue;
+            }
+
             Move m = {p, sq, targetSq, targetPiece, NO_PIECE, FLAG_NONE};
             moveList[(*moveCount)++] = m;
         }
@@ -163,6 +167,10 @@ static void generateSliding(const Game *g, Move moveList[], int *moveCount, Piec
         while (attacks) {
             Square targetSq = popLSB(&attacks);
             Piece targetPiece = g->board.board[targetSq];
+
+            if (targetPiece.type == KING) {
+                continue;
+            }
 
             Move m = {p, sq, targetSq, targetPiece, NO_PIECE, FLAG_NONE};
             moveList[(*moveCount)++] = m;
@@ -285,6 +293,10 @@ static void generatePawn(const Game *g, Move moveList[], int *moveCount, PieceCo
 
             if (oppOcc & (1ULL << attackSq)) {
                 Piece captured = g->board.board[attackSq];
+
+                if (captured.type == KING) {
+                    continue;
+                }
 
                 if (rank == promoRank) {
                     addPromotion(moveList, moveCount, side, sq, attackSq, captured);
