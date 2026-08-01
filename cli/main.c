@@ -15,7 +15,7 @@ int main(void) {
     initAttackTables();
     printf("Chess engine starting...\n\n");
 
-    Game game;
+    /*Game game;
 
     loadGame(&game, PROJECT_ROOT "/positions/" FILENAME ".fen");
     //initGame(&game);
@@ -24,10 +24,11 @@ int main(void) {
 
     Move moveList[MAX_MOVE_COUNT];
     int moveCount = generateMoves(&game, moveList);
-    //printMoveList(moveList, moveCount);
-    printMoveListSAN(&game, moveList, moveCount);
+    printMoveList(moveList, moveCount);
+    printMoveListSAN(&game, moveList, moveCount);*/
 
-    //printSearch(&game, 5);
+    searchTest(6);
+    perftTest();
 
     return 0;
 }

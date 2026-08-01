@@ -59,13 +59,12 @@ void moveToSAN(Game *g, Move move, char *SAN) {
         }
     } else {
         if (move.piece.type != PAWN) {
+            // Piece letter-------------------------------------
 
-            // Piece letter
             SAN[pos++] = pieceToSAN[move.piece.type];
 
-            //--------------------------------------------------
+            // Disambiguation-----------------------------------
 
-            // Disambiguation
             Move moveList[MAX_MOVE_COUNT];
             int moveCount = generateMoves(g, moveList);
 
@@ -120,9 +119,8 @@ void moveToSAN(Game *g, Move move, char *SAN) {
             }
         }
 
-        //--------------------------------------------------
+        // Capture------------------------------------------
 
-        // Capture
         if (!isNoPiece(move.captured)) {
             if (move.piece.type == PAWN) {
                 SAN[pos++] = from[0];
@@ -131,15 +129,13 @@ void moveToSAN(Game *g, Move move, char *SAN) {
             SAN[pos++] = 'x';
         }
 
-        //--------------------------------------------------
+        // Destination--------------------------------------
 
-        // Destination
         SAN[pos++] = to[0];
         SAN[pos++] = to[1];
 
-        //--------------------------------------------------
-
-        // Promotion
+        // Promotion----------------------------------------
+        
         if (move.flags & FLAG_PROMOTION) {
             SAN[pos++] = '=';
             SAN[pos++] = pieceToSAN[move.promotion.type];
@@ -148,7 +144,8 @@ void moveToSAN(Game *g, Move move, char *SAN) {
 
     makeMove(g, &move);
 
-    // Check/Checkmate
+    // Check/Checkmate--------------------------------
+
     PositionStatus status = getPositionStatus(g);
     switch (status) {
         case POSITION_CHECK: 
@@ -167,72 +164,3 @@ void moveToSAN(Game *g, Move move, char *SAN) {
 
     SAN[pos] = '\0';
 }
-
-
-/*
-moveToSAN() Precedence
-
-1. Castling
-   - O-O
-   - O-O-O
-   - Skip steps 2–6 if castling
-
-2. Piece letter
-   - Pawn -> blank
-   - Knight -> N
-   - Bishop -> B
-   - Rook -> R
-   - Queen -> Q
-   - King -> K
-
-3. Disambiguation (non-pawns only)
-   - File
-   - Rank
-   - File + Rank
-
-4. Capture
-   - Piece: x
-   - Pawn: <source file>x
-
-5. Destination square
-   - e4
-   - f6
-   - h8
-   - etc.
-
-6. Promotion
-   - =Q
-   - =R
-   - =B
-   - =N
-
-7. Make the move
-
-8. Check / Checkmate
-   - + (check)
-   - # (checkmate)
-
-9. Unmake the move
-
-10. Return SAN
-
-Example:
-e4
-Nf3
-Bxe6
-exd5
-Nbd2
-R1e3
-Qc3e3
-Nbxd7
-R1xe5
-Qc3xe3
-e8=Q
-axb8=N
-O-O
-O-O-O
-Qh7+
-Qh8#
-axb8=Q+
-O-O#
-*/

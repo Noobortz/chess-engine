@@ -5,7 +5,7 @@
 #include "piece.h"
 #include "game.h"
 
-#define MAX_SAN_LENGTH 9
+#define MAX_SAN_LENGTH 8
 
 extern const char pieceToASCIITable[2][6];
 

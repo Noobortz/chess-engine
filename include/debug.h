@@ -11,16 +11,18 @@
 #define MAX_STR_LENGTH 256
 
 typedef struct {
+    char name[MAX_STR_LENGTH];
     char position[MAX_FEN_LENGTH];
     int depth;
     uint64_t expected;
 } PerftTest;
 
 typedef struct {
+    char id[MAX_STR_LENGTH];
     char position[MAX_FEN_LENGTH];
 
-    int bestMovesCount;
-    char *bestMoves[MAX_MOVE_COUNT];
+    int bestMoveCount;
+    char bestMoves[MAX_MOVE_COUNT][MAX_SAN_LENGTH];
 } SearchTest;
 
 
@@ -41,8 +43,8 @@ void printMoveListSAN(Game *g, const Move *moveList, int moveCount);
 void perftTest(void);
 
 // Search Debug
-void printSearch(Game *g, int depth);
 void searchTest(int depth);
+void printSearch(Game *g, int depth);
 
 
 static inline void printIsAttacked(const Game *g, Square sq, PieceColor bySide) {
