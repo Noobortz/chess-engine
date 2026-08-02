@@ -18,7 +18,7 @@ typedef enum {
     CASTLE_WQ = 1 << 1, 
     CASTLE_BK = 1 << 2, 
     CASTLE_BQ = 1 << 3 
-} CastleRight;
+} CastleRights;
 
 void clearBoard(Board *board);
 void setPiece(Board *b, Square sq, Piece p);
