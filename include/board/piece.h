@@ -5,17 +5,17 @@
 #include "board/types.h"
 
 typedef struct {
-    PieceType type;
     PieceColor color;
+    PieceType type;
 } Piece;
 
 static const Piece NO_PIECE = {
-    .type = NO_TYPE,
-    .color = NO_COLOR
+    .color = NO_COLOR,
+    .type = NO_TYPE
 };
 
 static inline bool isNoPiece(Piece p) {
-    return p.type == NO_TYPE && p.color == NO_COLOR;
+    return p.color == NO_COLOR && p.type == NO_TYPE;
 }
 
 #endif

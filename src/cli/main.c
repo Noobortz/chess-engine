@@ -6,12 +6,15 @@
 #include "debug/perft.h"
 #include "debug/debug_funcs.h"
 #include "search/search.h"
+#include "board/zobrist.h"
 
 #define FILENAME "input"
 
 int main(void) {
     initAttackTables();
     printf("Chess engine starting...\n\n");
+
+    //initZobrist();
 
     /*Game game;
 

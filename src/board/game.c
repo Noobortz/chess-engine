@@ -155,22 +155,22 @@ static void handleCastling(Game *g, const Move *m) {
     switch (m->to) {
         case g1: {
             removePiece(&g->board, h1);
-            setPiece(&g->board, f1, (Piece){ROOK, WHITE});
+            setPiece(&g->board, f1, (Piece){WHITE, ROOK});
             break;
         }
         case c1: {
             removePiece(&g->board, a1);
-            setPiece(&g->board, d1, (Piece){ROOK, WHITE});
+            setPiece(&g->board, d1, (Piece){WHITE, ROOK});
             break;
         }
         case g8: {
             removePiece(&g->board, h8);
-            setPiece(&g->board, f8, (Piece){ROOK, BLACK});
+            setPiece(&g->board, f8, (Piece){BLACK, ROOK});
             break;
         }
         case c8: {
             removePiece(&g->board, a8);
-            setPiece(&g->board, d8, (Piece){ROOK, BLACK});
+            setPiece(&g->board, d8, (Piece){BLACK, ROOK});
             break;
         }
         default: {
@@ -251,34 +251,34 @@ static void revertCastling(Game *g, const Undo *prev) {
     switch (prev->move.to) {
         case g1: {
             removePiece(&g->board, g1);
-            setPiece(&g->board, e1, (Piece){KING, WHITE});
+            setPiece(&g->board, e1, (Piece){WHITE, KING});
 
             removePiece(&g->board, f1);
-            setPiece(&g->board, h1, (Piece){ROOK, WHITE});
+            setPiece(&g->board, h1, (Piece){WHITE, ROOK});
             break;
         }
         case c1: {
             removePiece(&g->board, c1);
-            setPiece(&g->board, e1, (Piece){KING, WHITE});
+            setPiece(&g->board, e1, (Piece){WHITE, KING});
 
             removePiece(&g->board, d1);
-            setPiece(&g->board, a1, (Piece){ROOK, WHITE});
+            setPiece(&g->board, a1, (Piece){WHITE, ROOK});
             break;
         }
         case g8: {
             removePiece(&g->board, g8);
-            setPiece(&g->board, e8, (Piece){KING, BLACK});
+            setPiece(&g->board, e8, (Piece){BLACK, KING});
 
             removePiece(&g->board, f8);
-            setPiece(&g->board, h8, (Piece){ROOK, BLACK});
+            setPiece(&g->board, h8, (Piece){BLACK, ROOK});
             break;
         }
         case c8: {
             removePiece(&g->board, c8);
-            setPiece(&g->board, e8, (Piece){KING, BLACK});
+            setPiece(&g->board, e8, (Piece){BLACK, KING});
 
             removePiece(&g->board, d8);
-            setPiece(&g->board, a8, (Piece){ROOK, BLACK});
+            setPiece(&g->board, a8, (Piece){BLACK, ROOK});
             break;
         }
         default: {

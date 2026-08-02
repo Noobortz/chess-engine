@@ -15,14 +15,14 @@ static const char pieceToSAN[] = {
 };
 
 const Piece ASCIIToPiece[256] = {
-    ['P'] = {PAWN,   WHITE}, ['p'] = {PAWN,   BLACK},
-    ['N'] = {KNIGHT, WHITE}, ['n'] = {KNIGHT, BLACK},
-    ['B'] = {BISHOP, WHITE}, ['b'] = {BISHOP, BLACK},
-    ['R'] = {ROOK,   WHITE}, ['r'] = {ROOK,   BLACK},
-    ['Q'] = {QUEEN,  WHITE}, ['q'] = {QUEEN,  BLACK},
-    ['K'] = {KING,   WHITE}, ['k'] = {KING,   BLACK},
+    ['P'] = {WHITE, PAWN},   ['p'] = {BLACK, PAWN},
+    ['N'] = {WHITE, KNIGHT}, ['n'] = {BLACK, KNIGHT},
+    ['B'] = {WHITE, BISHOP}, ['b'] = {BLACK, BISHOP},
+    ['R'] = {WHITE, ROOK},   ['r'] = {BLACK, ROOK},
+    ['Q'] = {WHITE, QUEEN},  ['q'] = {BLACK, QUEEN},
+    ['K'] = {WHITE, KING},   ['k'] = {BLACK, KING},
     
-    ['.'] = {NO_TYPE, NO_COLOR}, 
+    ['.'] = {NO_COLOR, NO_TYPE}, 
 };
 
 const char* squareToASCII[65] = {

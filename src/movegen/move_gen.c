@@ -89,7 +89,7 @@ static void generateJump(const Game *g, Move moveList[], int *moveCount, PieceCo
     Bitboard ownOcc = g->board.occupancies[side];
     Bitboard pieces = g->board.bitboards[side][type];
 
-    Piece p = (Piece){type, side};
+    Piece p = (Piece){side, type};
 
     while (pieces) {
         Bitboard attacks = 0ULL;
@@ -129,7 +129,7 @@ static void generateJump(const Game *g, Move moveList[], int *moveCount, PieceCo
 
 
 static void generateSliding(const Game *g, Move moveList[], int *moveCount, PieceColor side, PieceType type) {
-    Piece p = (Piece){type, side};
+    Piece p = (Piece){side, type};
 
     Bitboard occ = g->board.occupancies[BOTH];
     Bitboard ownOcc = g->board.occupancies[side];
@@ -179,7 +179,7 @@ static void generateSliding(const Game *g, Move moveList[], int *moveCount, Piec
 
 
 static void generateCastling(const Game *g, Move moveList[], int *moveCount, PieceColor side) {
-    Piece p = (Piece){KING, side};
+    Piece p = (Piece){side, KING};
     Square sq = getLSB(g->board.bitboards[side][KING]);
 
     if (side == WHITE) {
@@ -238,7 +238,7 @@ static void generatePawn(const Game *g, Move moveList[], int *moveCount, PieceCo
     Bitboard occ = g->board.occupancies[BOTH];
     Bitboard oppOcc = g->board.occupancies[flipColor(side)];
 
-    Piece p = (Piece){PAWN, side};
+    Piece p = (Piece){side, PAWN};
 
     Bitboard pieces = g->board.bitboards[side][PAWN];
 
@@ -282,7 +282,7 @@ static void generatePawn(const Game *g, Move moveList[], int *moveCount, PieceCo
                 enPasSquare != NO_SQUARE && 
                 attackSq == enPasSquare
             ) {
-                Piece capturedPawn = (Piece){PAWN, flipColor(side)};
+                Piece capturedPawn = (Piece){flipColor(side), PAWN};
 
                 Move m = {p, sq, attackSq, capturedPawn, NO_PIECE, FLAG_ENPASSANT};
                 moveList[(*moveCount)++] = m;
@@ -310,14 +310,14 @@ static void generatePawn(const Game *g, Move moveList[], int *moveCount, PieceCo
 
 
 static void addPromotion(Move moveList[], int *moveCount, PieceColor side, Square from, Square to, Piece captured) {
-    Piece p = (Piece){PAWN, side};
+    Piece p = (Piece){side, PAWN};
 
     static const PieceType promoPieceType[4] = {
         QUEEN, ROOK, BISHOP, KNIGHT
     };
 
     for (int i = 0; i < 4; i++) {
-        Move m = {p, from, to, captured, (Piece){promoPieceType[i], side}, FLAG_PROMOTION};
+        Move m = {p, from, to, captured, (Piece){side, promoPieceType[i]}, FLAG_PROMOTION};
         moveList[(*moveCount)++] = m;
     }
 }

@@ -50,29 +50,29 @@ void removePiece(Board *b, Square sq) {
 void initBoard(Board *b) {
     clearBoard(b);
 
-    setPiece(b, a1, (Piece){ROOK,   WHITE});
-    setPiece(b, b1, (Piece){KNIGHT, WHITE});
-    setPiece(b, c1, (Piece){BISHOP, WHITE});
-    setPiece(b, d1, (Piece){QUEEN,  WHITE});
-    setPiece(b, e1, (Piece){KING,   WHITE});
-    setPiece(b, f1, (Piece){BISHOP, WHITE});
-    setPiece(b, g1, (Piece){KNIGHT, WHITE});
-    setPiece(b, h1, (Piece){ROOK,   WHITE});
+    setPiece(b, a1, (Piece){WHITE, ROOK});
+    setPiece(b, b1, (Piece){WHITE, KNIGHT});
+    setPiece(b, c1, (Piece){WHITE, BISHOP});
+    setPiece(b, d1, (Piece){WHITE, QUEEN});
+    setPiece(b, e1, (Piece){WHITE, KING});
+    setPiece(b, f1, (Piece){WHITE, BISHOP});
+    setPiece(b, g1, (Piece){WHITE, KNIGHT});
+    setPiece(b, h1, (Piece){WHITE, ROOK});
 
     for (Square sq = a2; sq <= h2; sq++) {
-        setPiece(b, sq, (Piece){PAWN, WHITE});
+        setPiece(b, sq, (Piece){WHITE, PAWN});
     }
 
-    setPiece(b, a8, (Piece){ROOK,   BLACK});
-    setPiece(b, b8, (Piece){KNIGHT, BLACK});
-    setPiece(b, c8, (Piece){BISHOP, BLACK});
-    setPiece(b, d8, (Piece){QUEEN,  BLACK});
-    setPiece(b, e8, (Piece){KING,   BLACK});
-    setPiece(b, f8, (Piece){BISHOP, BLACK});
-    setPiece(b, g8, (Piece){KNIGHT, BLACK});
-    setPiece(b, h8, (Piece){ROOK,   BLACK});
+    setPiece(b, a8, (Piece){BLACK, ROOK});
+    setPiece(b, b8, (Piece){BLACK, KNIGHT});
+    setPiece(b, c8, (Piece){BLACK, BISHOP});
+    setPiece(b, d8, (Piece){BLACK, QUEEN});
+    setPiece(b, e8, (Piece){BLACK, KING});
+    setPiece(b, f8, (Piece){BLACK, BISHOP});
+    setPiece(b, g8, (Piece){BLACK, KNIGHT});
+    setPiece(b, h8, (Piece){BLACK, ROOK});
 
     for (Square sq = a7; sq <= h7; sq++) {
-        setPiece(b, sq, (Piece){PAWN, BLACK});
+        setPiece(b, sq, (Piece){BLACK, PAWN});
     }
 }
