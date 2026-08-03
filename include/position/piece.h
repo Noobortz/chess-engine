@@ -2,7 +2,7 @@
 #define PIECE_H
 
 #include <stdbool.h>
-#include "board/types.h"
+#include "position/types.h"
 
 typedef struct {
     PieceColor color;

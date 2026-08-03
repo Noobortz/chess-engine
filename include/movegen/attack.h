@@ -1,11 +1,11 @@
 #ifndef ATTACK_H
 #define ATTACK_H
 
-#include "board/game.h"
+#include "position/game.h"
 
-extern Bitboard pawnAttacks[2][64];
-extern Bitboard knightAttacks[64];
-extern Bitboard kingAttacks[64];
+extern Bitboard pawnAttacks[2][64]; // [PieceColor][Square]
+extern Bitboard knightAttacks[64]; // [Square]
+extern Bitboard kingAttacks[64]; // [Square]
 
 Bitboard rookAttacks(Square sq, Bitboard occupancy);
 Bitboard bishopAttacks(Square sq, Bitboard occupancy);

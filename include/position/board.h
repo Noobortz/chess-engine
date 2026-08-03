@@ -3,8 +3,8 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-#include "board/piece.h"
-#include "board/types.h"
+#include "position/piece.h"
+#include "position/types.h"
 
 typedef struct {
     Bitboard bitboards[2][6]; // [white/black][pawn/knight/bishop/rook/queen/king]
@@ -23,6 +23,11 @@ typedef enum {
 void clearBoard(Board *board);
 void setPiece(Board *b, Square sq, Piece p);
 void removePiece(Board *b, Square sq);
+
+static inline Piece getPiece(const Board *b, Square sq) {
+    return b->board[sq];
+}
+
 void initBoard(Board *b);
 
 #endif

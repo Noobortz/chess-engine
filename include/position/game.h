@@ -1,33 +1,38 @@
 #ifndef GAME_H
 #define GAME_H
 
-#include "board/board.h"
-#include "board/move.h"
+#include "position/board.h"
+#include "position/move.h"
+#include "position/types.h"
 
 #define MAX_PLY 256
 
 typedef struct {
     Move move;
 
-    int castling;
-    Square enPassant;
-    int halfmove;
-    int fullmove;
+    int castleRights;
+    Square enPassantSq;
+
+    int halfmoveClock;
+    int fullmoveNumber;
+
+    ZobristHash positionHash;
 } Undo;
 
 typedef struct {
     Board board;
 
-    PieceColor turn;
-    
-    int castling;
+    PieceColor sideToMove;
+    int castleRights;
     Square enPassantSq;
 
-    int halfmove;
-    int fullmove;
+    int halfmoveClock;
+    int fullmoveNumber;
     
     Undo history[MAX_PLY];
     int ply;
+
+    ZobristHash positionHash;
 } Game;
 
 typedef enum {
@@ -39,9 +44,6 @@ typedef enum {
 
 void clearGame(Game *g);
 void initGame(Game *g);
-
-bool loadGame(Game *g, const char *FENFile);
-bool saveGame(const Game *g, const char *FENFile);
 
 void makeMove(Game *g, const Move *m);
 void unmakeMove(Game *g);

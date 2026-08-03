@@ -1,6 +1,6 @@
 #include "movegen/move_ordering.h"
-#include "board/move.h"
-#include "board/types.h"
+#include "position/move.h"
+#include "position/types.h"
 
 static const int MVV_LVA[5][5] = {
     // Attacker:    P   N   B   R   Q
@@ -18,7 +18,7 @@ void scoreMoves(const Move moves[], int moveCount, ScoredMove scoredMoves[]) {
 
         *currScoredMove = (ScoredMove){*move, 0};
 
-        if (!isNoPiece(move->captured)) {
+        if (move->flags & FLAG_CAPTURE) {
             PieceType victim   = move->captured.type;
             PieceType attacker = move->piece.type;
 

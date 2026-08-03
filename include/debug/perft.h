@@ -2,7 +2,7 @@
 #define PERFT_H
 
 #include <stdint.h>
-#include "board/game.h"
+#include "position/game.h"
 #include "debug/debug_funcs.h"
 #include "io/fen.h"
 

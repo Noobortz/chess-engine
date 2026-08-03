@@ -1,9 +1,9 @@
 #ifndef NOTATION_H
 #define NOTATION_H
 
-#include "board/types.h"
-#include "board/piece.h"
-#include "board/game.h"
+#include "position/types.h"
+#include "position/piece.h"
+#include "position/game.h"
 
 #define MAX_SAN_LENGTH 8
 

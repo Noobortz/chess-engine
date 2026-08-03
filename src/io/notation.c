@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "io/notation.h"
-#include "board/piece.h"
+#include "position/piece.h"
 #include "movegen/attack.h"
 #include "movegen/move_gen.h"
 
@@ -120,7 +120,7 @@ void moveToSAN(Game *g, Move move, char *SAN) {
 
         // Capture------------------------------------------
 
-        if (!isNoPiece(move.captured)) {
+        if (move.flags & FLAG_CAPTURE) {
             if (move.piece.type == PAWN) {
                 SAN[pos++] = from[0];
             }

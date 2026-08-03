@@ -2,7 +2,7 @@
 #define EVAL_H
 
 #include <limits.h>
-#include "board/game.h"
+#include "position/game.h"
 
 #define MATE_SCORE 32000
 #define DRAW_SCORE 0

@@ -1,13 +1,13 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include "movegen/attack.h"
-#include "board/game.h"
+#include "position/game.h"
 #include "util/bit_funcs.h"
 #include "movegen/move_gen.h"
 
+Bitboard pawnAttacks[2][64];
 Bitboard knightAttacks[64];
 Bitboard kingAttacks[64];
-Bitboard pawnAttacks[2][64];
 
 static void initPawnAttacks(void);
 static void initKnightAttacks(void);
@@ -64,8 +64,8 @@ static void initPawnAttacks(void) {
     };
     
     for (Square sq = a1; sq <= h8; sq++) {
-        int rank = sq / 8;
-        int file = sq % 8;
+        int rank = rankOf(sq);
+        int file = fileOf(sq);
 
         Bitboard whiteAttacks = 0ULL;
         Bitboard blackAttacks = 0ULL;
@@ -109,8 +109,8 @@ static void initKnightAttacks(void) {
     };
     
     for (Square sq = a1; sq <= h8; sq++) {
-        int rank = sq / 8;
-        int file = sq % 8;
+        int rank = rankOf(sq);
+        int file = fileOf(sq);
 
         Bitboard attacks = 0ULL;
 
@@ -141,8 +141,8 @@ static void initKingAttacks(void) {
     };
     
     for (Square sq = a1; sq <= h8; sq++) {
-        int rank = sq / 8;
-        int file = sq % 8;
+        int rank = rankOf(sq);
+        int file = fileOf(sq);
 
         Bitboard attacks = 0ULL;
 
@@ -170,8 +170,8 @@ Bitboard rookAttacks(Square sq, Bitboard occupancy) {
         {0, 1}, {0, -1}
     };
 
-    int rank = sq / 8;
-    int file = sq % 8;
+    int rank = rankOf(sq);
+    int file = fileOf(sq);
 
     Bitboard attacks = 0ULL;
 
@@ -207,8 +207,8 @@ Bitboard bishopAttacks(Square sq, Bitboard occupancy) {
         {1, -1}, {-1,  1}
     };
 
-    int rank = sq / 8;
-    int file = sq % 8;
+    int rank = rankOf(sq);
+    int file = fileOf(sq);
 
     Bitboard attacks = 0ULL;
 

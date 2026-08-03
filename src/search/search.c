@@ -1,8 +1,8 @@
 #include <stdbool.h>
 #include <time.h>
 #include "search/search.h"
-#include "board/move.h"
-#include "board/board.h"
+#include "position/move.h"
+#include "position/board.h"
 #include "movegen/move_gen.h"
 #include "eval/eval.h"
 #include "movegen/attack.h"
@@ -65,7 +65,7 @@ static int negamax(Game *g, SearchContext *search, int depth, int alpha, int bet
     int moveCount = generateMoves(g, moveList);
 
     if (moveCount == 0) {
-        return (inCheck(g, g->turn)) ? -(MATE_SCORE - g->ply) : DRAW_SCORE;
+        return (inCheck(g, g->sideToMove)) ? -(MATE_SCORE - g->ply) : DRAW_SCORE;
     }
     
     if (depth == 0) {

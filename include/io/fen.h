@@ -2,8 +2,8 @@
 #define FEN_H
 
 #include <stdbool.h>
-#include "board/game.h"
-#include "board/board.h"
+#include "position/game.h"
+#include "position/board.h"
 
 #define MAX_FILE_LENGTH 256
 #define MAX_FEN_LENGTH 126

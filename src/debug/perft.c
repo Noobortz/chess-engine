@@ -1,10 +1,13 @@
 #include <stdio.h>
 #include <string.h>
 #include "debug/perft.h"
-#include "board/game.h"
+#include "position/game.h"
 #include "movegen/move_gen.h"
 #include "io/notation.h"
 #include "debug/debug_funcs.h"
+
+#include <assert.h>
+#include "position/zobrist.h"
 
 static void sortDivide(DivideEntry entries[], int count);
 static inline bool isBefore(Move a, Move b);
@@ -89,7 +92,7 @@ static inline bool isBefore(Move a, Move b) {
 
 
 void perftTest(void) {
-    FILE *fp = fopen(PROJECT_ROOT "/positions/perft_test.txt", "r");
+    FILE *fp = fopen(PROJECT_ROOT "/" POSITIONS_FOLDER "/perft_test.txt", "r");
 
     if (fp == NULL) {
         return;

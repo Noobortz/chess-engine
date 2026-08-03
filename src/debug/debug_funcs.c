@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "debug/debug_funcs.h"
-#include "board/game.h"
+#include "position/game.h"
 #include "util/bit_funcs.h"
 #include "io/notation.h"
 
@@ -12,7 +12,7 @@ void printBoard(const Board *b) {
         printf("%d  ", rank + 1);
         for (int file = 0; file < 8; file++) {
             Square sq = rank * 8 + file;
-            printf("%c ", pieceToASCII(b->board[sq]));
+            printf("%c ", pieceToASCII(getPiece(b, sq)));
         }
         putchar('\n');
     }
@@ -44,7 +44,7 @@ void printAllBitboards(const Game *g) {
 
     for (int i = 0; i < 2; i++) {
         for (int j = 0; j < 6; j++) {
-            printf("%c: \n", pieceToASCII((Piece){j, i}));
+            printf("%c: \n", pieceToASCII((Piece){i, j}));
             printBitboard(g->board.bitboards[i][j]);
         }
     }
@@ -62,24 +62,24 @@ void printAllBitboards(const Game *g) {
 
 
 void printGameState(const Game *g) {
-    printf("%c ", (g->turn == WHITE) ? 'w' : 'b');
+    printf("%c ", (g->sideToMove == WHITE) ? 'w' : 'b');
     
-    if (g->castling == CASTLE_NONE) {
+    if (g->castleRights == CASTLE_NONE) {
         printf("- ");
     } else {
-        if (g->castling & CASTLE_WK) {
+        if (g->castleRights & CASTLE_WK) {
             printf("K");
         }
 
-        if (g->castling & CASTLE_WQ) {
+        if (g->castleRights & CASTLE_WQ) {
             printf("Q");
         }
 
-        if (g->castling & CASTLE_BK) {
+        if (g->castleRights & CASTLE_BK) {
             printf("k");
         }
 
-        if (g->castling & CASTLE_BQ) {
+        if (g->castleRights & CASTLE_BQ) {
             printf("q");
         }
 
@@ -87,8 +87,8 @@ void printGameState(const Game *g) {
     }
 
     printf("%s ", squareToASCII[g->enPassantSq]);
-    printf("%d ", g->halfmove);
-    printf("%d\n", g->fullmove);
+    printf("%d ", g->halfmoveClock);
+    printf("%d\n", g->fullmoveNumber);
     putchar('\n');
 }
 
@@ -111,11 +111,11 @@ void printMoveList(const Move *moveList, int moveCount) {
 
         printf("%d. %c%s ", i + 1, pieceToASCII(m.piece), squareToASCII[m.to]);
 
-        if (!isNoPiece(m.captured)) {
+        if (m.flags & FLAG_CAPTURE) {
             printf("%c ", pieceToASCII(m.captured));
         }
 
-        if (m.flags == FLAG_PROMOTION) {
+        if (m.flags & FLAG_PROMOTION) {
             printf("%c ", pieceToASCII(m.promotion));
         }
 

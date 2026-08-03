@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <string.h>
-#include "board/board.h"
+#include "position/board.h"
 #include "util/bit_funcs.h"
 #include "io/notation.h"
 
@@ -29,20 +29,22 @@ void setPiece(Board *b, Square sq, Piece p) {
     setBit(&b->bitboards[p.color][p.type], sq);
     setBit(&b->occupancies[p.color] , sq);
     b->occupancies[BOTH] = b->occupancies[WHITE] | b->occupancies[BLACK];
+
     b->board[sq] = p;
 }
 
 
 void removePiece(Board *b, Square sq) {
-    Piece p = b->board[sq];
+    Piece p = getPiece(b, sq);
 
     if (isNoPiece(p)) {
         return;
     }
     
     clearBit(&b->bitboards[p.color][p.type], sq);
-    clearBit(&b->occupancies[p.color] , sq);
+    clearBit(&b->occupancies[p.color], sq);
     b->occupancies[BOTH] = b->occupancies[WHITE] | b->occupancies[BLACK];
+
     b->board[sq] = NO_PIECE;
 }
 

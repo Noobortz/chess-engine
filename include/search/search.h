@@ -3,8 +3,8 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-#include "board/move.h"
-#include "board/game.h"
+#include "position/move.h"
+#include "position/game.h"
 
 typedef struct {
     uint64_t nodes;

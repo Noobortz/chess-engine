@@ -3,14 +3,14 @@
 #include <string.h>
 #include "search/search.h"
 #include "debug/search_test.h"
-#include "board/game.h"
+#include "position/game.h"
 
 static bool readSearchTest(FILE *fp, SearchTest *test);
 static void parseBestMoves(char *content, SearchTest *test);
 static void parsePositionID(char *content, SearchTest *test);
 
 void searchTest(int depth) {
-    FILE *fp = fopen(PROJECT_ROOT "/positions/search_test.txt", "r");
+    FILE *fp = fopen(PROJECT_ROOT "/" POSITIONS_FOLDER "/bratko_kopec.epd", "r");
 
     if (fp == NULL) {
         return;

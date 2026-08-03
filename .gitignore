@@ -16,7 +16,7 @@ bin/
 .vscode/
 
 # Saved games
-positions/
+tests/
 
 ROADMAP.txt
 

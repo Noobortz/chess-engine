@@ -1,24 +1,21 @@
 #include <stdio.h>
 #include <string.h>
-#include "board/game.h"
-#include "io/fen.h"
+#include "position/game.h"
+#include "io/game_io.h"
 #include "movegen/move_gen.h"
 #include "debug/perft.h"
 #include "debug/debug_funcs.h"
 #include "search/search.h"
-#include "board/zobrist.h"
-
-#define FILENAME "input"
+#include "position/zobrist.h"
 
 int main(void) {
     initAttackTables();
+    initZobrist();
     printf("Chess engine starting...\n\n");
-
-    //initZobrist();
 
     /*Game game;
 
-    loadGame(&game, PROJECT_ROOT "/positions/" FILENAME ".fen");
+    loadGame(&game, PROJECT_ROOT "/" POSITIONS_FOLDER "/" "input.fen");
     //initGame(&game);
 
     printBoard(&game.board);
@@ -29,6 +26,7 @@ int main(void) {
     printMoveListSAN(&game, moveList, moveCount);*/
 
     searchTest(6);
+
     perftTest();
 
     return 0;

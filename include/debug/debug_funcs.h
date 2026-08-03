@@ -2,7 +2,7 @@
 #define DEBUG_FUNCS_H
 
 #include <stdio.h>
-#include "board/game.h"
+#include "position/game.h"
 #include "movegen/attack.h"
 #include "io/notation.h"
 #include "io/fen.h"

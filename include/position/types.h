@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 typedef uint64_t Bitboard;
+typedef uint64_t ZobristHash;
 
 typedef int Square;
 enum {

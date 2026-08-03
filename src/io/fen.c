@@ -4,14 +4,15 @@
 #include <ctype.h>
 #include <stdbool.h>
 #include "io/fen.h"
-#include "board/game.h"
-#include "board/board.h"
+#include "position/game.h"
+#include "position/board.h"
 #include "util/bit_funcs.h"
 #include "io/notation.h"
-#include "board/types.h"
+#include "position/types.h"
+#include "position/zobrist.h"
 
 static void extractPiecePlacement(const Board *b, char *piecePlacement);
-static void extractCastleRights(const Game *g, char *castling);
+static void extractCastleRights(const Game *g, char *castleRights);
 
 static bool validatePiecePlacement(Board *b, const char *str);
 static bool validateTurn(Game *g, const char *str);
@@ -49,20 +50,20 @@ bool buildFEN(const Game *g, char *fen) {
     char piecePlacement[80];
     extractPiecePlacement(&g->board, piecePlacement);
 
-    char turn = (g->turn == WHITE) ? 'w' : 'b';
+    char sideToMove = (g->sideToMove == WHITE) ? 'w' : 'b';
 
-    char castling[5];
-    extractCastleRights(g, castling);
+    char castleRights[5];
+    extractCastleRights(g, castleRights);
 
-    const char *enPassant = squareToASCII[g->enPassantSq];
+    const char *enPassantSq = squareToASCII[g->enPassantSq];
 
-    char halfmove[6];
-    snprintf(halfmove, 6, "%d", g->halfmove);
+    char halfmoveClock[6];
+    snprintf(halfmoveClock, 6, "%d", g->halfmoveClock);
 
-    char fullmove[6];
-    snprintf(fullmove, 6, "%d", g->fullmove);
+    char fullmoveNumber[6];
+    snprintf(fullmoveNumber, 6, "%d", g->fullmoveNumber);
 
-    int result = snprintf(fen, MAX_FEN_LENGTH, "%s %c %s %s %s %s", piecePlacement, turn, castling, enPassant, halfmove, fullmove);
+    int result = snprintf(fen, MAX_FEN_LENGTH, "%s %c %s %s %s %s", piecePlacement, sideToMove, castleRights, enPassantSq, halfmoveClock, fullmoveNumber);
 
     if (result < 0 || result >= MAX_FEN_LENGTH) {
         return false;
@@ -79,7 +80,7 @@ static void extractPiecePlacement(const Board *b, char *piecePlacement) {
     for (int rank = 7; rank >= 0; rank--) {
         for (int file = 0; file < 8; file++) {
             Square sq = rank * 8 + file;
-            Piece p = b->board[sq];
+            Piece p = getPiece(b, sq);
             
             if (!isNoPiece(p)) { 
                 if (emptyCount > 0) {
@@ -106,30 +107,30 @@ static void extractPiecePlacement(const Board *b, char *piecePlacement) {
 }
 
 
-static void extractCastleRights(const Game *g, char *castling) {
+static void extractCastleRights(const Game *g, char *castleRights) {
     int i = 0;
 
-    if (g->castling & CASTLE_WK) {
-        castling[i++] = 'K';
+    if (g->castleRights & CASTLE_WK) {
+        castleRights[i++] = 'K';
     }
 
-    if (g->castling & CASTLE_WQ) {
-        castling[i++] = 'Q';
+    if (g->castleRights & CASTLE_WQ) {
+        castleRights[i++] = 'Q';
     }
 
-    if (g->castling & CASTLE_BK) {
-        castling[i++] = 'k';
+    if (g->castleRights & CASTLE_BK) {
+        castleRights[i++] = 'k';
     }
 
-    if (g->castling & CASTLE_BQ) {
-        castling[i++] = 'q';
+    if (g->castleRights & CASTLE_BQ) {
+        castleRights[i++] = 'q';
     }
 
     if (i == 0) {
-        castling[i++] = '-';
+        castleRights[i++] = '-';
     }
 
-    castling[i] = '\0';
+    castleRights[i] = '\0';
 }
 
 
@@ -201,6 +202,8 @@ bool loadFEN(Game *g, const char *fen) {
         return false;
     }
 
+    tempGame.positionHash = generateHash(&tempGame);
+
     *g = tempGame;
 
     return true;
@@ -262,10 +265,10 @@ static bool validateTurn(Game *g, const char *str) {
     }
 
     if (*str == 'w') {
-        g->turn = WHITE;
+        g->sideToMove = WHITE;
     } 
     else if (*str == 'b') {
-        g->turn = BLACK;
+        g->sideToMove = BLACK;
     } 
     else {
         return false;
@@ -285,7 +288,7 @@ static bool validateCastleRights(Game *g, const char *str) {
     int count = 0;
 
     if (str[0] == '-' && str[1] == '\0') {
-        g->castling = CASTLE_NONE;
+        g->castleRights = CASTLE_NONE;
         return true;
     }
 
@@ -331,7 +334,7 @@ static bool validateCastleRights(Game *g, const char *str) {
         return false;
     }
 
-    g->castling = castlingFlags;
+    g->castleRights = castlingFlags;
     return true;
 }
 
@@ -377,12 +380,12 @@ static bool validateHalfmove(Game *g, const char *str) {
         pStr++;
     }
 
-    long halfmove = strtol(str, NULL, 10);
-    if (halfmove < 0) {
+    long halfmoveClock = strtol(str, NULL, 10);
+    if (halfmoveClock < 0) {
         return false;
     }
 
-    g->halfmove = (int)halfmove;
+    g->halfmoveClock = (int)halfmoveClock;
     return true;
 }
 
@@ -401,12 +404,12 @@ static bool validateFullmove(Game *g, const char *str) {
         pStr++;
     }
 
-    long fullmove = strtol(str, NULL, 10);
-    if (fullmove < 1) {
+    long fullmoveNumber = strtol(str, NULL, 10);
+    if (fullmoveNumber < 1) {
         return false;
     }
 
-    g->fullmove = (int)fullmove;
+    g->fullmoveNumber = (int)fullmoveNumber;
     return true;
 }
 

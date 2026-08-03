@@ -1,9 +1,9 @@
 #include "eval/eval.h"
-#include "board/board.h"
+#include "position/board.h"
 #include "util/bit_funcs.h"
-#include "board/game.h"
-#include "board/piece.h"
-#include "board/types.h"
+#include "position/game.h"
+#include "position/piece.h"
+#include "position/types.h"
 
 #include "debug/debug_funcs.h"
 
@@ -17,7 +17,7 @@ int evaluate(const Game *g) {
 
     int score = whiteMaterial - blackMaterial;
 
-    return (g->turn == WHITE) ? score : -score;
+    return (g->sideToMove == WHITE) ? score : -score;
 }
 
 static int evaluateMaterial(const Board *b, PieceColor side) {

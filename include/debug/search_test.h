@@ -1,7 +1,7 @@
 #ifndef SEARCH_TEST_H
 #define SEARCH_TEST_H
 
-#include "board/game.h"
+#include "position/game.h"
 #include "debug/debug_funcs.h"
 
 typedef struct {

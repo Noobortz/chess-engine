@@ -1,7 +1,7 @@
 #ifndef MOVE_ORDERING_H
 #define MOVE_ORDERING_H
 
-#include "board/move.h"
+#include "position/move.h"
 
 #define CAPTURE_SCORE 1000
 

@@ -3,9 +3,9 @@
 
 #include <stdlib.h>
 #include <stdbool.h>
-#include "board/game.h"
-#include "board/move.h"
-#include "board/types.h"
+#include "position/game.h"
+#include "position/move.h"
+#include "position/types.h"
 
 #define MAX_MOVE_COUNT 256
 
