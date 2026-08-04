@@ -44,11 +44,22 @@ void ttFree(void) {
 }
 
 
-bool ttProbe(void) {
+TTEntry *ttProbe(ZobristHash hash) {
+    size_t index = hash & tt.mask;
 
+    TTEntry *entry = &tt.entries[index];
+    if (hash == entry->key) {
+        return entry;
+    }
+
+    return NULL;
 }
 
 
-void ttStore(void) {
+void ttStore(ZobristHash hash, Move bestMove, int score, int depth, TTFlag flag) {
+    TTEntry entry = {hash, bestMove, score, depth, flag};
 
+    size_t index = hash & tt.mask;
+
+    tt.entries[index] = entry;
 }

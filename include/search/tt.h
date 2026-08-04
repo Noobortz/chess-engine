@@ -26,7 +26,13 @@ typedef struct {
 bool ttInit(size_t mb);
 void ttFree(void);
 
-bool ttProbe(void);
-void ttStore(void);
+TTEntry *ttProbe(ZobristHash hash);
+void ttStore(
+    ZobristHash hash, 
+    Move bestMove, 
+    int score, 
+    int depth, 
+    TTFlag flag
+);
 
 #endif
