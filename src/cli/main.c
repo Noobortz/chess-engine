@@ -7,10 +7,17 @@
 #include "debug/debug_funcs.h"
 #include "search/search.h"
 #include "position/zobrist.h"
+#include "search/tt.h"
 
 int main(void) {
+    // initializations
+
     initAttackTables();
     initZobrist();
+    ttInit(64);
+
+    //-------------------------------------------------
+
     printf("Chess engine starting...\n\n");
 
     /*Game game;
@@ -27,7 +34,8 @@ int main(void) {
 
     searchTest(6);
 
-    perftTest();
+    //perftTest();
 
+    ttFree();
     return 0;
 }
