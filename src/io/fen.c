@@ -82,7 +82,7 @@ static void extractPiecePlacement(const Board *b, char *piecePlacement) {
             Square sq = rank * 8 + file;
             Piece p = getPiece(b, sq);
             
-            if (!isNoPiece(p)) { 
+            if (!isSamePiece(p, NO_PIECE)) { 
                 if (emptyCount > 0) {
                     piecePlacement[i++] = '0' + (char)emptyCount;
                     emptyCount = 0;

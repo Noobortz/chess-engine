@@ -20,7 +20,7 @@ typedef enum {
     CASTLE_BQ = 1 << 3 
 } CastleRights;
 
-void clearBoard(Board *board);
+void clearBoard(Board *b);
 void setPiece(Board *b, Square sq, Piece p);
 void removePiece(Board *b, Square sq);
 

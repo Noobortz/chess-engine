@@ -46,11 +46,11 @@ static int filterMoves(Game *g, Move moveList[], const Move pseudoMoveList[], in
     int moveCount = 0;
 
     for (int i = 0; i < pseudoMoveCount; i++) {
-        const Move *m = &pseudoMoveList[i];
+        Move m = pseudoMoveList[i];
         makeMove(g, m);
 
         if (!inCheck(g, flipColor(g->sideToMove))) {
-            moveList[moveCount++] = *m;
+            moveList[moveCount++] = m;
         }
 
         unmakeMove(g);
@@ -121,7 +121,7 @@ static void generateJump(const Game *g, Move moveList[], int *moveCount, PieceCo
                 continue;
             }
 
-            Move m = {p, sq, targetSq, targetPiece, NO_PIECE, (!isNoPiece(targetPiece)) ? FLAG_CAPTURE : FLAG_NONE};
+            Move m = {p, sq, targetSq, targetPiece, NO_PIECE, (!isSamePiece(targetPiece, NO_PIECE)) ? FLAG_CAPTURE : FLAG_NONE};
             moveList[(*moveCount)++] = m;
         }
     }
@@ -171,7 +171,7 @@ static void generateSliding(const Game *g, Move moveList[], int *moveCount, Piec
                 continue;
             }
 
-            Move m = {p, sq, targetSq, targetPiece, NO_PIECE, (!isNoPiece(targetPiece)) ? FLAG_CAPTURE : FLAG_NONE};
+            Move m = {p, sq, targetSq, targetPiece, NO_PIECE, (!isSamePiece(targetPiece, NO_PIECE)) ? FLAG_CAPTURE : FLAG_NONE};
             moveList[(*moveCount)++] = m;
         }
     }
@@ -317,7 +317,7 @@ static void addPromotion(Move moveList[], int *moveCount, PieceColor side, Squar
     };
 
     for (int i = 0; i < 4; i++) {
-        Move m = {p, from, to, captured, (Piece){side, promoPieceType[i]}, (!isNoPiece(captured)) ? FLAG_CAPTURE | FLAG_PROMOTION : FLAG_PROMOTION};
+        Move m = {p, from, to, captured, (Piece){side, promoPieceType[i]}, (!isSamePiece(captured, NO_PIECE)) ? FLAG_CAPTURE | FLAG_PROMOTION : FLAG_PROMOTION};
         moveList[(*moveCount)++] = m;
     }
 }

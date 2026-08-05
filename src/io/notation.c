@@ -37,19 +37,19 @@ const char* squareToASCII[65] = {
     "-"
 };
 
-void moveToSAN(Game *g, Move move, char *SAN) {
+void moveToSAN(Game *g, Move m, char *SAN) {
     int pos = 0;
 
-    const char *from = squareToASCII[move.from];
-    const char *to   = squareToASCII[move.to];
+    const char *from = squareToASCII[m.from];
+    const char *to   = squareToASCII[m.to];
 
     // Castling
-    if (move.flags & FLAG_CASTLE) {
-        if (move.to == g1 || move.to == g8) {
+    if (m.flags & FLAG_CASTLE) {
+        if (m.to == g1 || m.to == g8) {
             SAN[pos++] = 'O';
             SAN[pos++] = '-';
             SAN[pos++] = 'O';
-        } else if (move.to == c1 || move.to == c8) {
+        } else if (m.to == c1 || m.to == c8) {
             SAN[pos++] = 'O';
             SAN[pos++] = '-';
             SAN[pos++] = 'O';
@@ -57,10 +57,10 @@ void moveToSAN(Game *g, Move move, char *SAN) {
             SAN[pos++] = 'O';
         }
     } else {
-        if (move.piece.type != PAWN) {
+        if (m.piece.type != PAWN) {
             // Piece letter-------------------------------------
 
-            SAN[pos++] = pieceToSAN[move.piece.type];
+            SAN[pos++] = pieceToSAN[m.piece.type];
 
             // Disambiguation-----------------------------------
 
@@ -72,19 +72,19 @@ void moveToSAN(Game *g, Move move, char *SAN) {
             bool rankUnique = true;
 
             for (int i = 0; i < moveCount; i++) {
-                Move *m = &moveList[i];
+                Move *currMove = &moveList[i];
 
                 //--------------------------------------------------
 
-                if (m->piece.type != move.piece.type) {
+                if (currMove->piece.type != m.piece.type) {
                     continue;
                 }
 
-                if (m->to != move.to) {
+                if (currMove->to != m.to) {
                     continue;
                 }
 
-                if (m->from == move.from) {
+                if (currMove->from == m.from) {
                     continue;
                 }
 
@@ -92,8 +92,8 @@ void moveToSAN(Game *g, Move move, char *SAN) {
 
                 conflicts++;
 
-                bool sameFile = fileOf(m->from) == fileOf(move.from);
-                bool sameRank = rankOf(m->from) == rankOf(move.from);
+                bool sameFile = fileOf(currMove->from) == fileOf(m.from);
+                bool sameRank = rankOf(currMove->from) == rankOf(m.from);
 
                 if (sameFile) {
                     fileUnique = false;
@@ -120,8 +120,8 @@ void moveToSAN(Game *g, Move move, char *SAN) {
 
         // Capture------------------------------------------
 
-        if (move.flags & FLAG_CAPTURE) {
-            if (move.piece.type == PAWN) {
+        if (m.flags & FLAG_CAPTURE) {
+            if (m.piece.type == PAWN) {
                 SAN[pos++] = from[0];
             }
                 
@@ -135,13 +135,13 @@ void moveToSAN(Game *g, Move move, char *SAN) {
 
         // Promotion----------------------------------------
         
-        if (move.flags & FLAG_PROMOTION) {
+        if (m.flags & FLAG_PROMOTION) {
             SAN[pos++] = '=';
-            SAN[pos++] = pieceToSAN[move.promotion.type];
+            SAN[pos++] = pieceToSAN[m.promotion.type];
         }
     }
 
-    makeMove(g, &move);
+    makeMove(g, m);
 
     // Check/Checkmate--------------------------------
 

@@ -25,7 +25,7 @@ uint64_t perft(Game *g, int depth) {
     int moveCount = generateMoves(g, moveList);
 
     for (int i = 0; i < moveCount; i++) {
-        makeMove(g, &moveList[i]);
+        makeMove(g, moveList[i]);
 
         nodes += perft(g, depth - 1);
 
@@ -45,7 +45,7 @@ uint64_t divide(Game *g, int depth) {
     DivideEntry entries[moveCount];
 
     for (int i = 0; i < moveCount; i++) {
-        Move *m = &moveList[i];
+        Move m = moveList[i];
 
         makeMove(g, m);
 
@@ -53,7 +53,7 @@ uint64_t divide(Game *g, int depth) {
 
         unmakeMove(g);
 
-        DivideEntry entry = {*m, currNodes};
+        DivideEntry entry = {m, currNodes};
         entries[i] = entry;
 
         nodes += currNodes;

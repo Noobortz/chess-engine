@@ -13,13 +13,13 @@ extern const Piece ASCIIToPiece[256];
 extern const char* squareToASCII[65];
 
 static inline char pieceToASCII(Piece p) {
-    if (isNoPiece(p)) {
+    if (isSamePiece(p, NO_PIECE)) {
         return '.';
     }
 
     return pieceToASCIITable[p.color][p.type];
 }
 
-void moveToSAN(Game *g, Move move, char *SAN);
+void moveToSAN(Game *g, Move m, char *SAN);
 
 #endif

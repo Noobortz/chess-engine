@@ -11,18 +11,22 @@ static const int MVV_LVA[5][5] = {
     /* Victim Q */ {54, 53, 52, 51, 50}
 };
 
-void scoreMoves(const Move moves[], int moveCount, ScoredMove scoredMoves[]) {
+void scoreMoves(const Move moves[], int moveCount, ScoredMove scoredMoves[], Move ttMove) {
     for (int i = 0; i < moveCount; i++) {
         ScoredMove *currScoredMove = &scoredMoves[i];
-        const Move *move = &moves[i];
+        Move move = moves[i];
 
-        *currScoredMove = (ScoredMove){*move, 0};
+        *currScoredMove = (ScoredMove){move, 0};
 
-        if (move->flags & FLAG_CAPTURE) {
-            PieceType victim   = move->captured.type;
-            PieceType attacker = move->piece.type;
+        if (move.flags & FLAG_CAPTURE) {
+            PieceType victim   = move.captured.type;
+            PieceType attacker = move.piece.type;
 
             currScoredMove->orderScore += CAPTURE_SCORE + MVV_LVA[victim][attacker];
+        }
+
+        if (!isSameMove(ttMove, NO_MOVE) && isSameMove(move, ttMove)) {
+            currScoredMove->orderScore += TT_MOVE_SCORE;
         }
     }
 }

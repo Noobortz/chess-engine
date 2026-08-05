@@ -93,14 +93,14 @@ void printGameState(const Game *g) {
 }
 
 
-void printMove(const Move *m) {
+void printMove(Move m) {
     printf("%c, %s, %s, %c, %c, %d\n", 
-        pieceToASCII(m->piece), 
-        squareToASCII[m->from], 
-        squareToASCII[m->to], 
-        pieceToASCII(m->captured), 
-        pieceToASCII(m->promotion), 
-        m->flags
+        pieceToASCII(m.piece), 
+        squareToASCII[m.from], 
+        squareToASCII[m.to], 
+        pieceToASCII(m.captured), 
+        pieceToASCII(m.promotion), 
+        m.flags
     );
 }
 

@@ -30,4 +30,15 @@ static const Move NO_MOVE = {
     .flags     = FLAG_NONE,
 };
 
+static inline bool isSameMove(Move a, Move b) {
+    return (
+        isSamePiece(a.piece, b.piece) &&
+        a.from == b.from &&
+        a.to == b.to &&
+        isSamePiece(a.captured, b.captured) &&
+        isSamePiece(a.promotion, b.promotion) &&
+        a.flags == b.flags
+    );
+}
+
 #endif

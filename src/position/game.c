@@ -10,15 +10,15 @@
 #include "position/zobrist.h"
 
 // makeMove() helpers
-static void saveUndo(const Game *g, const Move *m, Undo *u);
+static void saveUndo(const Game *g, Move m, Undo *u);
 static void toggleSide(Game *g);
 
-static void handleCapture(Game *g, const Move *m);
-static void handleCastling(Game *g, const Move *m);
+static void handleCapture(Game *g, Move m);
+static void handleCastling(Game *g, Move m);
 
-static void updateCastleRights(Game *g, const Move *m);
-static void updateEnPassant(Game *g, const Move *m);
-static void updateClocks(Game *g, const Move *m);
+static void updateCastleRights(Game *g, Move m);
+static void updateEnPassant(Game *g, Move m);
+static void updateClocks(Game *g, Move m);
 
 static void setPieceWithHash(Game *g, Square sq, Piece p);
 static void removePieceWithHash(Game *g, Square sq);
@@ -63,32 +63,32 @@ void initGame(Game *g) {
 
 // makeMove()---------------------------------------
 
-void makeMove(Game *g, const Move *m) {
+void makeMove(Game *g, Move m) {
     Undo u;
     saveUndo(g, m, &u);
 
     //--------------------------------------------------
 
     toggleSide(g);
-    removePieceWithHash(g, m->from);
+    removePieceWithHash(g, m.from);
 
     //--------------------------------------------------
 
-    if (m->flags & FLAG_CAPTURE) {
+    if (m.flags & FLAG_CAPTURE) {
         handleCapture(g, m);
     }
 
     //--------------------------------------------------
     
-    if (m->flags & FLAG_PROMOTION) {
-        setPieceWithHash(g, m->to, m->promotion);
+    if (m.flags & FLAG_PROMOTION) {
+        setPieceWithHash(g, m.to, m.promotion);
     } else {
-        setPieceWithHash(g, m->to, m->piece);
+        setPieceWithHash(g, m.to, m.piece);
     }
 
     //--------------------------------------------------
 
-    if (m->flags & FLAG_CASTLE) {
+    if (m.flags & FLAG_CASTLE) {
         handleCastling(g, m);
     }
 
@@ -104,8 +104,8 @@ void makeMove(Game *g, const Move *m) {
 }
 
 
-static void saveUndo(const Game *g, const Move *m, Undo *u) {
-    u->move           = *m;
+static void saveUndo(const Game *g, Move m, Undo *u) {
+    u->move           = m;
     u->castleRights   = g->castleRights;
     u->enPassantSq    = g->enPassantSq;
     u->halfmoveClock  = g->halfmoveClock;
@@ -120,17 +120,17 @@ static void toggleSide(Game *g) {
 }
 
 
-static void handleCapture(Game *g, const Move *m) {
-    if (m->flags & FLAG_EN_PASSANT) {
-        removePieceWithHash(g, (m->piece.color == WHITE) ? (m->to - 8) : (m->to + 8));
+static void handleCapture(Game *g, Move m) {
+    if (m.flags & FLAG_EN_PASSANT) {
+        removePieceWithHash(g, (m.piece.color == WHITE) ? (m.to - 8) : (m.to + 8));
     } else {
-        removePieceWithHash(g, m->to);
+        removePieceWithHash(g, m.to);
     }
 }
 
 
-static void handleCastling(Game *g, const Move *m) {
-    switch (m->to) {
+static void handleCastling(Game *g, Move m) {
+    switch (m.to) {
         case g1: {
             removePieceWithHash(g, h1);
             setPieceWithHash(g, f1, (Piece){WHITE, ROOK});
@@ -162,32 +162,32 @@ static void handleCastling(Game *g, const Move *m) {
 }
 
 
-static void updateCastleRights(Game *g, const Move *m) {
+static void updateCastleRights(Game *g, Move m) {
     g->positionHash ^= castleKeys[g->castleRights];
 
-    if (m->piece.type == KING) {
-        if (m->piece.color == WHITE) {
+    if (m.piece.type == KING) {
+        if (m.piece.color == WHITE) {
             g->castleRights &= ~(CASTLE_WK | CASTLE_WQ);
         }
 
-        if (m->piece.color == BLACK) {
+        if (m.piece.color == BLACK) {
             g->castleRights &= ~(CASTLE_BK | CASTLE_BQ);
         }
     }
-    else if (m->piece.type == ROOK || m->captured.type == ROOK){
-        if (m->from == h1 || m->to == h1) {
+    else if (m.piece.type == ROOK || m.captured.type == ROOK){
+        if (m.from == h1 || m.to == h1) {
             g->castleRights &= ~(CASTLE_WK);
         }
 
-        if (m->from == a1 || m->to == a1) {
+        if (m.from == a1 || m.to == a1) {
             g->castleRights &= ~(CASTLE_WQ);
         }
 
-        if (m->from == h8 || m->to == h8) {
+        if (m.from == h8 || m.to == h8) {
             g->castleRights &= ~(CASTLE_BK);
         }
 
-        if (m->from == a8 || m->to == a8) {
+        if (m.from == a8 || m.to == a8) {
             g->castleRights &= ~(CASTLE_BQ);
         }
     }
@@ -196,15 +196,15 @@ static void updateCastleRights(Game *g, const Move *m) {
 }
 
 
-static void updateEnPassant(Game *g, const Move *m) {
+static void updateEnPassant(Game *g, Move m) {
     if (g->enPassantSq != NO_SQUARE) {
         g->positionHash ^= epKeys[fileOf(g->enPassantSq)];;
     }
 
     g->enPassantSq = NO_SQUARE;
 
-    if (m->flags & FLAG_DOUBLE_PAWN) {
-        Square enPassantSq = (m->from + m->to) / 2;
+    if (m.flags & FLAG_DOUBLE_PAWN) {
+        Square enPassantSq = (m.from + m.to) / 2;
 
         g->enPassantSq = enPassantSq;
         g->positionHash ^= epKeys[fileOf(enPassantSq)];
@@ -212,8 +212,8 @@ static void updateEnPassant(Game *g, const Move *m) {
 }
 
 
-static void updateClocks(Game *g, const Move *m) {
-    if (m->piece.type == PAWN || m->flags & FLAG_CAPTURE) {
+static void updateClocks(Game *g, Move m) {
+    if (m.piece.type == PAWN || m.flags & FLAG_CAPTURE) {
         g->halfmoveClock = 0;
     } else {
         g->halfmoveClock++;
@@ -226,7 +226,7 @@ static void updateClocks(Game *g, const Move *m) {
 
 
 static void setPieceWithHash(Game *g, Square sq, Piece p) {
-    if (isNoPiece(p)) {
+    if (isSamePiece(p, NO_PIECE)) {
         return;
     }
 
@@ -238,7 +238,7 @@ static void setPieceWithHash(Game *g, Square sq, Piece p) {
 static void removePieceWithHash(Game *g, Square sq) {
     Piece p = getPiece(&g->board, sq);
 
-    if (isNoPiece(p)) {
+    if (isSamePiece(p, NO_PIECE)) {
         return;
     }
 

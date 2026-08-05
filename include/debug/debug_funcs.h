@@ -19,7 +19,7 @@ void printAllBitboards(const Game *g);
 void printGameState(const Game *g);
 
 // Move Debug
-void printMove(const Move *m);
+void printMove(Move m);
 void printMoveList(const Move *moveList, int moveCount);
 void printMoveListSAN(Game *g, const Move *moveList, int moveCount);
 

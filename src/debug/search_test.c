@@ -20,16 +20,20 @@ void searchTest(int depth) {
     SearchTest currTest;
 
     int successCount = 0;
-    int total = 0;
+    int totalTest = 0;
+
+    double totalTime = 0;
 
     while (readSearchTest(fp, &currTest)) {
         clearGame(&g);
         loadFEN(&g, currTest.position);
 
-        total++;
+        totalTest++;
 
         SearchContext context;
         BestMove best = searchBestMove(&g, depth, &context);
+
+        totalTime += context.elapsedTime;
 
         char bmSAN[MAX_SAN_LENGTH];
         moveToSAN(&g, best.move, bmSAN);
@@ -85,8 +89,9 @@ void searchTest(int depth) {
         putchar('\n');
     }
 
-    printf("Final Result: %s  ", (successCount == total) ? "\x1B[32m" " SUCCESS" "\x1B[0m" : "\x1B[31m" " FAILURE" "\x1B[0m");
-    printf("(%d/%d)", successCount, total);
+    printf("Final Result: %s  ", (successCount == totalTest) ? "\x1B[32m" " SUCCESS" "\x1B[0m" : "\x1B[31m" " FAILURE" "\x1B[0m");
+    printf("(%d/%d)  ", successCount, totalTest);
+    printf("(Total elapsed time: %.3f s)", totalTime);
     putchar('\n');
     putchar('\n');
 
@@ -190,7 +195,7 @@ void printSearch(Game *g, int depth) {
     printf("Depth: %d\n", depth);
 
     printf("Best move: ");
-    printMove(&best.move);
+    printMove(best.move);
 
     printf("Score: %d\n", best.score);
     

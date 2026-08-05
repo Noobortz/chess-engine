@@ -45,7 +45,7 @@ typedef enum {
 void clearGame(Game *g);
 void initGame(Game *g);
 
-void makeMove(Game *g, const Move *m);
+void makeMove(Game *g, Move m);
 void unmakeMove(Game *g);
 
 PositionStatus getPositionStatus(Game *g);

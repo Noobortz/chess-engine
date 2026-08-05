@@ -20,6 +20,7 @@ int evaluate(const Game *g) {
     return (g->sideToMove == WHITE) ? score : -score;
 }
 
+
 static int evaluateMaterial(const Board *b, PieceColor side) {
     int score = 0;
 

@@ -14,8 +14,8 @@ static const Piece NO_PIECE = {
     .type = NO_TYPE
 };
 
-static inline bool isNoPiece(Piece p) {
-    return p.color == NO_COLOR && p.type == NO_TYPE;
+static inline bool isSamePiece(Piece a, Piece b) {
+    return (a.color == b.color && a.type == b.type);
 }
 
 #endif

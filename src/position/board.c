@@ -22,7 +22,7 @@ void clearBoard(Board *b) {
 
 
 void setPiece(Board *b, Square sq, Piece p) {
-    if (isNoPiece(p)) {
+    if (isSamePiece(p, NO_PIECE)) {
         return;
     }
 
@@ -37,7 +37,7 @@ void setPiece(Board *b, Square sq, Piece p) {
 void removePiece(Board *b, Square sq) {
     Piece p = getPiece(b, sq);
 
-    if (isNoPiece(p)) {
+    if (isSamePiece(p, NO_PIECE)) {
         return;
     }
     
