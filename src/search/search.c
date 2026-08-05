@@ -7,11 +7,12 @@
 #include "eval/eval.h"
 #include "movegen/attack.h"
 #include "movegen/move_ordering.h"
+#include "search/tt.h"
 
-static int negamax(Game *g, SearchContext *search, int depth, int alpha, int beta);
+static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha, int beta);
 static double elapsedSeconds(const struct timespec *start, const struct timespec *end);
 
-BestMove searchBestMove(Game *g, int depth, SearchContext *search) {
+BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
     search->nodes++;
 
     struct timespec start, end;
@@ -19,14 +20,16 @@ BestMove searchBestMove(Game *g, int depth, SearchContext *search) {
 
     //--------------------------------------------------
 
+    BestMove best = {NO_MOVE, 0};
+
     Move moveList[MAX_MOVE_COUNT];
     int moveCount = generateMoves(g, moveList);
-
-    BestMove best = {NO_MOVE, 0};
 
     if (moveCount == 0) {
         return best;
     }
+
+    //--------------------------------------------------
 
     ScoredMove scoredMoveList[moveCount];
     scoreMoves(moveList, moveCount, scoredMoveList);
@@ -34,12 +37,14 @@ BestMove searchBestMove(Game *g, int depth, SearchContext *search) {
     int alpha = -SEARCH_INF; // current best
     int beta = SEARCH_INF;   // cutoff threshold
 
+    //--------------------------------------------------
+
     for (int currID = 0; currID < moveCount; currID++) {
         pickNextMove(scoredMoveList, moveCount, currID);
         Move currMove = scoredMoveList[currID].move;
 
         makeMove(g, &currMove);
-        int currMoveScore = -negamax(g, search, depth - 1, -beta, -alpha);
+        int currMoveScore = -negamax(g, search, searchDepth - 1, -beta, -alpha);
         unmakeMove(g);
 
         if (currMoveScore > alpha) {
@@ -58,8 +63,18 @@ BestMove searchBestMove(Game *g, int depth, SearchContext *search) {
 }
 
 
-static int negamax(Game *g, SearchContext *search, int depth, int alpha, int beta) {
+static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha, int beta) {
     search->nodes++;
+
+    //--------------------------------------------------
+
+    TTEntry *ttEntry = ttProbe(g->positionHash);
+
+    if (ttEntry && ttEntry->depth >= depthRemaining && ttEntry->flag == TT_EXACT) {
+        return ttEntry->score;
+    }
+
+    //--------------------------------------------------
 
     Move moveList[MAX_MOVE_COUNT];
     int moveCount = generateMoves(g, moveList);
@@ -67,30 +82,36 @@ static int negamax(Game *g, SearchContext *search, int depth, int alpha, int bet
     if (moveCount == 0) {
         return (inCheck(g, g->sideToMove)) ? -(MATE_SCORE - g->ply) : DRAW_SCORE;
     }
-    
-    if (depth == 0) {
+
+    if (depthRemaining == 0) {
         return evaluate(g);
     }
+
+    //--------------------------------------------------
 
     ScoredMove scoredMoveList[moveCount];
     scoreMoves(moveList, moveCount, scoredMoveList);
 
-    int bestScore = -SEARCH_INF;
+    BestMove best = {NO_MOVE, -SEARCH_INF};
+    int alphaOrg = alpha;
+
+    //--------------------------------------------------
 
     for (int currID = 0; currID < moveCount; currID++) {
         pickNextMove(scoredMoveList, moveCount, currID);
         Move currMove = scoredMoveList[currID].move;
 
         makeMove(g, &currMove);
-        int currMoveScore = -negamax(g, search, depth - 1, -beta, -alpha);
+        int currMoveScore = -negamax(g, search, depthRemaining - 1, -beta, -alpha);
         unmakeMove(g);
 
-        if (currMoveScore > bestScore) {
-            bestScore = currMoveScore;
+        if (currMoveScore > best.score) {
+            best.move  = currMove;
+            best.score = currMoveScore;
         }
 
-        if (bestScore > alpha) {
-            alpha = bestScore;
+        if (best.score > alpha) {
+            alpha = best.score;
         }
 
         if (alpha >= beta) {
@@ -98,7 +119,23 @@ static int negamax(Game *g, SearchContext *search, int depth, int alpha, int bet
         }
     }
 
-    return bestScore;
+    //--------------------------------------------------
+
+    TTFlag flag;
+
+    if (best.score <= alphaOrg) {
+        flag = TT_UPPERBOUND;
+    } else if (best.score >= beta) {
+        flag = TT_LOWERBOUND;
+    } else {
+        flag = TT_EXACT;
+    }
+
+    ttStore(g->positionHash, best.move, best.score, depthRemaining, flag);
+
+    //--------------------------------------------------
+
+    return best.score;
 }
 
 

@@ -16,6 +16,6 @@ typedef struct {
     int score;
 } BestMove;
 
-BestMove searchBestMove(Game *g, int depth, SearchContext *search);
+BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search);
 
 #endif

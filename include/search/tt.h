@@ -27,12 +27,6 @@ bool ttInit(size_t mb);
 void ttFree(void);
 
 TTEntry *ttProbe(ZobristHash hash);
-void ttStore(
-    ZobristHash hash, 
-    Move bestMove, 
-    int score, 
-    int depth, 
-    TTFlag flag
-);
+void ttStore(ZobristHash hash, Move bestMove, int score, int depth, TTFlag flag);
 
 #endif

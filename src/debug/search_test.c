@@ -61,22 +61,30 @@ void searchTest(int depth) {
 
         //--------------------------------------------------
 
-        printf("Result: %-*s", MAX_SAN_LENGTH, bmSAN);
+        printf("Result: %-5s", bmSAN);
         printf("  ");
 
         //--------------------------------------------------
 
         printf("Expected: ");
         for (int i = 0; i < currTest.bestMoveCount; i++) {
-            printf("%s ", currTest.bestMoves[i]);
+            printf("%-5s ", currTest.bestMoves[i]);
         }
+        putchar('\n');
+
+        //--------------------------------------------------
+
+        printf("               "); // strlen("[xxxx]__BK.id__")
+        printf("Nodes: %lld\n", context.nodes);
+        
+        printf("               ");
+        printf("Elapsed time: %.3f s\n", context.elapsedTime);
 
         //--------------------------------------------------
 
         putchar('\n');
     }
 
-    putchar('\n');
     printf("Final Result: %s  ", (successCount == total) ? "\x1B[32m" " SUCCESS" "\x1B[0m" : "\x1B[31m" " FAILURE" "\x1B[0m");
     printf("(%d/%d)", successCount, total);
     putchar('\n');
@@ -85,23 +93,6 @@ void searchTest(int depth) {
     //--------------------------------------------------
 
     fclose(fp);
-}
-
-
-void printSearch(Game *g, int depth) {
-    SearchContext search = {0};
-    BestMove best = searchBestMove(g, depth, &search);
-
-    printf("Depth: %d\n", depth);
-
-    printf("Best move: ");
-    printMove(&best.move);
-
-    printf("Score: %d\n", best.score);
-    
-    printf("Nodes: %lld\n", search.nodes);
-    printf("Elapsed time: %.3f s\n", search.elapsedTime);
-    printf("NPS: %.2f N/s\n", (double)search.nodes / search.elapsedTime);
 }
 
 
@@ -189,4 +180,21 @@ static void parsePositionID(char *content, SearchTest *test) {
 
     memcpy(test->id, start, len);
     test->id[len] = '\0';
+}
+
+
+void printSearch(Game *g, int depth) {
+    SearchContext search = {0};
+    BestMove best = searchBestMove(g, depth, &search);
+
+    printf("Depth: %d\n", depth);
+
+    printf("Best move: ");
+    printMove(&best.move);
+
+    printf("Score: %d\n", best.score);
+    
+    printf("Nodes: %lld\n", search.nodes);
+    printf("Elapsed time: %.3f s\n", search.elapsedTime);
+    printf("NPS: %.2f N/s\n", (double)search.nodes / search.elapsedTime);
 }
