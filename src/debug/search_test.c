@@ -4,6 +4,7 @@
 #include "search/search.h"
 #include "debug/search_test.h"
 #include "position/game.h"
+#include "search/tt.h"
 
 static bool readSearchTest(FILE *fp, SearchTest *test);
 static void parseBestMoves(char *content, SearchTest *test);
@@ -26,6 +27,8 @@ void searchTest(int depth) {
 
     while (readSearchTest(fp, &currTest)) {
         clearGame(&g);
+        ttClear();
+
         loadFEN(&g, currTest.position);
 
         totalTest++;

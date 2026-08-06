@@ -10,11 +10,10 @@
 #include "search/tt.h"
 
 static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha, int beta);
+static Move ttGetBestMove(ZobristHash hash, int depthRemaining);
 static double elapsedSeconds(const struct timespec *start, const struct timespec *end);
 
 BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
-    search->nodes++;
-
     struct timespec start, end;
     timespec_get(&start, TIME_UTC);
 
@@ -31,27 +30,39 @@ BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
 
     //--------------------------------------------------
 
-    ScoredMove scoredMoveList[moveCount];
-    scoreMoves(moveList, moveCount, scoredMoveList, NO_MOVE);
+    for (int d = 1; d <= searchDepth; d++) {
+        Move ttMove = ttGetBestMove(g->positionHash, d - 1);
 
-    int alpha = -SEARCH_INF; // current best
-    int beta = SEARCH_INF;   // cutoff threshold
+        //--------------------------------------------------
 
-    //--------------------------------------------------
+        BestMove iterBest = {NO_MOVE, 0};
 
-    for (int currID = 0; currID < moveCount; currID++) {
-        pickNextMove(scoredMoveList, moveCount, currID);
-        Move currMove = scoredMoveList[currID].move;
+        ScoredMove scoredMoveList[moveCount];
+        scoreMoves(moveList, moveCount, scoredMoveList, ttMove);
 
-        makeMove(g, currMove);
-        int currMoveScore = -negamax(g, search, searchDepth - 1, -beta, -alpha);
-        unmakeMove(g);
+        //--------------------------------------------------
 
-        if (currMoveScore > alpha) {
-            alpha = currMoveScore;
-            best.move = currMove;
-            best.score = currMoveScore;
+        int alpha = -SEARCH_INF; // current best
+        int beta = SEARCH_INF;   // cutoff threshold
+
+        //--------------------------------------------------
+
+        for (int currID = 0; currID < moveCount; currID++) {
+            pickNextMove(scoredMoveList, moveCount, currID);
+            Move currMove = scoredMoveList[currID].move;
+
+            makeMove(g, currMove);
+            int currMoveScore = -negamax(g, search, d - 1, -beta, -alpha);
+            unmakeMove(g);
+
+            if (currMoveScore > alpha) {
+                alpha = currMoveScore;
+                iterBest.move  = currMove;
+                iterBest.score = currMoveScore;
+            }
         }
+
+        best = iterBest;
     }
 
     //--------------------------------------------------
@@ -70,13 +81,10 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
     int betaOrg  = beta;
 
     //--------------------------------------------------
-
     TTEntry *ttEntry = ttProbe(g->positionHash);
-    Move ttMove = NO_MOVE;
+    Move ttMove = ttGetBestMove(g->positionHash, depthRemaining);
 
     if (ttEntry && ttEntry->depth >= depthRemaining) {
-        ttMove = ttEntry->bestMove;
-
         int storedScore = ttEntry->score;
 
         switch (ttEntry->flag) {
@@ -164,6 +172,19 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
     //--------------------------------------------------
 
     return best.score;
+}
+
+
+static Move ttGetBestMove(ZobristHash hash, int depthRemaining) {
+    TTEntry *ttEntry = ttProbe(hash);
+
+    Move ttMove = NO_MOVE;
+
+    if (ttEntry && ttEntry->depth >= depthRemaining) {
+        ttMove = ttEntry->bestMove;
+    }
+
+    return ttMove;
 }
 
 

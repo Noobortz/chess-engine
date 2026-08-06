@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <string.h>
 #include "search/tt.h"
 
 static size_t roundDownPowOf2(size_t n);
@@ -41,6 +42,11 @@ void ttFree(void) {
     tt.entries = NULL;
     tt.entryCount = 0;
     tt.mask = 0;
+}
+
+
+void ttClear(void) {
+    memset(tt.entries, 0, sizeof(TTEntry) * tt.entryCount);
 }
 
 
