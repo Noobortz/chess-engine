@@ -8,6 +8,7 @@
 #include "movegen/attack.h"
 #include "movegen/move_ordering.h"
 #include "search/tt.h"
+#include "search/quiescence.h"
 
 static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha, int beta);
 static Move ttGetBestMove(ZobristHash hash, int depthRemaining);
@@ -81,6 +82,7 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
     int betaOrg  = beta;
 
     //--------------------------------------------------
+
     TTEntry *ttEntry = ttProbe(g->positionHash);
     Move ttMove = ttGetBestMove(g->positionHash, depthRemaining);
 
@@ -121,7 +123,7 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
     }
 
     if (depthRemaining == 0) {
-        return evaluate(g);
+        return quiescence(g, search, alpha, beta);
     }
 
     //--------------------------------------------------
@@ -171,7 +173,7 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
 
     //--------------------------------------------------
 
-    return best.score;
+    return alpha;
 }
 
 
