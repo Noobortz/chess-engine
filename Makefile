@@ -8,7 +8,9 @@ COMMON_FLAGS = -Wall -Wextra -Wshadow -Wconversion \
                -finput-charset=UTF-8 \
                -fexec-charset=UTF-8
 
-CPPFLAGS = -Iinclude -DPROJECT_ROOT="\"$(CURDIR)\"" -DPOSITIONS_FOLDER="\"tests\""
+CPPFLAGS = -Iinclude \
+           -DPROJECT_ROOT="\"$(CURDIR)\"" \
+           -DPOSITIONS_FOLDER="\"tests\""
 
 ifeq ($(MODE),debug)
     CFLAGS = $(COMMON_FLAGS) -g -O0
@@ -31,6 +33,7 @@ BLD_DIR = build/$(MODE)
 EXE_DIR = bin/$(MODE)
 
 MODULES = \
+    api \
     position \
     movegen \
     search \

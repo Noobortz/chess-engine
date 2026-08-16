@@ -10,26 +10,28 @@
 #include "position/zobrist.h"
 #include "search/tt.h"
 
+#include "api/engine.h"
+
 int main(void) {
+    Game game;
+
     printf("Chess engine starting...\n\n");
-
-    // initializations
-
-    initAttackTables();
-    initZobrist();
-    ttInit(64);
+    engineInit(64);
 
     //-------------------------------------------------
 
-    /*Game game;
+    //loadGame(&game, PROJECT_ROOT "/" POSITIONS_FOLDER "/" "kiwipete.fen");
+    engineNewGame(&game);
 
-    loadGame(&game, PROJECT_ROOT "/" POSITIONS_FOLDER "/" "kiwipete.fen");
-    //initGame(&game);
+    Move moveList[MAX_MOVE_COUNT];
+    int moveCount = engineGetLegalMoves(&game, moveList);
 
-    printBoard(&game.board);*/
+    printMoveList(moveList, moveCount);
 
-    searchTest(6);
+    printBoard(&game.board);
 
-    ttFree();
+    //-------------------------------------------------
+
+    engineShutdown();
     return 0;
 }

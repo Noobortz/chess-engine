@@ -203,7 +203,7 @@ static void updateEnPassant(Game *g, Move m) {
 
     g->enPassantSq = NO_SQUARE;
 
-    if (m.flags & FLAG_DOUBLE_PAWN) {
+    if (m.flags & FLAG_DOUBLE_PUSH) {
         Square enPassantSq = (m.from + m.to) / 2;
 
         g->enPassantSq = enPassantSq;
@@ -275,7 +275,7 @@ void unmakeMove(Game *g) {
     //--------------------------------------------------
 
     revertState(g, prev);
-    g->positionHash   = prev->positionHash;
+    g->positionHash = prev->positionHash;
 }
 
 

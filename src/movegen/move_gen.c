@@ -266,7 +266,7 @@ static void generatePawn(const Game *g, Move moveList[], int *moveCount, PieceCo
                     Square doubleSq = forwardSq + forwardOffset;
 
                     if (rank == startRank && !(occ & (1ULL << doubleSq))) {
-                        Move doublePush = {p, sq, doubleSq, NO_PIECE, NO_PIECE, FLAG_DOUBLE_PAWN};
+                        Move doublePush = {p, sq, doubleSq, NO_PIECE, NO_PIECE, FLAG_DOUBLE_PUSH};
                         moveList[(*moveCount)++] = doublePush;
                     }
                 }
