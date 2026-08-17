@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include "io/game_io.h"
 #include "io/fen.h"
+#include "util/str_utils.h"
 
 bool loadGame(Game *g, const char *FENFile) {
     if (g == NULL || FENFile == NULL) {

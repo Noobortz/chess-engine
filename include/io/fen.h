@@ -13,6 +13,4 @@ bool buildFEN(const Game *g, char *fen);
 
 bool loadFEN(Game *g, const char *fen);
 
-void cleanString(char *str);
-
 #endif

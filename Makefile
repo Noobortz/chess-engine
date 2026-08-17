@@ -39,7 +39,8 @@ MODULES = \
     search \
     eval \
     io \
-    debug
+    debug \
+    util
 
 SRC = $(foreach dir,$(MODULES),$(wildcard $(SRC_DIR)/$(dir)/*.c)) \
       $(wildcard $(CLI_DIR)/*.c)

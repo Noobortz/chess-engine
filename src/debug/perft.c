@@ -5,8 +5,7 @@
 #include "movegen/move_gen.h"
 #include "io/notation.h"
 #include "debug/debug_funcs.h"
-
-#include <assert.h>
+#include "util/str_utils.h"
 #include "position/zobrist.h"
 
 static void sortDivide(DivideEntry entries[], int count);

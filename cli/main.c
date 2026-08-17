@@ -2,15 +2,8 @@
 #include <string.h>
 #include "position/game.h"
 #include "io/game_io.h"
-#include "movegen/move_gen.h"
-#include "debug/perft.h"
-#include "debug/debug_funcs.h"
-#include "debug/search_test.h"
-#include "search/search.h"
-#include "position/zobrist.h"
-#include "search/tt.h"
-
 #include "api/engine.h"
+#include "game_loop.h"
 
 int main(void) {
     Game game;
@@ -20,15 +13,10 @@ int main(void) {
 
     //-------------------------------------------------
 
-    //loadGame(&game, PROJECT_ROOT "/" POSITIONS_FOLDER "/" "kiwipete.fen");
-    engineNewGame(&game);
+    loadGame(&game, PROJECT_ROOT "/" POSITIONS_FOLDER "/" "input.fen");
+    //engineNewGame(&game);
 
-    Move moveList[MAX_MOVE_COUNT];
-    int moveCount = engineGetLegalMoves(&game, moveList);
-
-    printMoveList(moveList, moveCount);
-
-    printBoard(&game.board);
+    gameLoop(&game);
 
     //-------------------------------------------------
 

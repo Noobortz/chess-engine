@@ -171,6 +171,7 @@ bool loadFEN(Game *g, const char *fen) {
 
             fields[fieldCount++] = pFEN + 1;
         }
+        
         pFEN++;
     } 
 
@@ -354,7 +355,8 @@ static bool validateEnPassant(Game *g, const char *str) {
     }
 
     if ((str[0] < 'a' || str[0] > 'h') || 
-        (str[1] < '1' || str[1] > '8')) {
+        (str[1] < '1' || str[1] > '8')
+    ) {
             return false;
     }
 
@@ -411,33 +413,4 @@ static bool validateFullmove(Game *g, const char *str) {
 
     g->fullmoveNumber = (int)fullmoveNumber;
     return true;
-}
-
-
-void cleanString(char *str) {
-    if (str == NULL) {
-        return;
-    }
-
-    str[strcspn(str, "\r\n")] = '\0';
-
-    char *start = str;
-    while (*start && isspace((unsigned char)*start)) {
-        start++;
-    }
-
-    if (start != str) {
-        memmove(str, start, strlen(start) + 1);
-    }
-
-    int length = (int)strlen(str);
-    if (length == 0) {
-        return;
-    }
-
-    char *end = str + length - 1;
-    while (end >= str && isspace((unsigned char)*end)) {
-        *end = '\0';
-        end--;
-    }
 }
