@@ -2,8 +2,11 @@
 #include <string.h>
 #include "position/game.h"
 #include "io/game_io.h"
-#include "api/engine.h"
+#include "engine.h"
 #include "game_loop.h"
+
+#include "position/draw.h"
+#include "debug/debug_funcs.h"
 
 int main(void) {
     Game game;
@@ -15,6 +18,9 @@ int main(void) {
 
     loadGame(&game, PROJECT_ROOT "/" POSITIONS_FOLDER "/" "input.fen");
     //engineNewGame(&game);
+
+    /*printBoard(&game.board);
+    printf("%s", (isInsufficientMaterial(&game)) ? "true" : "false");*/
 
     gameLoop(&game);
 

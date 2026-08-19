@@ -1,0 +1,41 @@
+#include "position/draw.h"
+#include "position/game.h"
+#include "util/bit_funcs.h"
+
+bool isInsufficientMaterial(Game *g) {
+    int minorPieceCount = countBits(
+        g->board.bitboards[WHITE][BISHOP] | g->board.bitboards[BLACK][BISHOP] | 
+        g->board.bitboards[WHITE][KNIGHT] | g->board.bitboards[BLACK][KNIGHT]
+    );
+
+    // pawn/rook/queen check
+    if (
+        g->board.bitboards[WHITE][PAWN]  || g->board.bitboards[BLACK][PAWN]  ||
+        g->board.bitboards[WHITE][ROOK]  || g->board.bitboards[BLACK][ROOK]  ||
+        g->board.bitboards[WHITE][QUEEN] || g->board.bitboards[BLACK][QUEEN]
+    ) {
+        return false;
+    }
+
+    // zero bishops/knights
+    if (!minorPieceCount) {
+        return true;
+    }
+
+    // exactly one bishop/knight
+    if (minorPieceCount == 1) {
+        return true;
+    }
+
+    // exactly two bishops, one per side
+    if (
+        countBits(g->board.bitboards[WHITE][BISHOP]) == 1 &&
+        countBits(g->board.bitboards[BLACK][BISHOP]) == 1
+    ) {
+        if ((getLSB(g->board.bitboards[WHITE][BISHOP]) % 2) == (getLSB(g->board.bitboards[BLACK][BISHOP]) % 2)) {
+            return true;
+        }
+    }
+
+    return false;
+}

@@ -1,7 +1,8 @@
 #include <stdio.h>
-#include "api/engine.h"
+#include "engine.h"
 #include "movegen/attack.h"
 #include "position/zobrist.h"
+#include "search/search.h"
 #include "search/tt.h"
 #include "movegen/move_gen.h"
 
@@ -57,4 +58,27 @@ bool engineUndoMove(Game *g) {
 
 int engineGetLegalMoves(Game *g, Move moveList[]) {
     return generateMoves(g, moveList);
+}
+
+
+bool engineSearchBestMove(Game *g, int depth, Move *bestMove) {
+    if (depth <= 0) {
+        return false;
+    }
+
+    SearchContext search;
+    BestMove result = searchBestMove(g, depth, &search);
+
+    if (isSameMove(result.move, NO_MOVE)) {
+        return false;
+    }
+
+    *bestMove = result.move;
+
+    return true;
+}
+
+
+PositionStatus engineGetPositionStatus(Game *g) {
+    return getPositionStatus(g);
 }

@@ -8,6 +8,7 @@
 #include "movegen/attack.h"
 #include "movegen/move_gen.h"
 #include "position/zobrist.h"
+#include "position/draw.h"
 
 // makeMove() helpers
 static void saveUndo(const Game *g, Move m, Undo *u);
@@ -348,9 +349,13 @@ PositionStatus getPositionStatus(Game *g) {
     int moveCount = generateMoves(g, moveList);
     bool check = inCheck(g, g->sideToMove);
 
-    if (moveCount == 0) {
-        return (check) ? POSITION_CHECKMATE : POSITION_STALEMATE;
+    if (check) {
+        return (moveCount == 0) ? POSITION_CHECKMATE : POSITION_CHECK;
     }
 
-    return (check) ? POSITION_CHECK : POSITION_NORMAL;
+    if (moveCount == 0) {
+        return POSITION_STALEMATE;
+    }
+
+    return (isInsufficientMaterial(g)) ? POSITION_DRAW : POSITION_NORMAL;
 }

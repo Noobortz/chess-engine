@@ -26,6 +26,7 @@ CLI_NAME = chess_cli.exe
 GUI_NAME = chess_gui.py
 
 SRC_DIR = src
+API_DIR = api
 CLI_DIR = cli
 GUI_DIR = gui
 
@@ -33,7 +34,6 @@ BLD_DIR = build/$(MODE)
 EXE_DIR = bin/$(MODE)
 
 MODULES = \
-    api \
     position \
     movegen \
     search \
@@ -43,9 +43,11 @@ MODULES = \
     util
 
 SRC = $(foreach dir,$(MODULES),$(wildcard $(SRC_DIR)/$(dir)/*.c)) \
+      $(wildcard $(API_DIR)/*.c) \
       $(wildcard $(CLI_DIR)/*.c)
 
 OBJ = $(patsubst $(SRC_DIR)/%.c,$(BLD_DIR)/%.o,$(filter $(SRC_DIR)/%,$(SRC))) \
+      $(patsubst $(API_DIR)/%.c,$(BLD_DIR)/api/%.o,$(filter $(API_DIR)/%,$(SRC))) \
       $(patsubst $(CLI_DIR)/%.c,$(BLD_DIR)/cli/%.o,$(filter $(CLI_DIR)/%,$(SRC)))
 
 DEP = $(OBJ:.o=.d)
@@ -62,6 +64,11 @@ $(EXE): $(OBJ)
 
 
 $(BLD_DIR)/%.o: $(SRC_DIR)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+
+$(BLD_DIR)/api/%.o: $(API_DIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 

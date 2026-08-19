@@ -39,7 +39,8 @@ typedef enum {
     POSITION_NORMAL,
     POSITION_CHECK,
     POSITION_CHECKMATE,
-    POSITION_STALEMATE
+    POSITION_STALEMATE,
+    POSITION_DRAW
 } PositionStatus;
 
 void clearGame(Game *g);
