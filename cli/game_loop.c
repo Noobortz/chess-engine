@@ -113,8 +113,6 @@ static PlayerAction getHumanMove(Game *g, Move *m) {
 
         cleanString(input);
 
-        putchar('\n');
-
         //-------------------------------------------------
 
         if (!strcmp(input, "quit")) {
@@ -138,7 +136,7 @@ static PlayerAction getHumanMove(Game *g, Move *m) {
             PieceType promoType;
 
             if (!parseMove(input, &from, &to, &promoType)) {
-                printf("Invalid input.\n");
+                printf("Invalid input.\n\n");
                 continue;
             }
 
@@ -147,7 +145,7 @@ static PlayerAction getHumanMove(Game *g, Move *m) {
 
             Move move;
             if (!findMove(moveList, moveCount, from, to, promoType, &move)) {
-                printf("Illegal move.\n");
+                printf("Illegal move.\n\n");
                 continue;
             }
 

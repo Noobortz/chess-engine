@@ -2,7 +2,7 @@
 #include "position/game.h"
 #include "util/bit_funcs.h"
 
-bool isInsufficientMaterial(Game *g) {
+bool isInsufficientMaterial(const Game *g) {
     int minorPieceCount = countBits(
         g->board.bitboards[WHITE][BISHOP] | g->board.bitboards[BLACK][BISHOP] | 
         g->board.bitboards[WHITE][KNIGHT] | g->board.bitboards[BLACK][KNIGHT]
@@ -38,4 +38,14 @@ bool isInsufficientMaterial(Game *g) {
     }
 
     return false;
+}
+
+
+bool isFiftyMoveRule(const Game *g) {
+    return g->halfmoveClock >= 100;
+}
+
+
+bool isSeventyFiveMoveRule(const Game *g) {
+    return g->halfmoveClock >= 150;
 }

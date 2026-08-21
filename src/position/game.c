@@ -357,5 +357,8 @@ PositionStatus getPositionStatus(Game *g) {
         return POSITION_STALEMATE;
     }
 
-    return (isInsufficientMaterial(g)) ? POSITION_DRAW : POSITION_NORMAL;
+    return (isInsufficientMaterial(g) ||
+            isFiftyMoveRule(g) ||
+            isSeventyFiveMoveRule(g)
+        ) ? POSITION_DRAW : POSITION_NORMAL;
 }

@@ -3,6 +3,8 @@
 
 #include "position/game.h"
 
-bool isInsufficientMaterial(Game *g);
+bool isInsufficientMaterial(const Game *g);
+bool isFiftyMoveRule(const Game *g);
+bool isSeventyFiveMoveRule(const Game *g);
 
 #endif
