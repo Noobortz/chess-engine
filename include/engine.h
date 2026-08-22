@@ -11,7 +11,7 @@ typedef enum {
 
 typedef struct {
     Difficulty diff;
-} EngineConfig;
+} GameConfig;
 
 // Start/End
 void engineInit(size_t mb);

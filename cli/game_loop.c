@@ -15,7 +15,7 @@ static inline Player getCurrentPlayer(const Game *g, Player p1, Player p2);
 static PlayerAction getHumanMove(Game *g, Move *m);
 static bool getEngineMove(Game *g, Difficulty diff, Move *m);
 
-static void getDiff(EngineConfig *config);
+static void getDiff(GameConfig *config);
 static bool parseDiff(const char *input, Difficulty *diff);
 
 static void pickSide(Player *p1, Player *p2);
@@ -23,7 +23,7 @@ static bool parseSide(const char *input, PieceColor *sideP1);
 
 
 void gameLoop(Game *g) {
-    EngineConfig config;
+    GameConfig config;
     Player p1 = {PLAYER_HUMAN,  NO_COLOR};
     Player p2 = {PLAYER_ENGINE, NO_COLOR};
 
@@ -60,7 +60,6 @@ void gameLoop(Game *g) {
             break;
         } else if (status == POSITION_CHECK) {
             printf("Check!\n");
-            break;
         }
 
         putchar('\n');
@@ -164,7 +163,7 @@ static bool getEngineMove(Game *g, Difficulty diff, Move *m) {
 }
 
 
-static void getDiff(EngineConfig *config) {
+static void getDiff(GameConfig *config) {
     char input[MAX_INPUT_LENGTH];
 
     while (1) {

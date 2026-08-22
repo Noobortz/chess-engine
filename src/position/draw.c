@@ -49,3 +49,37 @@ bool isFiftyMoveRule(const Game *g) {
 bool isSeventyFiveMoveRule(const Game *g) {
     return g->halfmoveClock >= 150;
 }
+
+
+bool isThreefoldRepetition(const Game *g) {
+    int repetition = 0;
+
+    for (int i = 0; i <= g->ply; i++) {
+        if (g->positionHash == g->history[i].positionHash) {
+            repetition++;
+        }
+
+        if (repetition >= 3) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+bool isFivefoldRepetition(const Game *g) {
+    int repetition = 0;
+
+    for (int i = 0; i <= g->ply; i++) {
+        if (g->positionHash == g->history[i].positionHash) {
+            repetition++;
+        }
+
+        if (repetition >= 5) {
+            return true;
+        }
+    }
+
+    return false;
+}

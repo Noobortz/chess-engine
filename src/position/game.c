@@ -359,6 +359,8 @@ PositionStatus getPositionStatus(Game *g) {
 
     return (isInsufficientMaterial(g) ||
             isFiftyMoveRule(g) ||
-            isSeventyFiveMoveRule(g)
+            isSeventyFiveMoveRule(g) ||
+            isThreefoldRepetition(g) ||
+            isFivefoldRepetition(g)
         ) ? POSITION_DRAW : POSITION_NORMAL;
 }
