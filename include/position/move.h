@@ -5,7 +5,7 @@
 #include "position/types.h"
 
 typedef enum {
-    FLAG_NONE        = 0,
+    NO_FLAG          = 0,
     FLAG_CAPTURE     = 1 << 0,
     FLAG_PROMOTION   = 1 << 1,
     FLAG_EN_PASSANT  = 1 << 2,
@@ -27,7 +27,7 @@ static const Move NO_MOVE = {
     .to        = NO_SQUARE,
     .captured  = NO_PIECE,
     .promotion = NO_PIECE,
-    .flags     = FLAG_NONE,
+    .flags     = NO_FLAG,
 };
 
 static inline bool isSameMove(Move a, Move b) {

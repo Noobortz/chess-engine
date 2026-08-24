@@ -52,7 +52,11 @@ uint64_t divide(Game *g, int depth) {
 
         unmakeMove(g);
 
-        DivideEntry entry = {m, currNodes};
+        DivideEntry entry = {
+            .move  = m, 
+            .nodes = currNodes
+        };
+
         entries[i] = entry;
 
         nodes += currNodes;
@@ -156,32 +160,27 @@ void perftTest(void) {
 static bool readPerftTest(FILE *fp, PerftTest *test) {
     char content[MAX_FEN_LENGTH];
 
-    // read name----------------------------------------
-
+    // Read name ---------------------------------------
     if (fgets(content, sizeof(content), fp) == NULL) {return false;}
     cleanString(content);
     strcpy(test->name, content);
 
-    // read position------------------------------------
-
+    // Read position -----------------------------------
     if (fgets(content, sizeof(content), fp) == NULL) {return false;}
     cleanString(content);
     strcpy(test->position, content);
 
-    // read depth---------------------------------------
-
+    // Read depth --------------------------------------
     if (fgets(content, sizeof(content), fp) == NULL) {return false;}
     cleanString(content);
     test->depth = (int)strtol(content, NULL, 10);
 
-    // read expected------------------------------------
-
+    // Read expected -----------------------------------
     if (fgets(content, sizeof(content), fp) == NULL) {return false;}
     cleanString(content);
     test->expected = strtoull(content, NULL, 10);
 
-    // consume blank line-------------------------------
-
+    // Consume blank line ------------------------------
     fgets(content, sizeof(content), fp);
 
     return true;

@@ -64,7 +64,7 @@ void printAllBitboards(const Game *g) {
 void printGameState(const Game *g) {
     printf("%c ", (g->sideToMove == WHITE) ? 'w' : 'b');
     
-    if (g->castleRights == CASTLE_NONE) {
+    if (g->castleRights == NO_CASTLE) {
         printf("- ");
     } else {
         if (g->castleRights & CASTLE_WK) {

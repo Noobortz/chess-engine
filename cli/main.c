@@ -16,8 +16,8 @@ int main(void) {
 
     //-------------------------------------------------
 
-    loadGame(&game, PROJECT_ROOT "/" POSITIONS_FOLDER "/" "input.fen");
-    //engineNewGame(&game);
+    //loadGame(&game, PROJECT_ROOT "/" POSITIONS_FOLDER "/" "input.fen");
+    engineNewGame(&game);
 
     /*printBoard(&game.board);
     printf("%s", (isInsufficientMaterial(&game)) ? "true" : "false");*/

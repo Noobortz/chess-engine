@@ -2,15 +2,18 @@
 #define ENGINE_H
 
 #include "position/game.h"
+#include "player.h"
 
 typedef enum {
-    DIFF_EASY   = 3,
-    DIFF_MEDIUM = 5,
-    DIFF_HARD   = 7
-} Difficulty;
+    GAME_MODE_PVP,
+    GAME_MODE_PVE,
+    GAME_MODE_EVE
+} GameMode;
 
 typedef struct {
-    Difficulty diff;
+    GameMode gameMode;
+    Player p1;
+    Player p2;
 } GameConfig;
 
 // Start/End

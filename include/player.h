@@ -4,11 +4,16 @@
 #include "io/notation.h"
 
 typedef enum {
-    PLAYER_HUMAN, PLAYER_ENGINE, PLAYER_NONE
+    PLAYER_HUMAN, PLAYER_ENGINE, NO_PLAYER_TYPE
 } PlayerType;
 
 typedef struct {
     PlayerType type;
+    int depth;
+} PlayerConfig;
+
+typedef struct {
+    PlayerConfig playerConfig;
     PieceColor side;
 } Player;
 

@@ -13,7 +13,7 @@ typedef struct {
 } Board;
 
 typedef enum { 
-    CASTLE_NONE = 0, 
+    NO_CASTLE = 0, 
     CASTLE_WK = 1 << 0, 
     CASTLE_WQ = 1 << 1, 
     CASTLE_BK = 1 << 2, 

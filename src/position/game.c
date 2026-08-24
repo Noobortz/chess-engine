@@ -33,7 +33,7 @@ void clearGame(Game *g) {
     clearBoard(&g->board);
 
     g->sideToMove = WHITE;
-    g->castleRights = CASTLE_NONE;
+    g->castleRights = NO_CASTLE;
     g->enPassantSq = NO_SQUARE;
     g->halfmoveClock = 0;
     g->fullmoveNumber = 1;
@@ -62,8 +62,7 @@ void initGame(Game *g) {
     g->positionHash = generateHash(g);
 }
 
-// makeMove()---------------------------------------
-
+// makeMove()
 void makeMove(Game *g, Move m) {
     Undo u;
     saveUndo(g, m, &u);
@@ -247,8 +246,7 @@ static void removePieceWithHash(Game *g, Square sq) {
     g->positionHash ^= pieceKeys[p.color][p.type][sq];
 }
 
-// unmakeMove()-------------------------------------
-
+// unmakeMove()
 void unmakeMove(Game *g) {
     if (g->ply <= 0) {
         return;

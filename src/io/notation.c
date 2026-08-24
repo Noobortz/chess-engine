@@ -43,7 +43,7 @@ void moveToSAN(Game *g, Move m, char *SAN) {
     const char *from = squareToASCII[m.from];
     const char *to   = squareToASCII[m.to];
 
-    // Castling
+    // Castling ----------------------------------------
     if (m.flags & FLAG_CASTLE) {
         if (m.to == g1 || m.to == g8) {
             SAN[pos++] = 'O';
@@ -58,12 +58,10 @@ void moveToSAN(Game *g, Move m, char *SAN) {
         }
     } else {
         if (m.piece.type != PAWN) {
-            // Piece letter-------------------------------------
-
+            // Piece letter ------------------------------------
             SAN[pos++] = pieceToSAN[m.piece.type];
 
-            // Disambiguation-----------------------------------
-
+            // Disambiguation ----------------------------------
             Move moveList[MAX_MOVE_COUNT];
             int moveCount = generateMoves(g, moveList);
 
@@ -118,8 +116,7 @@ void moveToSAN(Game *g, Move m, char *SAN) {
             }
         }
 
-        // Capture------------------------------------------
-
+        // Capture -----------------------------------------
         if (m.flags & FLAG_CAPTURE) {
             if (m.piece.type == PAWN) {
                 SAN[pos++] = from[0];
@@ -128,13 +125,11 @@ void moveToSAN(Game *g, Move m, char *SAN) {
             SAN[pos++] = 'x';
         }
 
-        // Destination--------------------------------------
-
+        // Destination -------------------------------------
         SAN[pos++] = to[0];
         SAN[pos++] = to[1];
 
-        // Promotion----------------------------------------
-        
+        // Promotion ---------------------------------------
         if (m.flags & FLAG_PROMOTION) {
             SAN[pos++] = '=';
             SAN[pos++] = pieceToSAN[m.promotion.type];
@@ -143,8 +138,7 @@ void moveToSAN(Game *g, Move m, char *SAN) {
 
     makeMove(g, m);
 
-    // Check/Checkmate--------------------------------
-
+    // Check/Checkmate -------------------------------
     PositionStatus status = getPositionStatus(g);
     switch (status) {
         case POSITION_CHECK: 

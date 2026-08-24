@@ -9,31 +9,78 @@
 #include "movegen/move_gen.h"
 #include "debug/debug_funcs.h"
 
-static inline Player getCurrentPlayer(const Game *g, Player p1, Player p2);
-
-static inline Player getCurrentPlayer(const Game *g, Player p1, Player p2);
+static inline Player getCurrentPlayer(const Game *g, const GameConfig *config);
 static PlayerAction getHumanMove(Game *g, Move *m);
-static bool getEngineMove(Game *g, Difficulty diff, Move *m);
+static bool getEngineMove(Game *g, int depth, Move *m);
 
-static void getDiff(GameConfig *config);
-static bool parseDiff(const char *input, Difficulty *diff);
+static void getGameMode(GameConfig *gameConfig);
+static bool parseGameMode(const char *input, GameMode *gameMode);
+
+static void getDiff(int *depth);
 
 static void pickSide(Player *p1, Player *p2);
 static bool parseSide(const char *input, PieceColor *sideP1);
 
 
 void gameLoop(Game *g) {
-    GameConfig config;
-    Player p1 = {PLAYER_HUMAN,  NO_COLOR};
-    Player p2 = {PLAYER_ENGINE, NO_COLOR};
+    GameConfig gameConfig;
 
     //-------------------------------------------------
 
-    getDiff(&config);
-    putchar('\n');
+    getGameMode(&gameConfig);
 
-    pickSide(&p1, &p2);
-    putchar('\n');
+    // PvP --------------------------------------------
+    if (gameConfig.gameMode == GAME_MODE_PVP) {
+        gameConfig.p1 = (Player){
+            .playerConfig = (PlayerConfig){PLAYER_HUMAN, 0}, 
+            .side         = WHITE
+        };
+
+        gameConfig.p2 = (Player){
+            .playerConfig = (PlayerConfig){PLAYER_HUMAN, 0}, 
+            .side         = BLACK
+        };
+    }
+    
+    // PvE --------------------------------------------
+    else if (gameConfig.gameMode == GAME_MODE_PVE) {
+        gameConfig.p1 = (Player){
+            .playerConfig = (PlayerConfig){PLAYER_HUMAN, 0}, 
+            .side         = NO_COLOR
+        };
+
+        gameConfig.p2 = (Player){
+            .playerConfig = (PlayerConfig){PLAYER_ENGINE, 0}, 
+            .side         = NO_COLOR
+        };
+
+        getDiff(&gameConfig.p2.playerConfig.depth);
+        putchar('\n');
+
+        pickSide(&gameConfig.p1, &gameConfig.p2);
+        putchar('\n');
+    } 
+    
+    // EvE --------------------------------------------
+    else if (gameConfig.gameMode == GAME_MODE_EVE) {
+        gameConfig.p1 = (Player){
+            .playerConfig = (PlayerConfig){PLAYER_ENGINE, 0}, 
+            .side         = WHITE
+        };
+
+        gameConfig.p2 = (Player){
+            .playerConfig = (PlayerConfig){PLAYER_ENGINE, 0}, 
+            .side         = BLACK
+        };
+
+        printf("P1 config:\n");
+        getDiff(&gameConfig.p1.playerConfig.depth);
+        putchar('\n');
+
+        printf("P2 config:\n");
+        getDiff(&gameConfig.p2.playerConfig.depth);
+        putchar('\n');
+    }
 
     //-------------------------------------------------
 
@@ -66,11 +113,11 @@ void gameLoop(Game *g) {
 
         //-------------------------------------------------
 
-        Player currentPlayer = getCurrentPlayer(g, p1, p2);
+        Player currentPlayer = getCurrentPlayer(g, &gameConfig);
 
         //-------------------------------------------------
 
-        if (currentPlayer.type == PLAYER_HUMAN) {
+        if (currentPlayer.playerConfig.type == PLAYER_HUMAN) {
             PlayerAction action = getHumanMove(g, &move);
 
             if (action == MOVE_RESULT_COMMAND) {
@@ -84,7 +131,7 @@ void gameLoop(Game *g) {
         } 
         
         else {
-            if (!getEngineMove(g, config.diff, &move)) {
+            if (!getEngineMove(g, currentPlayer.playerConfig.depth, &move)) {
                 printf("End session.\n");
                 break;
             }
@@ -95,8 +142,8 @@ void gameLoop(Game *g) {
 }
 
 
-static inline Player getCurrentPlayer(const Game *g, Player p1, Player p2) {
-    return (p1.side == g->sideToMove) ? p1 : p2;
+static inline Player getCurrentPlayer(const Game *g, const GameConfig *config) {
+    return (config->p1.side == g->sideToMove) ? config->p1 : config->p2;
 }
 
 
@@ -158,16 +205,16 @@ static PlayerAction getHumanMove(Game *g, Move *m) {
 }
 
 
-static bool getEngineMove(Game *g, Difficulty diff, Move *m) {
-    return engineSearchBestMove(g, diff, m);
+static bool getEngineMove(Game *g, int depth, Move *m) {
+    return engineSearchBestMove(g, depth, m);
 }
 
 
-static void getDiff(GameConfig *config) {
+static void getGameMode(GameConfig *gameConfig) {
     char input[MAX_INPUT_LENGTH];
 
     while (1) {
-        printf("Select difficulty (easy/medium/hard): ");
+        printf("Select game mode (pvp/pve/eve): ");
 
         if (!fgets(input, sizeof(input), stdin)) {
             return;
@@ -175,32 +222,55 @@ static void getDiff(GameConfig *config) {
 
         cleanString(input);
 
-        if (parseDiff(input, &config->diff)) {
+        if (parseGameMode(input, &gameConfig->gameMode)) {
+            break;
+        }
+
+        printf("Invalid game mode.\n\n");
+    }
+}
+
+
+static bool parseGameMode(const char *input, GameMode *gameMode) {
+    if (!strcmp(input, "pvp")) {
+        *gameMode = GAME_MODE_PVP;
+        return true;
+    }
+    
+    if (!strcmp(input, "pve")) {
+        *gameMode = GAME_MODE_PVE;
+        return true;
+    }
+
+    if (!strcmp(input, "eve")) {
+        *gameMode = GAME_MODE_EVE;
+        return true;
+    }
+
+    return false;
+}
+
+
+static void getDiff(int *depth) {
+    char input[MAX_INPUT_LENGTH];
+
+    while (1) {
+        printf("Select difficulty: ");
+
+        if (!fgets(input, sizeof(input), stdin)) {
+            return;
+        }
+
+        cleanString(input);
+
+        int tempDepth = (int)strtol(input, NULL, 10);
+        if (tempDepth > 0) {
+            *depth = tempDepth;
             break;
         }
 
         printf("Invalid difficulty.\n\n");
     }
-}
-
-
-static bool parseDiff(const char *input, Difficulty *diff) {
-    if (!strcmp(input, "easy")) {
-        *diff = DIFF_EASY;
-        return true;
-    }
-    
-    if (!strcmp(input, "medium")) {
-        *diff = DIFF_MEDIUM;
-        return true;
-    }
-    
-    if (!strcmp(input, "hard")) {
-        *diff = DIFF_HARD;
-        return true;
-    }
-
-    return false;
 }
 
 

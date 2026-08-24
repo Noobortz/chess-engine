@@ -20,7 +20,10 @@ BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
 
     //--------------------------------------------------
 
-    BestMove best = {NO_MOVE, 0};
+    BestMove best = {
+        .move  = NO_MOVE, 
+        .score = 0
+    };
 
     Move moveList[MAX_MOVE_COUNT];
     int moveCount = generateMoves(g, moveList);
@@ -36,7 +39,10 @@ BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
 
         //--------------------------------------------------
 
-        BestMove iterBest = {NO_MOVE, 0};
+        BestMove iterBest = {
+            .move  = NO_MOVE, 
+            .score = 0
+        };
 
         ScoredMove scoredMoveList[moveCount];
         scoreMoves(moveList, moveCount, scoredMoveList, ttMove);
@@ -131,7 +137,10 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
     ScoredMove scoredMoveList[moveCount];
     scoreMoves(moveList, moveCount, scoredMoveList, ttMove);
 
-    BestMove best = {NO_MOVE, -SEARCH_INF};
+    BestMove best = {
+        .move  = NO_MOVE, 
+        .score = -SEARCH_INF
+    };
 
     //--------------------------------------------------
 

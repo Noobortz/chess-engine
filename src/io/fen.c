@@ -289,7 +289,7 @@ static bool validateCastleRights(Game *g, const char *str) {
     int count = 0;
 
     if (str[0] == '-' && str[1] == '\0') {
-        g->castleRights = CASTLE_NONE;
+        g->castleRights = NO_CASTLE;
         return true;
     }
 

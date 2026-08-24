@@ -10,20 +10,20 @@
 
 #define MAX_STR_LENGTH 256
 
-// Board Debug
+// Board debug
 void printBoard(const Board *b);
 void printBitboard(Bitboard bb);
 void printAllBitboards(const Game *g);
 
-// Game Debug
+// Game debug
 void printGameState(const Game *g);
 
-// Move Debug
+// Move debug
 void printMove(Move m);
 void printMoveList(const Move *moveList, int moveCount);
 void printMoveListSAN(Game *g, const Move *moveList, int moveCount);
 
-// Search Debug
+// Search debug
 void searchTest(int depth);
 void printSearch(Game *g, int depth);
 

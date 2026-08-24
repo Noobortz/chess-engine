@@ -3,13 +3,13 @@
 #include "parser.h"
 
 bool parseMove(const char *input, Square *from, Square *to, PieceType *promoType) {
-    // Validate length
+    // Validate length ---------------------------------
     size_t len = strlen(input);
     if (len != 4 && len != 5) {
         return false;
     }
 
-    // Validate src/dest
+    // Validate src/dest -------------------------------
     if (
         (input[0] < 'a' || input [0] > 'h') ||
         (input[1] < '1' || input [1] > '8') ||
@@ -19,7 +19,7 @@ bool parseMove(const char *input, Square *from, Square *to, PieceType *promoType
         return false;
     }
 
-    // Validate promotion piece
+    // Validate promotion piece ------------------------
     if (len == 5) {
         if (
             input[4] != 'n' &&
@@ -31,7 +31,7 @@ bool parseMove(const char *input, Square *from, Square *to, PieceType *promoType
         }
     }
 
-    // Parse
+    // Parse -------------------------------------------
     *from = (Square)(input[0] - 'a' + (input[1] - '0' - 1) * 8);
     *to   = (Square)(input[2] - 'a' + (input[3] - '0' - 1) * 8);
     
