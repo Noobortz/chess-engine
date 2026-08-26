@@ -5,6 +5,8 @@
 #include "search/search.h"
 #include "search/tt.h"
 #include "movegen/move_gen.h"
+#include "io/fen.h"
+#include "position/draw.h"
 
 // Start/End
 void engineInit(size_t mb) {
@@ -18,9 +20,15 @@ void engineShutdown() {
     ttFree();
 }
 
+
 // Game
 void engineNewGame(Game *g) {
     initGame(g);
+}
+
+
+bool engineLoadFEN(Game *g, const char *fen) {
+    return loadFEN(g, fen);
 }
 
 
@@ -80,5 +88,47 @@ bool engineSearchBestMove(Game *g, int depth, Move *bestMove) {
 
 
 PositionStatus engineGetPositionStatus(Game *g) {
-    return getPositionStatus(g);
+    Move moveList[MAX_MOVE_COUNT];
+    int moveCount = generateMoves(g, moveList);
+    bool check = inCheck(g, g->sideToMove);
+
+    if (check) {
+        return (moveCount == 0) ? POSITION_CHECKMATE : POSITION_CHECK;
+    }
+
+    if (moveCount == 0) {
+        return POSITION_STALEMATE;
+    }
+
+    return (isInsufficientMaterial(g) ||
+            isFiftyMoveRule(g) ||
+            isSeventyFiveMoveRule(g) ||
+            isThreefoldRepetition(g) ||
+            isFivefoldRepetition(g)
+        ) ? POSITION_DRAW : POSITION_NORMAL;
+}
+
+
+DrawReason getDrawReason(const Game *g) {
+    if (isInsufficientMaterial(g)) {
+        return DRAW_INSUFFICIENT_MATERIAL;
+    }
+
+    if (isFiftyMoveRule(g)) {
+        return DRAW_FIFTY_MOVE;
+    }
+
+    if (isSeventyFiveMoveRule(g)) {
+        return DRAW_SEVENTY_FIVE_MOVE;
+    }
+
+    if (isThreefoldRepetition(g)) {
+        return DRAW_THREEFOLD_REPETITION;
+    }
+
+    if (isFivefoldRepetition(g)) {
+        return DRAW_FIVEFOLD_REPETITION;
+    }
+    
+    return DRAW_NONE;
 }

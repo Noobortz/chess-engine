@@ -4,8 +4,8 @@
 #include "position/game.h"
 
 extern Bitboard pawnAttacks[2][64]; // [PieceColor][Square]
-extern Bitboard knightAttacks[64]; // [Square]
-extern Bitboard kingAttacks[64]; // [Square]
+extern Bitboard knightAttacks[64];  // [Square]
+extern Bitboard kingAttacks[64];    // [Square]
 
 Bitboard rookAttacks(Square sq, Bitboard occupancy);
 Bitboard bishopAttacks(Square sq, Bitboard occupancy);

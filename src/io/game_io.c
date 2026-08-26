@@ -16,15 +16,15 @@ bool loadGame(Game *g, const char *FENFile) {
         return false;
     }
 
-    char FEN[MAX_FEN_LENGTH];
-    if (fgets(FEN, sizeof(FEN), fp) == NULL) {
+    char fen[MAX_FEN_LENGTH];
+    if (fgets(fen, sizeof(fen), fp) == NULL) {
         fclose(fp);
         return false;
     }
 
-    cleanString(FEN);
+    cleanString(fen);
 
-    if (!loadFEN(g, FEN)) {
+    if (!loadFEN(g, fen)) {
         fclose(fp);
         return false;
     }

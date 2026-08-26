@@ -10,11 +10,12 @@
 #include "debug/debug_funcs.h"
 
 static inline Player getCurrentPlayer(const Game *g, const GameConfig *config);
-static PlayerAction getHumanMove(Game *g, Move *m);
+static PlayerInput getHumanInput(Game *g, Move *m);
 static bool getEngineMove(Game *g, int depth, Move *m);
 
-static void getGameMode(GameConfig *gameConfig);
+static void pickGameMode(GameConfig *gameConfig);
 static bool parseGameMode(const char *input, GameMode *gameMode);
+static void getGameMode(GameConfig *gameConfig);
 
 static void getDiff(int *depth);
 
@@ -29,59 +30,6 @@ void gameLoop(Game *g) {
 
     getGameMode(&gameConfig);
 
-    // PvP --------------------------------------------
-    if (gameConfig.gameMode == GAME_MODE_PVP) {
-        gameConfig.p1 = (Player){
-            .playerConfig = (PlayerConfig){PLAYER_HUMAN, 0}, 
-            .side         = WHITE
-        };
-
-        gameConfig.p2 = (Player){
-            .playerConfig = (PlayerConfig){PLAYER_HUMAN, 0}, 
-            .side         = BLACK
-        };
-    }
-    
-    // PvE --------------------------------------------
-    else if (gameConfig.gameMode == GAME_MODE_PVE) {
-        gameConfig.p1 = (Player){
-            .playerConfig = (PlayerConfig){PLAYER_HUMAN, 0}, 
-            .side         = NO_COLOR
-        };
-
-        gameConfig.p2 = (Player){
-            .playerConfig = (PlayerConfig){PLAYER_ENGINE, 0}, 
-            .side         = NO_COLOR
-        };
-
-        getDiff(&gameConfig.p2.playerConfig.depth);
-        putchar('\n');
-
-        pickSide(&gameConfig.p1, &gameConfig.p2);
-        putchar('\n');
-    } 
-    
-    // EvE --------------------------------------------
-    else if (gameConfig.gameMode == GAME_MODE_EVE) {
-        gameConfig.p1 = (Player){
-            .playerConfig = (PlayerConfig){PLAYER_ENGINE, 0}, 
-            .side         = WHITE
-        };
-
-        gameConfig.p2 = (Player){
-            .playerConfig = (PlayerConfig){PLAYER_ENGINE, 0}, 
-            .side         = BLACK
-        };
-
-        printf("P1 config:\n");
-        getDiff(&gameConfig.p1.playerConfig.depth);
-        putchar('\n');
-
-        printf("P2 config:\n");
-        getDiff(&gameConfig.p2.playerConfig.depth);
-        putchar('\n');
-    }
-
     //-------------------------------------------------
 
     Move move = NO_MOVE;
@@ -91,21 +39,52 @@ void gameLoop(Game *g) {
         printBoard(&g->board);
 
         //-------------------------------------------------
-
+        
         PositionStatus status = engineGetPositionStatus(g);
 
         if (status == POSITION_CHECKMATE) {
-            printf("Checkmate!\n");
-            printf("%s wins!\n", (flipColor(g->sideToMove) == WHITE) ? "White" : "Black");
+            printf("Checkmate - %s wins!\n", (flipColor(g->sideToMove) == WHITE) ? "White" : "Black");
             break;
-        } else if (status == POSITION_STALEMATE) {
-            printf("Stalemate!\n");
-            printf("It's a draw!\n");
+        }
+        
+        else if (status == POSITION_STALEMATE) {
+            printf("Draw - Stalemate!\n");
             break;
-        } else if (status == POSITION_DRAW) {
-            printf("It's a draw!\n");
+        }
+        
+        else if (status == POSITION_DRAW) {
+            printf("Draw - ");
+
+            switch (getDrawReason(g)) {
+                case DRAW_INSUFFICIENT_MATERIAL:
+                    printf("Insufficient material");
+                    break;
+                    
+                case DRAW_FIFTY_MOVE:
+                    printf("Fifty-move rule");
+                    break;
+
+                case DRAW_SEVENTY_FIVE_MOVE:
+                    printf("Seventyfive-move rule");
+                    break;
+
+                case DRAW_THREEFOLD_REPETITION:
+                    printf("Threefold repetition");
+                    break;
+
+                case DRAW_FIVEFOLD_REPETITION:
+                    printf("Fivefold repetition");
+                    break;
+
+                case DRAW_NONE:
+                    break;
+            }
+        
+            printf("!\n");
             break;
-        } else if (status == POSITION_CHECK) {
+        }
+        
+        if (status == POSITION_CHECK) {
             printf("Check!\n");
         }
 
@@ -118,13 +97,16 @@ void gameLoop(Game *g) {
         //-------------------------------------------------
 
         if (currentPlayer.playerConfig.type == PLAYER_HUMAN) {
-            PlayerAction action = getHumanMove(g, &move);
+            PlayerInput action = getHumanInput(g, &move);
 
-            if (action == MOVE_RESULT_COMMAND) {
+            if (
+                action != INPUT_MOVE &&
+                action != INPUT_QUIT
+            ) {
                 continue;
             } 
             
-            else if (action == MOVE_RESULT_QUIT) {
+            else if (action == INPUT_QUIT) {
                 printf("End session.\n");
                 break;
             }
@@ -147,34 +129,45 @@ static inline Player getCurrentPlayer(const Game *g, const GameConfig *config) {
 }
 
 
-static PlayerAction getHumanMove(Game *g, Move *m) {
+static PlayerInput getHumanInput(Game *g, Move *m) {
     char input[MAX_INPUT_LENGTH];
 
     //-------------------------------------------------
 
     while (1) {
         if (fgets(input, sizeof(input), stdin) == NULL) {
-            return MOVE_RESULT_QUIT;
+            return INPUT_QUIT;
         }
 
         cleanString(input);
 
         //-------------------------------------------------
 
-        if (!strcmp(input, "quit")) {
-            return MOVE_RESULT_QUIT;
+        if (strcmp(input, "quit") == 0) {
+            return INPUT_QUIT;
         } 
         
-        else if (!strcmp(input, "new")) {
+        else if (strcmp(input, "new") == 0) {
             engineNewGame(g);
-            return MOVE_RESULT_COMMAND;
+            return INPUT_NEW;
         } 
         
-        else if (!strcmp(input, "undo")) {
+        else if (strcmp(input, "undo") == 0) {
             engineUndoMove(g);
             engineUndoMove(g);
-            return MOVE_RESULT_COMMAND;
-        } 
+            return INPUT_UNDO;
+        }
+
+        else if (strncmp(input, "fen ", 4) == 0) {
+            const char *fen = input + 4;
+
+            if (!engineLoadFEN(g, fen)) {
+                printf("Invalid FEN.\n\n");
+                continue;
+            }
+
+            return INPUT_FEN;
+        }
         
         else {
             Square from;
@@ -201,7 +194,7 @@ static PlayerAction getHumanMove(Game *g, Move *m) {
         break;
     }
 
-    return MOVE_RESULT_MOVE;
+    return INPUT_MOVE;
 }
 
 
@@ -211,6 +204,64 @@ static bool getEngineMove(Game *g, int depth, Move *m) {
 
 
 static void getGameMode(GameConfig *gameConfig) {
+    pickGameMode(gameConfig);
+
+    // PvP --------------------------------------------
+    if (gameConfig->gameMode == GAME_MODE_PVP) {
+        gameConfig->p1 = (Player){
+            .playerConfig = (PlayerConfig){PLAYER_HUMAN, 0}, 
+            .side         = WHITE
+        };
+
+        gameConfig->p2 = (Player){
+            .playerConfig = (PlayerConfig){PLAYER_HUMAN, 0}, 
+            .side         = BLACK
+        };
+    }
+    
+    // PvE --------------------------------------------
+    else if (gameConfig->gameMode == GAME_MODE_PVE) {
+        gameConfig->p1 = (Player){
+            .playerConfig = (PlayerConfig){PLAYER_HUMAN, 0}, 
+            .side         = NO_COLOR
+        };
+
+        gameConfig->p2 = (Player){
+            .playerConfig = (PlayerConfig){PLAYER_ENGINE, 0}, 
+            .side         = NO_COLOR
+        };
+
+        getDiff(&gameConfig->p2.playerConfig.depth);
+        putchar('\n');
+
+        pickSide(&gameConfig->p1, &gameConfig->p2);
+        putchar('\n');
+    } 
+    
+    // EvE --------------------------------------------
+    else if (gameConfig->gameMode == GAME_MODE_EVE) {
+        gameConfig->p1 = (Player){
+            .playerConfig = (PlayerConfig){PLAYER_ENGINE, 0}, 
+            .side         = WHITE
+        };
+
+        gameConfig->p2 = (Player){
+            .playerConfig = (PlayerConfig){PLAYER_ENGINE, 0}, 
+            .side         = BLACK
+        };
+
+        printf("P1 config:\n");
+        getDiff(&gameConfig->p1.playerConfig.depth);
+        putchar('\n');
+
+        printf("P2 config:\n");
+        getDiff(&gameConfig->p2.playerConfig.depth);
+        putchar('\n');
+    }
+}
+
+
+static void pickGameMode(GameConfig *gameConfig) {
     char input[MAX_INPUT_LENGTH];
 
     while (1) {

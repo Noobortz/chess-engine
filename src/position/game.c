@@ -32,10 +32,11 @@ static void revertState(Game *g, const Undo *prev);
 void clearGame(Game *g) {
     clearBoard(&g->board);
 
-    g->sideToMove = WHITE;
+    g->sideToMove   = NO_COLOR;
     g->castleRights = NO_CASTLE;
-    g->enPassantSq = NO_SQUARE;
-    g->halfmoveClock = 0;
+    g->enPassantSq  = NO_SQUARE;
+
+    g->halfmoveClock  = 0;
     g->fullmoveNumber = 1;
 
     memset(g->history, 0, sizeof(g->history));
@@ -50,10 +51,11 @@ void initGame(Game *g) {
 
     initBoard(&g->board);
 
-    g->sideToMove = WHITE;
+    g->sideToMove   = WHITE;
     g->castleRights = CASTLE_WK | CASTLE_WQ | CASTLE_BK | CASTLE_BQ;
-    g->enPassantSq = NO_SQUARE;
-    g->halfmoveClock = 0;
+    g->enPassantSq  = NO_SQUARE;
+
+    g->halfmoveClock  = 0;
     g->fullmoveNumber = 1;
 
     memset(g->history, 0, sizeof(g->history));
@@ -61,6 +63,7 @@ void initGame(Game *g) {
 
     g->positionHash = generateHash(g);
 }
+
 
 // makeMove()
 void makeMove(Game *g, Move m) {
@@ -246,6 +249,7 @@ static void removePieceWithHash(Game *g, Square sq) {
     g->positionHash ^= pieceKeys[p.color][p.type][sq];
 }
 
+
 // unmakeMove()
 void unmakeMove(Game *g) {
     if (g->ply <= 0) {
@@ -339,26 +343,4 @@ static void revertState(Game *g, const Undo *prev) {
     g->enPassantSq    = prev->enPassantSq;
     g->halfmoveClock  = prev->halfmoveClock;
     g->fullmoveNumber = prev->fullmoveNumber;
-}
-
-
-PositionStatus getPositionStatus(Game *g) {
-    Move moveList[MAX_MOVE_COUNT];
-    int moveCount = generateMoves(g, moveList);
-    bool check = inCheck(g, g->sideToMove);
-
-    if (check) {
-        return (moveCount == 0) ? POSITION_CHECKMATE : POSITION_CHECK;
-    }
-
-    if (moveCount == 0) {
-        return POSITION_STALEMATE;
-    }
-
-    return (isInsufficientMaterial(g) ||
-            isFiftyMoveRule(g) ||
-            isSeventyFiveMoveRule(g) ||
-            isThreefoldRepetition(g) ||
-            isFivefoldRepetition(g)
-        ) ? POSITION_DRAW : POSITION_NORMAL;
 }

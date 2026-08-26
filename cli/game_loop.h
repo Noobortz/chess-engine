@@ -6,10 +6,12 @@
 #define MAX_INPUT_LENGTH 128
 
 typedef enum {
-    MOVE_RESULT_MOVE,
-    MOVE_RESULT_COMMAND,
-    MOVE_RESULT_QUIT
-} PlayerAction;
+    INPUT_MOVE,
+    INPUT_NEW,
+    INPUT_UNDO,
+    INPUT_FEN,
+    INPUT_QUIT
+} PlayerInput;
 
 void gameLoop(Game *g);
 
