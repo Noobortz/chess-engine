@@ -1,6 +1,8 @@
 #include <string.h>
 #include <ctype.h>
-#include "util/str_utils.h"
+#include <time.h>
+#include <stdint.h>
+#include "util/utils.h"
 
 void cleanString(char *str) {
     if (str == NULL) {
@@ -28,4 +30,12 @@ void cleanString(char *str) {
         *end = '\0';
         end--;
     }
+}
+
+
+uint64_t getTimeMs(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+
+    return (uint64_t)(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
 }

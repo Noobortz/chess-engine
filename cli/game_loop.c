@@ -5,13 +5,13 @@
 #include "engine.h"
 #include "player.h"
 #include "util/bit_funcs.h"
-#include "util/str_utils.h"
+#include "util/utils.h"
 #include "movegen/move_gen.h"
 #include "debug/debug_funcs.h"
 
 static inline Player getCurrentPlayer(const Game *g, const GameConfig *config);
 static PlayerInput getHumanInput(Game *g, Move *m);
-static bool getEngineMove(Game *g, int depth, Move *m);
+static bool getEngineMove(Game *g, int depth, uint64_t timeLimit, Move *m);
 
 static void pickGameMode(GameConfig *gameConfig);
 static bool parseGameMode(const char *input, GameMode *gameMode);
@@ -113,7 +113,7 @@ void gameLoop(Game *g) {
         } 
         
         else {
-            if (!getEngineMove(g, currentPlayer.playerConfig.depth, &move)) {
+            if (!getEngineMove(g, currentPlayer.playerConfig.depth, 10000, &move)) {
                 printf("End session.\n");
                 break;
             }
@@ -198,8 +198,8 @@ static PlayerInput getHumanInput(Game *g, Move *m) {
 }
 
 
-static bool getEngineMove(Game *g, int depth, Move *m) {
-    return engineSearchBestMove(g, depth, m);
+static bool getEngineMove(Game *g, int depth, uint64_t timeLimit, Move *m) {
+    return engineSearchBestMove(g, depth, timeLimit, m);
 }
 
 

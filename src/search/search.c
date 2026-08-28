@@ -9,28 +9,31 @@
 #include "movegen/move_ordering.h"
 #include "search/tt.h"
 #include "search/quiescence.h"
+#include "util/utils.h"
 
 static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha, int beta);
 static Move ttGetBestMove(ZobristHash hash, int depthRemaining);
-static double elapsedSeconds(const struct timespec *start, const struct timespec *end);
 
 BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
-    struct timespec start, end;
-    timespec_get(&start, TIME_UTC);
+    search->startTime = getTimeMs();
+    search->stop = false;
 
     //--------------------------------------------------
-
-    BestMove best = {
-        .move  = NO_MOVE, 
-        .score = 0
-    };
 
     Move moveList[MAX_MOVE_COUNT];
     int moveCount = generateMoves(g, moveList);
 
     if (moveCount == 0) {
-        return best;
+        return (BestMove){
+            .move = NO_MOVE, 
+            .score = 0
+        };
     }
+
+    BestMove best = (BestMove){
+        .move = moveList[0], 
+        .score = 0
+    };
 
     //--------------------------------------------------
 
@@ -62,6 +65,10 @@ BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
             int currMoveScore = -negamax(g, search, d - 1, -beta, -alpha);
             unmakeMove(g);
 
+            if (search->stop) {
+                break;
+            }
+
             if (currMoveScore > alpha) {
                 alpha = currMoveScore;
                 iterBest.move  = currMove;
@@ -74,8 +81,7 @@ BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
 
     //--------------------------------------------------
 
-    timespec_get(&end, TIME_UTC);
-    search->elapsedTime = elapsedSeconds(&start, &end);
+    search->elapsedTime = getTimeMs() - search->startTime;
 
     return best;
 }
@@ -83,6 +89,11 @@ BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
 
 static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha, int beta) {
     search->nodes++;
+
+    if (getTimeMs() - search->startTime >= search->timeLimit) {
+        search->stop = true;
+        return 0;
+    }
 
     int alphaOrg = alpha;
     int betaOrg  = beta;
@@ -152,6 +163,10 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
         int currMoveScore = -negamax(g, search, depthRemaining - 1, -beta, -alpha);
         unmakeMove(g);
 
+        if (search->stop) {
+            return 0;
+        }
+
         if (currMoveScore > best.score) {
             best.move  = currMove;
             best.score = currMoveScore;
@@ -196,9 +211,4 @@ static Move ttGetBestMove(ZobristHash hash, int depthRemaining) {
     }
 
     return ttMove;
-}
-
-
-static double elapsedSeconds(const struct timespec *start, const struct timespec *end) {
-    return (double)(end->tv_sec - start->tv_sec) + (end->tv_nsec - start->tv_nsec) / 1e9;
 }

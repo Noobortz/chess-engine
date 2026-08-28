@@ -4,11 +4,17 @@
 #include "position/move.h"
 #include "movegen/move_ordering.h"
 #include "movegen/attack.h"
+#include "util/utils.h"
 
 static int generateCaptures(Game *g, Move moveList[]);
 
 int quiescence(Game *g, SearchContext *search, int alpha, int beta) {
     search->nodes++;
+
+    if (getTimeMs() - search->startTime >= search->timeLimit) {
+        search->stop = true;
+        return 0;
+    }
 
     Move moveList[MAX_MOVE_COUNT];
     int moveCount = 0;
@@ -53,6 +59,10 @@ int quiescence(Game *g, SearchContext *search, int alpha, int beta) {
         makeMove(g, currMove);
         int currMoveScore = -quiescence(g, search, -beta, -alpha);
         unmakeMove(g);
+
+        if (search->stop) {
+            return 0;
+        }
 
         if (currMoveScore > alpha) {
             alpha = currMoveScore;

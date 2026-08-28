@@ -69,12 +69,14 @@ int engineGetLegalMoves(Game *g, Move moveList[]) {
 }
 
 
-bool engineSearchBestMove(Game *g, int depth, Move *bestMove) {
+bool engineSearchBestMove(Game *g, int depth, uint64_t timeLimit, Move *bestMove) {
     if (depth <= 0) {
         return false;
     }
 
-    SearchContext search;
+    SearchContext search = {0};
+    search.timeLimit = timeLimit;
+    
     BestMove result = searchBestMove(g, depth, &search);
 
     if (isSameMove(result.move, NO_MOVE)) {
@@ -101,9 +103,9 @@ PositionStatus engineGetPositionStatus(Game *g) {
     }
 
     return (isInsufficientMaterial(g) ||
-            isFiftyMoveRule(g) ||
-            isSeventyFiveMoveRule(g) ||
-            isThreefoldRepetition(g) ||
+            isFiftyMoveRule(g)        ||
+            isSeventyFiveMoveRule(g)  ||
+            isThreefoldRepetition(g)  ||
             isFivefoldRepetition(g)
         ) ? POSITION_DRAW : POSITION_NORMAL;
 }

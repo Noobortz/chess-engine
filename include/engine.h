@@ -47,7 +47,7 @@ bool engineMakeMove(Game *g, Move move);
 bool engineUndoMove(Game *g);
 
 int engineGetLegalMoves(Game *g, Move moveList[]);
-bool engineSearchBestMove(Game *g, int depth, Move *bestMove);
+bool engineSearchBestMove(Game *g, int depth, uint64_t timeLimit, Move *bestMove);
 
 PositionStatus engineGetPositionStatus(Game *g);
 DrawReason getDrawReason(const Game *g);

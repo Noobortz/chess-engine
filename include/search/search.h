@@ -8,7 +8,12 @@
 
 typedef struct {
     uint64_t nodes;
-    double elapsedTime;
+
+    uint64_t startTime;
+    uint64_t timeLimit;
+    bool stop;
+
+    uint64_t elapsedTime;
 } SearchContext;
 
 typedef struct {

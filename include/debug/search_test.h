@@ -4,6 +4,8 @@
 #include "position/game.h"
 #include "debug/debug_funcs.h"
 
+#define SEARCH_TEST_TIME_LIMIT 100000
+
 typedef struct {
     char id[MAX_STR_LENGTH];
     char position[MAX_FEN_LENGTH];

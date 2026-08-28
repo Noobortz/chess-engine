@@ -7,6 +7,7 @@
 
 #include "position/draw.h"
 #include "debug/debug_funcs.h"
+#include "debug/perft.h"
 
 int main(void) {
     Game game;
@@ -22,7 +23,8 @@ int main(void) {
     /*printBoard(&game.board);
     printf("%s", (isInsufficientMaterial(&game)) ? "true" : "false");*/
 
-    gameLoop(&game);
+    //gameLoop(&game);
+    searchTest(6);
 
     //-------------------------------------------------
 
