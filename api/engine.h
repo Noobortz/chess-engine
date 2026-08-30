@@ -4,6 +4,8 @@
 #include "position/game.h"
 #include "session/player.h"
 
+#define ENGINE_MAX_MOVE_COUNT 256
+
 typedef enum {
     POSITION_NORMAL,
     POSITION_CHECK,

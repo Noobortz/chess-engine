@@ -11,6 +11,8 @@
 #include "position/types.h"
 #include "position/zobrist.h"
 
+//-------------------------------------------------
+
 static void extractPiecePlacement(const Board *b, char *piecePlacement);
 static void extractCastleRights(const Game *g, char *castleRights);
 
@@ -20,6 +22,8 @@ static bool validateCastleRights(Game *g, const char *str);
 static bool validateEnPassant(Game *g, const char *str);
 static bool validateHalfmove(Game *g, const char *str);
 static bool validateFullmove(Game *g, const char *str);
+
+//-------------------------------------------------
 
 bool saveToFile(const char *content, const char *filename) {
     if (content == NULL || filename == NULL) {

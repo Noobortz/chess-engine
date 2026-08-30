@@ -5,6 +5,8 @@
 #include "util/bit_funcs.h"
 #include "movegen/move_gen.h"
 
+//-------------------------------------------------
+
 Bitboard pawnAttacks[2][64];
 Bitboard knightAttacks[64];
 Bitboard kingAttacks[64];
@@ -12,6 +14,8 @@ Bitboard kingAttacks[64];
 static void initPawnAttacks(void);
 static void initKnightAttacks(void);
 static void initKingAttacks(void);
+
+//-------------------------------------------------
 
 bool isSquareAttacked(const Game *g, Square sq, PieceColor bySide) {
     Bitboard occ = g->board.occupancies[BOTH];

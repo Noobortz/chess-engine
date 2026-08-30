@@ -7,9 +7,13 @@
 
 #include "debug/debug_funcs.h"
 
+//-------------------------------------------------
+
 static const int PieceValue[] = {100, 320, 330, 500, 900, 0, 0};
 
 static int evaluateMaterial(const Board *b, PieceColor side);
+
+//-------------------------------------------------
 
 int evaluate(const Game *g) {
     int whiteMaterial = evaluateMaterial(&g->board, WHITE);

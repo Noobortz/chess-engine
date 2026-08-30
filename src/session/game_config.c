@@ -1,8 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "session/game_config.h"
 #include "util/utils.h"
+
+//-------------------------------------------------
 
 static void pickGameMode(GameConfig *gameConfig);
 static bool parseGameMode(const char *input, GameMode *gameMode);
@@ -11,6 +14,8 @@ static void getDiff(int *depth);
 
 static void pickSide(Player *p1, Player *p2);
 static bool parseSide(const char *input, PieceColor *sideP1);
+
+//-------------------------------------------------
 
 void configureGame(GameConfig *gameConfig) {
     // Pick game mode ---------------------------------
@@ -60,17 +65,18 @@ void configureGame(GameConfig *gameConfig) {
             .side         = BLACK
         };
 
-        printf("P1 config:\n");
+        printf("P1 depth:\n");
         getDiff(&gameConfig->p1.playerConfig.depth);
         putchar('\n');
 
-        printf("P2 config:\n");
+        printf("P2 depth:\n");
         getDiff(&gameConfig->p2.playerConfig.depth);
         putchar('\n');
     }
 
     // Time configuration -----------------------------
-    gameConfig->initialTime = TIME_CONTROL;
+    gameConfig->initialTime = INITIAL_TIME;
+    gameConfig->increment   = INCREMENT;
 
     gameConfig->p1.remainingTime = gameConfig->initialTime;
     gameConfig->p2.remainingTime = gameConfig->initialTime;
@@ -145,7 +151,7 @@ static void pickSide(Player *p1, Player *p2) {
     char input[MAX_INPUT_LENGTH];
 
     while (1) {
-        printf("Select P1's side (white/black): ");
+        printf("Select your side (white/black): ");
 
         if (!fgets(input, sizeof(input), stdin)) {
             return;

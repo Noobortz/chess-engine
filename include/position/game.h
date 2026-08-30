@@ -29,7 +29,7 @@ typedef struct {
     int halfmoveClock;
     int fullmoveNumber;
     
-    Undo history[MAX_PLY];
+    Undo positionHistory[MAX_PLY];
     int ply;
 
     ZobristHash positionHash;

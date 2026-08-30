@@ -8,10 +8,14 @@
 #include "util/utils.h"
 #include "position/zobrist.h"
 
+//-------------------------------------------------
+
 static void sortDivide(DivideEntry entries[], int count);
 static inline bool isBefore(Move a, Move b);
 
 static bool readPerftTest(FILE *fp, PerftTest *test);
+
+//-------------------------------------------------
 
 uint64_t perft(Game *g, int depth) {
     if (depth == 0) {

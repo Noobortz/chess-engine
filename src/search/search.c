@@ -11,8 +11,12 @@
 #include "search/quiescence.h"
 #include "util/utils.h"
 
+//-------------------------------------------------
+
 static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha, int beta);
 static Move ttGetBestMove(ZobristHash hash, int depthRemaining);
+
+//-------------------------------------------------
 
 BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
     search->startTime = getTimeMs();

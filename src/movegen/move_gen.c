@@ -4,6 +4,8 @@
 #include "movegen/attack.h"
 #include "util/bit_funcs.h"
 
+//-------------------------------------------------
+
 static int filterMoves(Game *g, Move moveList[], const Move pseudoMoveList[], int pseudoMoveCount);
 
 static void generatePawn  (const Game *g, Move moveList[], int *moveCount, PieceColor side);
@@ -18,6 +20,8 @@ static void generateJump    (const Game *g, Move moveList[], int *moveCount, Pie
 static void generateCastling(const Game *g, Move moveList[], int *moveCount, PieceColor side);
 
 static void addPromotion(Move moveList[], int *moveCount, PieceColor side, Square from, Square to, Piece captured);
+
+//-------------------------------------------------
 
 int generateMoves(Game *g, Move moveList[]) {
     int moveCount = 0;

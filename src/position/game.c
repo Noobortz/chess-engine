@@ -10,6 +10,8 @@
 #include "position/zobrist.h"
 #include "position/draw.h"
 
+//-------------------------------------------------
+
 // makeMove() helpers
 static void saveUndo(const Game *g, Move m, Undo *u);
 static void toggleSide(Game *g);
@@ -29,6 +31,8 @@ static void revertCastling(Game *g, const Undo *prev);
 static void revertCapture(Game *g, const Undo *prev);
 static void revertState(Game *g, const Undo *prev);
 
+//-------------------------------------------------
+
 void clearGame(Game *g) {
     clearBoard(&g->board);
 
@@ -39,7 +43,7 @@ void clearGame(Game *g) {
     g->halfmoveClock  = 0;
     g->fullmoveNumber = 1;
 
-    memset(g->history, 0, sizeof(g->history));
+    memset(g->positionHistory, 0, sizeof(g->positionHistory));
     g->ply = 0;
 
     g->positionHash = 0ULL;
@@ -58,14 +62,14 @@ void initGame(Game *g) {
     g->halfmoveClock  = 0;
     g->fullmoveNumber = 1;
 
-    memset(g->history, 0, sizeof(g->history));
+    memset(g->positionHistory, 0, sizeof(g->positionHistory));
     g->ply = 0;
 
     g->positionHash = generateHash(g);
 }
 
 
-// makeMove()
+// makeMove() --------------------------------------
 void makeMove(Game *g, Move m) {
     Undo u;
     saveUndo(g, m, &u);
@@ -102,7 +106,7 @@ void makeMove(Game *g, Move m) {
     updateClocks(g, m);
 
     if (g->ply < MAX_PLY) {
-        g->history[g->ply++] = u;
+        g->positionHistory[g->ply++] = u;
     }
 }
 
@@ -250,13 +254,13 @@ static void removePieceWithHash(Game *g, Square sq) {
 }
 
 
-// unmakeMove()
+// unmakeMove() ------------------------------------
 void unmakeMove(Game *g) {
     if (g->ply <= 0) {
         return;
     }
 
-    const Undo *prev = &g->history[--g->ply];
+    const Undo *prev = &g->positionHistory[--g->ply];
 
     g->sideToMove = flipColor(g->sideToMove);
 

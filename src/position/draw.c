@@ -55,7 +55,7 @@ bool isThreefoldRepetition(const Game *g) {
     int repetition = 0;
 
     for (int i = 0; i <= g->ply; i++) {
-        if (g->positionHash == g->history[i].positionHash) {
+        if (g->positionHash == g->positionHistory[i].positionHash) {
             repetition++;
         }
 
@@ -72,7 +72,7 @@ bool isFivefoldRepetition(const Game *g) {
     int repetition = 0;
 
     for (int i = 0; i <= g->ply; i++) {
-        if (g->positionHash == g->history[i].positionHash) {
+        if (g->positionHash == g->positionHistory[i].positionHash) {
             repetition++;
         }
 

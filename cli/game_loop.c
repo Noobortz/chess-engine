@@ -3,26 +3,32 @@
 #include "game_loop.h"
 #include "api/engine.h"
 #include "session/player.h"
-#include "util/bit_funcs.h"
 #include "util/utils.h"
-#include "movegen/move_gen.h"
-#include "debug/debug_funcs.h"
+#include "io/notation.h"
+
+//-------------------------------------------------
+
+static void cliPrintBoard(const Board *b);
 
 static bool printPositionStatus(Game *g);
 
-static inline Player *getCurrentPlayer(const Game *g, GameConfig *config);
-static PlayerInput getHumanInput(Game *g, Move *m);
-static bool getEngineMove(Game *g, int depth, uint64_t timeLimit, Move *m);
+static inline Player *getCurrentPlayer(const Game *g, GameConfig *gameConfig);
+
+static PlayerInput getHumanInput(Game *g, GameConfig *gameConfig, Move *m);
+static inline void resetPlayerTime(GameConfig *gameConfig);
 
 static bool parseMove(const char *input, Square *from, Square *to, PieceType *promoType);
 static bool findMove(const Move moveList[], int moveCount, Square from, Square to, PieceType promoType, Move *m);
 
-void gameLoop(Game *g, GameConfig *gameConfig) {
-    Move move = NO_MOVE;
+static bool getEngineMove(Game *g, int depth, uint64_t timeLimit, Move *m);
 
+//-------------------------------------------------
+
+void gameLoop(Game *g, GameConfig *gameConfig) {
     while (1) {
-        printf("Turn: %s\n", colorToStr(g->sideToMove));
-        printBoard(&g->board);
+        printf("%s's turn\n", colorToStr(g->sideToMove));
+        cliPrintBoard(&g->board);
+        putchar('\n');
 
         //-------------------------------------------------
         
@@ -37,9 +43,10 @@ void gameLoop(Game *g, GameConfig *gameConfig) {
         //-------------------------------------------------
 
         uint64_t turnStartTime = getTimeMs();
+        Move move = NO_MOVE;
 
         if (currentPlayer->playerConfig.type == PLAYER_HUMAN) {
-            PlayerInput action = getHumanInput(g, &move);
+            PlayerInput action = getHumanInput(g, gameConfig, &move);
 
             if (
                 action != INPUT_MOVE &&
@@ -54,14 +61,16 @@ void gameLoop(Game *g, GameConfig *gameConfig) {
             }
         } 
         
-        else {
-            if (!getEngineMove(g, currentPlayer->playerConfig.depth, 10000, &move)) {
+        else if (currentPlayer->playerConfig.type == PLAYER_ENGINE) {
+            uint64_t timeLimit = currentPlayer->remainingTime / ESTIMATED_MOVES_REMAINING;
+
+            if (!getEngineMove(g, currentPlayer->playerConfig.depth, timeLimit, &move)) {
                 printf("End session.\n");
                 break;
             }
         }
 
-        engineMakeMove(g, move);
+        //-------------------------------------------------
 
         uint64_t elapsed = getTimeMs() - turnStartTime;
 
@@ -69,13 +78,35 @@ void gameLoop(Game *g, GameConfig *gameConfig) {
             currentPlayer->remainingTime = 0;
             printf("Out of time - %s wins!\n", colorToStr(flipColor(currentPlayer->side)));
             break;
-        } else {
-            currentPlayer->remainingTime -= elapsed;
-            printf("%s remaining time: %.1f s\n", colorToStr(currentPlayer->side), (double)(currentPlayer->remainingTime / 1000));
         }
 
+        currentPlayer->remainingTime -= elapsed;
+        printf("%s's remaining time: %.1f s\n", colorToStr(currentPlayer->side), (double)(currentPlayer->remainingTime) / 1000.0);
+        putchar('\n');
+
+        //-------------------------------------------------
+
+        engineMakeMove(g, move);
+
+        //-------------------------------------------------
+
+        currentPlayer->remainingTime += gameConfig->increment;
+    }
+}
+
+
+static void cliPrintBoard(const Board *b) {
+    for (int rank = 7; rank >= 0; rank--) {
+        printf("%d  ", rank + 1);
+        for (int file = 0; file < 8; file++) {
+            Square sq = rank * 8 + file;
+            printf("%c ", pieceToASCII(getPiece(b, sq)));
+        }
         putchar('\n');
     }
+    putchar('\n');
+    printf("   a b c d e f g h");
+    putchar('\n');
 }
 
 
@@ -144,12 +175,12 @@ static bool printPositionStatus(Game *g) {
 }
 
 
-static inline Player *getCurrentPlayer(const Game *g, GameConfig *config) {
-    return (config->p1.side == g->sideToMove) ? &config->p1 : &config->p2;
+static inline Player *getCurrentPlayer(const Game *g, GameConfig *gameConfig) {
+    return (gameConfig->p1.side == g->sideToMove) ? &gameConfig->p1 : &gameConfig->p2;
 }
 
 
-static PlayerInput getHumanInput(Game *g, Move *m) {
+static PlayerInput getHumanInput(Game *g, GameConfig *gameConfig, Move *m) {
     char input[MAX_INPUT_LENGTH];
 
     //-------------------------------------------------
@@ -169,14 +200,10 @@ static PlayerInput getHumanInput(Game *g, Move *m) {
         
         else if (strcmp(input, "new") == 0) {
             engineNewGame(g);
+            resetPlayerTime(gameConfig);
+
             return INPUT_NEW;
         } 
-        
-        else if (strcmp(input, "undo") == 0) {
-            engineUndoMove(g);
-            engineUndoMove(g);
-            return INPUT_UNDO;
-        }
 
         else if (strncmp(input, "fen ", 4) == 0) {
             const char *fen = input + 4;
@@ -185,6 +212,8 @@ static PlayerInput getHumanInput(Game *g, Move *m) {
                 printf("Invalid FEN.\n\n");
                 continue;
             }
+
+            resetPlayerTime(gameConfig);
 
             return INPUT_FEN;
         }
@@ -199,7 +228,7 @@ static PlayerInput getHumanInput(Game *g, Move *m) {
                 continue;
             }
 
-            Move moveList[MAX_MOVE_COUNT];
+            Move moveList[ENGINE_MAX_MOVE_COUNT];
             int moveCount = engineGetLegalMoves(g, moveList);
 
             Move move;
@@ -218,8 +247,9 @@ static PlayerInput getHumanInput(Game *g, Move *m) {
 }
 
 
-static bool getEngineMove(Game *g, int depth, uint64_t timeLimit, Move *m) {
-    return engineSearchBestMove(g, depth, timeLimit, m);
+static inline void resetPlayerTime(GameConfig *gameConfig) {
+    gameConfig->p1.remainingTime = INITIAL_TIME;
+    gameConfig->p2.remainingTime = INITIAL_TIME;
 }
 
 
@@ -301,4 +331,9 @@ static bool findMove(const Move moveList[], int moveCount, Square from, Square t
     }
 
     return false;
+}
+
+
+static bool getEngineMove(Game *g, int depth, uint64_t timeLimit, Move *m) {
+    return engineSearchBestMove(g, depth, timeLimit, m);
 }

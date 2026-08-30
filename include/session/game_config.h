@@ -3,7 +3,9 @@
 
 #include "session/player.h"
 
-#define TIME_CONTROL 600000; // 10 mins
+#define INITIAL_TIME 600000; // 10 min
+#define INCREMENT    0000;
+
 #define MAX_INPUT_LENGTH 256
 
 typedef enum {
@@ -19,6 +21,7 @@ typedef struct {
     Player p2;
 
     uint64_t initialTime;
+    uint64_t increment;
 } GameConfig;
 
 void configureGame(GameConfig *gameConfig);

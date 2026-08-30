@@ -6,7 +6,11 @@
 #include "movegen/attack.h"
 #include "util/utils.h"
 
+//-------------------------------------------------
+
 static int generateCaptures(Game *g, Move moveList[]);
+
+//-------------------------------------------------
 
 int quiescence(Game *g, SearchContext *search, int alpha, int beta) {
     search->nodes++;

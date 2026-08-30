@@ -6,9 +6,13 @@
 #include "position/game.h"
 #include "search/tt.h"
 
+//-------------------------------------------------
+
 static bool readSearchTest(FILE *fp, SearchTest *test);
 static void parseBestMoves(char *content, SearchTest *test);
 static void parsePositionID(char *content, SearchTest *test);
+
+//-------------------------------------------------
 
 void searchTest(int depth) {
     FILE *fp = fopen(PROJECT_ROOT "/" POSITIONS_FOLDER "/bratko_kopec.epd", "r");

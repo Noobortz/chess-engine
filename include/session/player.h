@@ -1,7 +1,7 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
-#include "io/notation.h"
+#include "position/types.h"
 
 typedef enum {
     PLAYER_HUMAN, PLAYER_ENGINE, NO_PLAYER_TYPE
