@@ -26,7 +26,7 @@ CFLAGS += -MMD -MP
 #--------------------------------------------------
 
 CLI_NAME = chess_cli.exe
-GUI_NAME = chess_gui.py
+GUI_NAME = main.py
 
 #--------------------------------------------------
 
@@ -37,6 +37,8 @@ GUI_DIR = gui
 
 BLD_DIR = build/$(MODE)
 EXE_DIR = bin/$(MODE)
+
+PYTHON = C:\Users\noobo.NOOBORTS\AppData\Local\Programs\Python\Python314\python.exe
 
 #--------------------------------------------------
 
@@ -98,7 +100,7 @@ cli: $(EXE)
 
 
 gui: $(EXE)
-	python3 $(GUI_DIR)/$(GUI_NAME)
+	$(PYTHON) $(GUI_DIR)/$(GUI_NAME)
 
 
 run: cli
