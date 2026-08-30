@@ -19,7 +19,6 @@ void printBoard(const Board *b) {
     putchar('\n');
     printf("   a b c d e f g h");
     putchar('\n');
-    putchar('\n');
 }
 
 

@@ -15,6 +15,8 @@ typedef struct {
 typedef struct {
     PlayerConfig playerConfig;
     PieceColor side;
+
+    uint64_t remainingTime;
 } Player;
 
 #endif

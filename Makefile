@@ -9,6 +9,7 @@ COMMON_FLAGS = -Wall -Wextra -Wshadow -Wconversion \
                -fexec-charset=UTF-8
 
 CPPFLAGS = -Iinclude \
+            -I. \
            -DPROJECT_ROOT="\"$(CURDIR)\"" \
            -DPOSITIONS_FOLDER="\"tests\""
 
@@ -22,8 +23,12 @@ endif
 
 CFLAGS += -MMD -MP
 
+#--------------------------------------------------
+
 CLI_NAME = chess_cli.exe
 GUI_NAME = chess_gui.py
+
+#--------------------------------------------------
 
 SRC_DIR = src
 API_DIR = api
@@ -33,18 +38,25 @@ GUI_DIR = gui
 BLD_DIR = build/$(MODE)
 EXE_DIR = bin/$(MODE)
 
+#--------------------------------------------------
+
 MODULES = \
-    position \
-    movegen \
-    search \
+    debug \
     eval \
     io \
-    debug \
+    movegen \
+    position \
+    search \
+    session \
     util
+    
+#--------------------------------------------------
 
 SRC = $(foreach dir,$(MODULES),$(wildcard $(SRC_DIR)/$(dir)/*.c)) \
       $(wildcard $(API_DIR)/*.c) \
       $(wildcard $(CLI_DIR)/*.c)
+      
+#--------------------------------------------------
 
 OBJ = $(patsubst $(SRC_DIR)/%.c,$(BLD_DIR)/%.o,$(filter $(SRC_DIR)/%,$(SRC))) \
       $(patsubst $(API_DIR)/%.c,$(BLD_DIR)/api/%.o,$(filter $(API_DIR)/%,$(SRC))) \
@@ -54,6 +66,7 @@ DEP = $(OBJ:.o=.d)
 
 EXE = $(EXE_DIR)/$(CLI_NAME)
 
+#--------------------------------------------------
 
 all: $(EXE)
 
@@ -62,6 +75,7 @@ $(EXE): $(OBJ)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $^ -o $@
 
+#--------------------------------------------------
 
 $(BLD_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(dir $@)
@@ -77,6 +91,7 @@ $(BLD_DIR)/cli/%.o: $(CLI_DIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
+#--------------------------------------------------
 
 cli: $(EXE)
 	./$(EXE)
@@ -88,11 +103,14 @@ gui: $(EXE)
 
 run: cli
 
+#--------------------------------------------------
 
 clean:
 	rm -rf build bin
 
 
 .PHONY: all cli gui run clean
+
+#--------------------------------------------------
 
 -include $(DEP)

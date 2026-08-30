@@ -107,10 +107,11 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
         int storedScore = ttEntry->score;
 
         switch (ttEntry->flag) {
-            case TT_EXACT:
+            case TT_EXACT: {
                 return storedScore;
+            }
 
-            case TT_LOWERBOUND:
+            case TT_LOWERBOUND: {
                 if (storedScore >= beta) {
                     return storedScore;
                 }
@@ -118,8 +119,9 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
                 alpha = (storedScore > alpha) ? storedScore : alpha;
 
                 break;
+            }
 
-            case TT_UPPERBOUND:
+            case TT_UPPERBOUND: {
                 if (storedScore <= alpha) {
                     return storedScore;
                 }
@@ -127,6 +129,7 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
                 beta = (storedScore < beta) ? storedScore : beta;
 
                 break;
+            }
         }
     }
 

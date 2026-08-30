@@ -2,19 +2,7 @@
 #define ENGINE_H
 
 #include "position/game.h"
-#include "player.h"
-
-typedef enum {
-    GAME_MODE_PVP,
-    GAME_MODE_PVE,
-    GAME_MODE_EVE
-} GameMode;
-
-typedef struct {
-    GameMode gameMode;
-    Player p1;
-    Player p2;
-} GameConfig;
+#include "session/player.h"
 
 typedef enum {
     POSITION_NORMAL,

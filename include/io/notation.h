@@ -10,7 +10,7 @@
 extern const char pieceToASCIITable[2][6];
 
 extern const Piece ASCIIToPiece[256];
-extern const char* squareToASCII[65];
+extern const char *squareToASCII[65];
 
 static inline char pieceToASCII(Piece p) {
     if (isSamePiece(p, NO_PIECE)) {
@@ -18,6 +18,10 @@ static inline char pieceToASCII(Piece p) {
     }
 
     return pieceToASCIITable[p.color][p.type];
+}
+
+static inline char *colorToStr(PieceColor color) {
+    return (color == WHITE) ? "WHITE" : "BLACK";
 }
 
 void moveToSAN(Game *g, Move m, char *SAN);

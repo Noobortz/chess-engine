@@ -4,7 +4,7 @@
 #include "position/piece.h"
 #include "movegen/attack.h"
 #include "movegen/move_gen.h"
-#include "engine.h"
+#include "api/engine.h"
 
 const char pieceToASCIITable[2][6] = {
     {'P', 'N', 'B', 'R', 'Q', 'K'}, 
@@ -142,16 +142,19 @@ void moveToSAN(Game *g, Move m, char *SAN) {
     // Check/Checkmate -------------------------------
     PositionStatus status = engineGetPositionStatus(g);
     switch (status) {
-        case POSITION_CHECK: 
+        case POSITION_CHECK: {
             SAN[pos++] = '+';
             break;
+        }
 
-        case POSITION_CHECKMATE: 
+        case POSITION_CHECKMATE: {
             SAN[pos++] = '#';
             break;
+        }
 
-        default: 
+        default: {
             break;
+        }
     }
 
     unmakeMove(g);

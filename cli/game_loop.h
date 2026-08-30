@@ -2,8 +2,9 @@
 #define GAME_LOOP_H
 
 #include "position/game.h"
+#include "session/game_config.h"
 
-#define MAX_INPUT_LENGTH 128
+#define MAX_INPUT_LENGTH 256
 
 typedef enum {
     INPUT_MOVE,
@@ -13,6 +14,6 @@ typedef enum {
     INPUT_QUIT
 } PlayerInput;
 
-void gameLoop(Game *g);
+void gameLoop(Game *g, GameConfig *gameConfig);
 
 #endif

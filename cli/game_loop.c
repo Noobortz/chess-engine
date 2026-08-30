@@ -1,102 +1,44 @@
 #include <stdio.h>
 #include <string.h>
 #include "game_loop.h"
-#include "parser.h"
-#include "engine.h"
-#include "player.h"
+#include "api/engine.h"
+#include "session/player.h"
 #include "util/bit_funcs.h"
 #include "util/utils.h"
 #include "movegen/move_gen.h"
 #include "debug/debug_funcs.h"
 
-static inline Player getCurrentPlayer(const Game *g, const GameConfig *config);
+static bool printPositionStatus(Game *g);
+
+static inline Player *getCurrentPlayer(const Game *g, GameConfig *config);
 static PlayerInput getHumanInput(Game *g, Move *m);
 static bool getEngineMove(Game *g, int depth, uint64_t timeLimit, Move *m);
 
-static void pickGameMode(GameConfig *gameConfig);
-static bool parseGameMode(const char *input, GameMode *gameMode);
-static void getGameMode(GameConfig *gameConfig);
+static bool parseMove(const char *input, Square *from, Square *to, PieceType *promoType);
+static bool findMove(const Move moveList[], int moveCount, Square from, Square to, PieceType promoType, Move *m);
 
-static void getDiff(int *depth);
-
-static void pickSide(Player *p1, Player *p2);
-static bool parseSide(const char *input, PieceColor *sideP1);
-
-
-void gameLoop(Game *g) {
-    GameConfig gameConfig;
-
-    //-------------------------------------------------
-
-    getGameMode(&gameConfig);
-
-    //-------------------------------------------------
-
+void gameLoop(Game *g, GameConfig *gameConfig) {
     Move move = NO_MOVE;
 
     while (1) {
-        printf("Turn: %s\n", (g->sideToMove == WHITE) ? "WHITE" : "BLACK");
+        printf("Turn: %s\n", colorToStr(g->sideToMove));
         printBoard(&g->board);
 
         //-------------------------------------------------
         
-        PositionStatus status = engineGetPositionStatus(g);
-
-        if (status == POSITION_CHECKMATE) {
-            printf("Checkmate - %s wins!\n", (flipColor(g->sideToMove) == WHITE) ? "White" : "Black");
+        if (!printPositionStatus(g)) {
             break;
         }
-        
-        else if (status == POSITION_STALEMATE) {
-            printf("Draw - Stalemate!\n");
-            break;
-        }
-        
-        else if (status == POSITION_DRAW) {
-            printf("Draw - ");
-
-            switch (getDrawReason(g)) {
-                case DRAW_INSUFFICIENT_MATERIAL:
-                    printf("Insufficient material");
-                    break;
-                    
-                case DRAW_FIFTY_MOVE:
-                    printf("Fifty-move rule");
-                    break;
-
-                case DRAW_SEVENTY_FIVE_MOVE:
-                    printf("Seventyfive-move rule");
-                    break;
-
-                case DRAW_THREEFOLD_REPETITION:
-                    printf("Threefold repetition");
-                    break;
-
-                case DRAW_FIVEFOLD_REPETITION:
-                    printf("Fivefold repetition");
-                    break;
-
-                case DRAW_NONE:
-                    break;
-            }
-        
-            printf("!\n");
-            break;
-        }
-        
-        if (status == POSITION_CHECK) {
-            printf("Check!\n");
-        }
-
-        putchar('\n');
 
         //-------------------------------------------------
 
-        Player currentPlayer = getCurrentPlayer(g, &gameConfig);
+        Player *currentPlayer = getCurrentPlayer(g, gameConfig);
 
         //-------------------------------------------------
 
-        if (currentPlayer.playerConfig.type == PLAYER_HUMAN) {
+        uint64_t turnStartTime = getTimeMs();
+
+        if (currentPlayer->playerConfig.type == PLAYER_HUMAN) {
             PlayerInput action = getHumanInput(g, &move);
 
             if (
@@ -113,19 +55,97 @@ void gameLoop(Game *g) {
         } 
         
         else {
-            if (!getEngineMove(g, currentPlayer.playerConfig.depth, 10000, &move)) {
+            if (!getEngineMove(g, currentPlayer->playerConfig.depth, 10000, &move)) {
                 printf("End session.\n");
                 break;
             }
         }
 
         engineMakeMove(g, move);
+
+        uint64_t elapsed = getTimeMs() - turnStartTime;
+
+        if (currentPlayer->remainingTime <= elapsed) {
+            currentPlayer->remainingTime = 0;
+            printf("Out of time - %s wins!\n", colorToStr(flipColor(currentPlayer->side)));
+            break;
+        } else {
+            currentPlayer->remainingTime -= elapsed;
+            printf("%s remaining time: %.1f s\n", colorToStr(currentPlayer->side), (double)(currentPlayer->remainingTime / 1000));
+        }
+
+        putchar('\n');
     }
 }
 
 
-static inline Player getCurrentPlayer(const Game *g, const GameConfig *config) {
-    return (config->p1.side == g->sideToMove) ? config->p1 : config->p2;
+static bool printPositionStatus(Game *g) {
+    switch (engineGetPositionStatus(g)) {
+        case POSITION_CHECKMATE: {
+            printf("Checkmate - %s wins!\n", colorToStr(flipColor(g->sideToMove)));
+            return false;
+        }
+
+        case POSITION_STALEMATE: {
+            printf("Draw - Stalemate!\n");
+            return false;
+        }
+
+        case POSITION_DRAW: {
+            printf("Draw - ");
+
+            switch (getDrawReason(g)) {
+                case DRAW_INSUFFICIENT_MATERIAL: {
+                    printf("Insufficient material");
+                    break;
+                }
+                    
+                case DRAW_FIFTY_MOVE: {
+                    printf("Fifty-move rule");
+                    break;
+                }
+
+                case DRAW_SEVENTY_FIVE_MOVE: {
+                    printf("Seventyfive-move rule");
+                    break;
+                }
+
+                case DRAW_THREEFOLD_REPETITION: {
+                    printf("Threefold repetition");
+                    break;
+                }
+
+                case DRAW_FIVEFOLD_REPETITION: {
+                    printf("Fivefold repetition");
+                    break;
+                }
+
+                case DRAW_NONE: {
+                    break;
+                }
+            }
+        
+            printf("!\n");
+            return false;
+        }
+
+        case POSITION_CHECK: {
+            printf("Check!\n");
+        }
+
+        case POSITION_NORMAL: {
+            break;
+        }
+    }
+
+    putchar('\n');
+
+    return true;
+}
+
+
+static inline Player *getCurrentPlayer(const Game *g, GameConfig *config) {
+    return (config->p1.side == g->sideToMove) ? &config->p1 : &config->p2;
 }
 
 
@@ -203,159 +223,81 @@ static bool getEngineMove(Game *g, int depth, uint64_t timeLimit, Move *m) {
 }
 
 
-static void getGameMode(GameConfig *gameConfig) {
-    pickGameMode(gameConfig);
-
-    // PvP --------------------------------------------
-    if (gameConfig->gameMode == GAME_MODE_PVP) {
-        gameConfig->p1 = (Player){
-            .playerConfig = (PlayerConfig){PLAYER_HUMAN, 0}, 
-            .side         = WHITE
-        };
-
-        gameConfig->p2 = (Player){
-            .playerConfig = (PlayerConfig){PLAYER_HUMAN, 0}, 
-            .side         = BLACK
-        };
+static bool parseMove(const char *input, Square *from, Square *to, PieceType *promoType) {
+    // Validate length ---------------------------------
+    size_t len = strlen(input);
+    if (len != 4 && len != 5) {
+        return false;
     }
+
+    // Validate src/dest -------------------------------
+    if (
+        (input[0] < 'a' || input [0] > 'h') ||
+        (input[1] < '1' || input [1] > '8') ||
+        (input[2] < 'a' || input [2] > 'h') ||
+        (input[3] < '1' || input [3] > '8')
+    ) {
+        return false;
+    }
+
+    // Validate promotion piece ------------------------
+    if (len == 5) {
+        if (
+            input[4] != 'n' &&
+            input[4] != 'b' &&
+            input[4] != 'r' &&
+            input[4] != 'q'
+        ) {
+            return false;
+        }
+    }
+
+    // Parse -------------------------------------------
+    *from = (Square)(input[0] - 'a' + (input[1] - '0' - 1) * 8);
+    *to   = (Square)(input[2] - 'a' + (input[3] - '0' - 1) * 8);
     
-    // PvE --------------------------------------------
-    else if (gameConfig->gameMode == GAME_MODE_PVE) {
-        gameConfig->p1 = (Player){
-            .playerConfig = (PlayerConfig){PLAYER_HUMAN, 0}, 
-            .side         = NO_COLOR
-        };
+    if (len == 5) {
+        switch (input[4]) {
+            case 'n': {
+                *promoType = KNIGHT;
+                break;
+            }
 
-        gameConfig->p2 = (Player){
-            .playerConfig = (PlayerConfig){PLAYER_ENGINE, 0}, 
-            .side         = NO_COLOR
-        };
+            case 'b': {
+                *promoType = BISHOP;
+                break;
+            }
 
-        getDiff(&gameConfig->p2.playerConfig.depth);
-        putchar('\n');
+            case 'r': {
+                *promoType = ROOK;
+                break;
+            }
 
-        pickSide(&gameConfig->p1, &gameConfig->p2);
-        putchar('\n');
-    } 
-    
-    // EvE --------------------------------------------
-    else if (gameConfig->gameMode == GAME_MODE_EVE) {
-        gameConfig->p1 = (Player){
-            .playerConfig = (PlayerConfig){PLAYER_ENGINE, 0}, 
-            .side         = WHITE
-        };
-
-        gameConfig->p2 = (Player){
-            .playerConfig = (PlayerConfig){PLAYER_ENGINE, 0}, 
-            .side         = BLACK
-        };
-
-        printf("P1 config:\n");
-        getDiff(&gameConfig->p1.playerConfig.depth);
-        putchar('\n');
-
-        printf("P2 config:\n");
-        getDiff(&gameConfig->p2.playerConfig.depth);
-        putchar('\n');
+            case 'q': {
+                *promoType = QUEEN;
+                break;
+            }
+        }
+    } else {
+        *promoType = NO_TYPE;
     }
+
+    return true;
 }
 
 
-static void pickGameMode(GameConfig *gameConfig) {
-    char input[MAX_INPUT_LENGTH];
+static bool findMove(const Move moveList[], int moveCount, Square from, Square to, PieceType promoType, Move *m) {
+    for (int i = 0; i < moveCount; i++) {
+        Move move = moveList[i];
 
-    while (1) {
-        printf("Select game mode (pvp/pve/eve): ");
+        if (from == move.from &&
+            to == move.to &&
+            promoType == move.promotion.type
+        ) {
+            *m = move;
 
-        if (!fgets(input, sizeof(input), stdin)) {
-            return;
+            return true;
         }
-
-        cleanString(input);
-
-        if (parseGameMode(input, &gameConfig->gameMode)) {
-            break;
-        }
-
-        printf("Invalid game mode.\n\n");
-    }
-}
-
-
-static bool parseGameMode(const char *input, GameMode *gameMode) {
-    if (!strcmp(input, "pvp")) {
-        *gameMode = GAME_MODE_PVP;
-        return true;
-    }
-    
-    if (!strcmp(input, "pve")) {
-        *gameMode = GAME_MODE_PVE;
-        return true;
-    }
-
-    if (!strcmp(input, "eve")) {
-        *gameMode = GAME_MODE_EVE;
-        return true;
-    }
-
-    return false;
-}
-
-
-static void getDiff(int *depth) {
-    char input[MAX_INPUT_LENGTH];
-
-    while (1) {
-        printf("Select difficulty: ");
-
-        if (!fgets(input, sizeof(input), stdin)) {
-            return;
-        }
-
-        cleanString(input);
-
-        int tempDepth = (int)strtol(input, NULL, 10);
-        if (tempDepth > 0) {
-            *depth = tempDepth;
-            break;
-        }
-
-        printf("Invalid difficulty.\n\n");
-    }
-}
-
-
-static void pickSide(Player *p1, Player *p2) {
-    char input[MAX_INPUT_LENGTH];
-
-    while (1) {
-        printf("Select P1's side (white/black): ");
-
-        if (!fgets(input, sizeof(input), stdin)) {
-            return;
-        }
-
-        cleanString(input);
-
-        if (parseSide(input, &p1->side)) {
-            p2->side = (p1->side == WHITE) ? BLACK : WHITE;
-            break;
-        }
-
-        printf("Invalid side.\n\n");
-    }
-}
-
-
-static bool parseSide(const char *input, PieceColor *sideP1) {
-    if (!strcmp(input, "white")) {
-        *sideP1 = WHITE;
-        return true;
-    }
-
-    if (!strcmp(input, "black")) {
-        *sideP1 = BLACK;
-        return true;
     }
 
     return false;

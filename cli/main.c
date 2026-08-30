@@ -2,7 +2,7 @@
 #include <string.h>
 #include "position/game.h"
 #include "io/game_io.h"
-#include "engine.h"
+#include "api/engine.h"
 #include "game_loop.h"
 
 #include "position/draw.h"
@@ -15,6 +15,9 @@ int main(void) {
     printf("Chess engine starting...\n\n");
     engineInit(64);
 
+    GameConfig gameConfig;
+    configureGame(&gameConfig);
+
     //-------------------------------------------------
 
     //loadGame(&game, PROJECT_ROOT "/" POSITIONS_FOLDER "/" "input.fen");
@@ -23,8 +26,8 @@ int main(void) {
     /*printBoard(&game.board);
     printf("%s", (isInsufficientMaterial(&game)) ? "true" : "false");*/
 
-    //gameLoop(&game);
-    searchTest(6);
+    gameLoop(&game, &gameConfig);
+    //searchTest(6);
 
     //-------------------------------------------------
 
