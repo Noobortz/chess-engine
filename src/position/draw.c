@@ -32,7 +32,13 @@ bool isInsufficientMaterial(const Game *g) {
         countBits(g->board.bitboards[WHITE][BISHOP]) == 1 &&
         countBits(g->board.bitboards[BLACK][BISHOP]) == 1
     ) {
-        if ((getLSB(g->board.bitboards[WHITE][BISHOP]) % 2) == (getLSB(g->board.bitboards[BLACK][BISHOP]) % 2)) {
+        Square whiteBishopSq = getLSB(g->board.bitboards[WHITE][BISHOP]);
+        Square blackBishopSq = getLSB(g->board.bitboards[BLACK][BISHOP]);
+
+        if (
+            ((fileOf(whiteBishopSq) + rankOf(whiteBishopSq)) % 2) == 
+            ((fileOf(blackBishopSq) + rankOf(blackBishopSq)) % 2)
+        ) {
             return true;
         }
     }
