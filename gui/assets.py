@@ -13,7 +13,7 @@ ACTIVE_DIR = SQUARE_DIR / "active"
 HINT_DIR   = SQUARE_DIR / "hint"
 
 def load_assets():
-    pieces = {
+    pieces_assets = {
         "white": {
             "pawn"  : pygame.image.load(PIECE_DIR / "piece_wp.png").convert_alpha(),
             "knight": pygame.image.load(PIECE_DIR / "piece_wn.png").convert_alpha(),
@@ -34,7 +34,7 @@ def load_assets():
     }
 
 
-    squares = {
+    square_assets = {
         "light": {
             "normal": {
                 "default": pygame.image.load(NORMAL_DIR / "light_default.png").convert_alpha(),
@@ -172,4 +172,4 @@ def load_assets():
         }
     }
 
-    return pieces, squares
+    return pieces_assets, square_assets

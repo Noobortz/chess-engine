@@ -159,8 +159,8 @@ class Piece(ctypes.Structure):
 class Move(ctypes.Structure):
     _fields_ = [
         ("piece", Piece),
-        ("from", ctypes.c_int),
-        ("to", ctypes.c_int),
+        ("from_sq", ctypes.c_int),
+        ("to_sq", ctypes.c_int),
         ("captured", Piece),
         ("promotion", Piece),
         ("flags", ctypes.c_uint8),
@@ -197,6 +197,9 @@ engine.engineLoadFEN.restype  = ctypes.c_bool
 
 engine.engineGetPiece.argtypes = [ctypes.c_void_p, ctypes.c_int]
 engine.engineGetPiece.restype  = Piece
+
+engine.engineGetSideToMove.argtypes = [ctypes.c_void_p]
+engine.engineGetSideToMove.restype  = ctypes.c_int
 
 engine.engineMakeMove.argtypes = [ctypes.c_void_p, Move]
 engine.engineMakeMove.restype  = ctypes.c_bool
@@ -241,47 +244,51 @@ def create_game():
     return engine.engineCreateGame()
 
 
-def destroy_game(g):
-    engine.engineDestroyGame(g)
+def destroy_game(game):
+    engine.engineDestroyGame(game)
 
 
 # Game
-def new_game(g):
-    engine.engineNewGame(g)
+def new_game(game):
+    engine.engineNewGame(game)
 
 
-def load_fen(g, fen):
-    return engine.engineLoadFEN(g, fen.encode("utf-8"))
+def load_fen(game, fen):
+    return engine.engineLoadFEN(game, fen.encode("utf-8"))
 
 
-def get_piece(g, sq):
-    return engine.engineGetPiece(g, sq);
+def get_piece(game, sq):
+    return engine.engineGetPiece(game, sq);
 
 
-def make_move(g, move):
-    return engine.engineMakeMove(g, move)
+def get_side_to_move(game):
+    return engine.engineGetSideToMove(game)
 
 
-def unmake_move(g):
-    return engine.engineUnmakeMove(g)
+def make_move(game, move):
+    return engine.engineMakeMove(game, move)
 
 
-def get_legal_moves(g, move_list):
-    return engine.engineGetLegalMoves(g, move_list)
+def unmake_move(game):
+    return engine.engineUnmakeMove(game)
 
 
-def search_best_move(g, depth, time_limit, best_move):
+def get_legal_moves(game, move_list):
+    return engine.engineGetLegalMoves(game, move_list)
+
+
+def search_best_move(game, depth, time_limit, best_move):
     return engine.engineSearchBestMove(
-        g, 
+        game, 
         depth, 
         time_limit, 
         ctypes.byref(best_move)
     );
 
 
-def get_position_status(g):
-    return PositionStatus(engine.engineGetPositionStatus(g))
+def get_position_status(game):
+    return PositionStatus(engine.engineGetPositionStatus(game))
 
 
-def get_draw_reason(g):
-    return DrawReason(engine.engineGetDrawReason(g))
+def get_draw_reason(game):
+    return DrawReason(engine.engineGetDrawReason(game))

@@ -2,6 +2,7 @@ import pygame
 import board
 import assets
 import engine_bridge as engine
+import input
 
 SCREEN_WIDTH  = 800
 SCREEN_HEIGHT = 800
@@ -10,7 +11,7 @@ pygame.init()
 
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 
-pieces, squares = assets.load_assets()
+pieces_assets, square_assets = assets.load_assets()
 pygame.display.set_caption("Chess Engine")
 pygame.display.set_icon(pygame.image.load(assets.ICON_DIR/"chess_icon.png"))
 
@@ -19,21 +20,44 @@ clock = pygame.time.Clock()
 def main():
     running = True
 
+    engine.init_engine(16)
+    g = engine.create_game()
+
+    selected_sq = None
+    dest_squares = {}
+
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
 
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                x, y = event.pos
+                clicked_sq = input.click_square(x, y)
+
+                selected_sq = input.select_square(g, clicked_sq)
+
+                if selected_sq != None:
+                    dest_squares = input.extract_dests(g, selected_sq)
+                else:
+                    dest_squares = {}
+
+
         screen.fill((30, 30, 30))
 
-        game = engine.create_game()
-        engine.new_game(game)
+        engine.new_game(g)
 
-        board.displayBoard(screen, squares)
-        board.displayPieces(screen, game, pieces)
+        engine.load_fen(g, "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1")
+
+        board.display_board(screen, selected_sq, dest_squares, square_assets)
+        board.display_pieces(screen, g, pieces_assets)
 
         pygame.display.flip()
         clock.tick(60)
+
+
+    engine.destroy_game(g)
+    engine.shutdown_engine()
 
     pygame.quit()
 

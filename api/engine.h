@@ -36,6 +36,7 @@ void engineNewGame(Game *g);
 bool engineLoadFEN(Game *g, const char *fen);
 
 Piece engineGetPiece(const Game *g, Square sq);
+PieceColor engineGetSideToMove(const Game *g);
 
 bool engineMakeMove(Game *g, Move move);
 bool engineUnmakeMove(Game *g);

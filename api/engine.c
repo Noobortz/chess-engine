@@ -56,6 +56,11 @@ Piece engineGetPiece(const Game *g, Square sq) {
 }
 
 
+PieceColor engineGetSideToMove(const Game *g) {
+    return g->sideToMove;
+}
+
+
 bool engineMakeMove(Game *g, Move move) {
     Move moveList[MAX_MOVE_COUNT];
     int moveCount = generateMoves(g, moveList);
