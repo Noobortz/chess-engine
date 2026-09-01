@@ -20,12 +20,12 @@ enum {
 };
 
 typedef enum {
-    PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, NO_TYPE
-} PieceType;
-
-typedef enum {
     WHITE, BLACK, BOTH, NO_COLOR
 } PieceColor;
+
+typedef enum {
+    PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, NO_TYPE
+} PieceType;
 
 static inline PieceColor flipColor(PieceColor c) {
     return c ^ 1;

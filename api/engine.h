@@ -27,6 +27,10 @@ typedef enum {
 void engineInit(size_t mb);
 void engineShutdown(void);
 
+// Game lifetime
+Game *engineCreateGame(void);
+void engineDestroyGame(Game *g);
+
 // Game
 void engineNewGame(Game *g);
 bool engineLoadFEN(Game *g, const char *fen);
@@ -34,12 +38,12 @@ bool engineLoadFEN(Game *g, const char *fen);
 Piece engineGetPiece(const Game *g, Square sq);
 
 bool engineMakeMove(Game *g, Move move);
-bool engineUndoMove(Game *g);
+bool engineUnmakeMove(Game *g);
 
 int engineGetLegalMoves(Game *g, Move moveList[]);
 bool engineSearchBestMove(Game *g, int depth, uint64_t timeLimit, Move *bestMove);
 
 PositionStatus engineGetPositionStatus(Game *g);
-DrawReason getDrawReason(const Game *g);
+DrawReason engineGetDrawReason(const Game *g);
 
 #endif

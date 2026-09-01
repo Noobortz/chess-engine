@@ -16,8 +16,27 @@ void engineInit(size_t mb) {
 }
 
 
-void engineShutdown() {
+void engineShutdown(void) {
     ttFree();
+}
+
+
+// Game lifetime
+Game *engineCreateGame(void) {
+    Game *g = malloc(sizeof(Game));
+
+    if (g == NULL) {
+        return NULL;
+    }
+
+    engineNewGame(g);
+
+    return g;
+}
+
+
+void engineDestroyGame(Game *g) {
+    free(g);
 }
 
 
@@ -53,7 +72,7 @@ bool engineMakeMove(Game *g, Move move) {
 }
 
 
-bool engineUndoMove(Game *g) {
+bool engineUnmakeMove(Game *g) {
     if (g->ply == 0) {
         return false;
     }
@@ -111,7 +130,7 @@ PositionStatus engineGetPositionStatus(Game *g) {
 }
 
 
-DrawReason getDrawReason(const Game *g) {
+DrawReason engineGetDrawReason(const Game *g) {
     if (isInsufficientMaterial(g)) {
         return DRAW_INSUFFICIENT_MATERIAL;
     }

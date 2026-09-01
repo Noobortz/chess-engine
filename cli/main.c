@@ -3,7 +3,7 @@
 #include "game_loop.h"
 
 int main(void) {
-    Game game;
+    Game *g = engineCreateGame();
 
     printf("Chess engine starting...\n\n");
     engineInit(64);
@@ -13,11 +13,13 @@ int main(void) {
 
     //-------------------------------------------------
 
-    engineNewGame(&game);
-    gameLoop(&game, &gameConfig);
+    engineNewGame(g);
+    gameLoop(g, &gameConfig);
 
     //-------------------------------------------------
 
+    engineDestroyGame(g);
     engineShutdown();
+
     return 0;
 }

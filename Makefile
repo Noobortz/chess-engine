@@ -9,7 +9,7 @@ COMMON_FLAGS = -Wall -Wextra -Wshadow -Wconversion \
                -fexec-charset=UTF-8
 
 CPPFLAGS = -Iinclude \
-            -I. \
+           -I. \
            -DPROJECT_ROOT="\"$(CURDIR)\"" \
            -DPOSITIONS_FOLDER="\"tests\""
 
@@ -26,6 +26,7 @@ CFLAGS += -MMD -MP
 #--------------------------------------------------
 
 CLI_NAME = chess_cli.exe
+DLL_NAME = chess_engine.dll
 GUI_NAME = main.py
 
 #--------------------------------------------------
@@ -51,27 +52,43 @@ MODULES = \
     search \
     session \
     util
-    
+
 #--------------------------------------------------
 
-SRC = $(foreach dir,$(MODULES),$(wildcard $(SRC_DIR)/$(dir)/*.c)) \
-      $(wildcard $(API_DIR)/*.c) \
-      $(wildcard $(CLI_DIR)/*.c)
-      
+ENGINE_SRC = \
+    $(foreach dir,$(MODULES),$(wildcard $(SRC_DIR)/$(dir)/*.c)) \
+    $(wildcard $(API_DIR)/*.c)
+
+CLI_SRC = \
+    $(wildcard $(CLI_DIR)/*.c)
+
+SRC = \
+    $(ENGINE_SRC) \
+    $(CLI_SRC)
+
 #--------------------------------------------------
 
-OBJ = $(patsubst $(SRC_DIR)/%.c,$(BLD_DIR)/%.o,$(filter $(SRC_DIR)/%,$(SRC))) \
-      $(patsubst $(API_DIR)/%.c,$(BLD_DIR)/api/%.o,$(filter $(API_DIR)/%,$(SRC))) \
-      $(patsubst $(CLI_DIR)/%.c,$(BLD_DIR)/cli/%.o,$(filter $(CLI_DIR)/%,$(SRC)))
+OBJ = \
+    $(patsubst $(SRC_DIR)/%.c,$(BLD_DIR)/%.o,$(filter $(SRC_DIR)/%,$(SRC))) \
+    $(patsubst $(API_DIR)/%.c,$(BLD_DIR)/api/%.o,$(filter $(API_DIR)/%,$(SRC))) \
+    $(patsubst $(CLI_DIR)/%.c,$(BLD_DIR)/cli/%.o,$(filter $(CLI_DIR)/%,$(SRC)))
+
+ENGINE_OBJ = \
+    $(patsubst $(SRC_DIR)/%.c,$(BLD_DIR)/%.o,$(filter $(SRC_DIR)/%,$(ENGINE_SRC))) \
+    $(patsubst $(API_DIR)/%.c,$(BLD_DIR)/api/%.o,$(filter $(API_DIR)/%,$(ENGINE_SRC)))
 
 DEP = $(OBJ:.o=.d)
 
+#--------------------------------------------------
+
 EXE = $(EXE_DIR)/$(CLI_NAME)
+DLL = $(EXE_DIR)/$(DLL_NAME)
 
 #--------------------------------------------------
 
 all: $(EXE)
 
+#--------------------------------------------------
 
 $(EXE): $(OBJ)
 	@mkdir -p $(dir $@)
@@ -79,15 +96,19 @@ $(EXE): $(OBJ)
 
 #--------------------------------------------------
 
+$(DLL): $(ENGINE_OBJ)
+	@mkdir -p $(dir $@)
+	$(CC) -shared -o $@ $^
+
+#--------------------------------------------------
+
 $(BLD_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
-
 $(BLD_DIR)/api/%.o: $(API_DIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
-
 
 $(BLD_DIR)/cli/%.o: $(CLI_DIR)/%.c
 	@mkdir -p $(dir $@)
@@ -95,13 +116,13 @@ $(BLD_DIR)/cli/%.o: $(CLI_DIR)/%.c
 
 #--------------------------------------------------
 
+dll: $(DLL)
+
 cli: $(EXE)
 	./$(EXE)
 
-
 gui: $(EXE)
 	$(PYTHON) $(GUI_DIR)/$(GUI_NAME)
-
 
 run: cli
 
@@ -110,8 +131,9 @@ run: cli
 clean:
 	rm -rf build bin
 
+#--------------------------------------------------
 
-.PHONY: all cli gui run clean
+.PHONY: all dll cli gui run clean
 
 #--------------------------------------------------
 

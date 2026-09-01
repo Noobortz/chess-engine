@@ -1,6 +1,7 @@
 import pygame
 import board
 import assets
+import engine_bridge as engine
 
 SCREEN_WIDTH  = 800
 SCREEN_HEIGHT = 800
@@ -25,7 +26,11 @@ def main():
 
         screen.fill((30, 30, 30))
 
-        board.displayBoard(screen, pieces, squares)
+        game = engine.create_game()
+        engine.new_game(game)
+
+        board.displayBoard(screen, squares)
+        board.displayPieces(screen, game, pieces)
 
         pygame.display.flip()
         clock.tick(60)

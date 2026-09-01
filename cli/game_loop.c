@@ -125,7 +125,7 @@ static bool printPositionStatus(Game *g) {
         case POSITION_DRAW: {
             printf("Draw - ");
 
-            switch (getDrawReason(g)) {
+            switch (engineGetDrawReason(g)) {
                 case DRAW_INSUFFICIENT_MATERIAL: {
                     printf("Insufficient material");
                     break;
