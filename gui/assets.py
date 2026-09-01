@@ -7,10 +7,12 @@ SPRITES_DIR = GUI_DIR / "sprites"
 ICON_DIR   = SPRITES_DIR / "icon"
 PIECE_DIR  = SPRITES_DIR / "piece"
 
-SQUARE_DIR = SPRITES_DIR / "square"
-NORMAL_DIR = SQUARE_DIR / "normal"
-ACTIVE_DIR = SQUARE_DIR / "active"
-HINT_DIR   = SQUARE_DIR / "hint"
+SQUARE_DIR  = SPRITES_DIR / "square"
+
+ACTIVE_DIR  = SQUARE_DIR / "active"
+CHECK_DIR   = SQUARE_DIR / "check"
+NORMAL_DIR  = SQUARE_DIR / "normal"
+OVERLAY_DIR = SQUARE_DIR / "overlay"
 
 def load_assets():
     pieces_assets = {
@@ -36,28 +38,6 @@ def load_assets():
 
     square_assets = {
         "light": {
-            "normal": {
-                "default": pygame.image.load(NORMAL_DIR / "light_default.png").convert_alpha(),
-
-                "a1": pygame.image.load(NORMAL_DIR / "light_a1.png").convert_alpha(),
-
-                "2" : pygame.image.load(NORMAL_DIR / "light_2.png").convert_alpha(),
-                "3" : pygame.image.load(NORMAL_DIR / "light_3.png").convert_alpha(),
-                "4" : pygame.image.load(NORMAL_DIR / "light_4.png").convert_alpha(),
-                "5" : pygame.image.load(NORMAL_DIR / "light_5.png").convert_alpha(),
-                "6" : pygame.image.load(NORMAL_DIR / "light_6.png").convert_alpha(),
-                "7" : pygame.image.load(NORMAL_DIR / "light_7.png").convert_alpha(),
-                "8" : pygame.image.load(NORMAL_DIR / "light_8.png").convert_alpha(),
-
-                "b" : pygame.image.load(NORMAL_DIR / "light_b.png").convert_alpha(),
-                "c" : pygame.image.load(NORMAL_DIR / "light_c.png").convert_alpha(),
-                "d" : pygame.image.load(NORMAL_DIR / "light_d.png").convert_alpha(),
-                "e" : pygame.image.load(NORMAL_DIR / "light_e.png").convert_alpha(),
-                "f" : pygame.image.load(NORMAL_DIR / "light_f.png").convert_alpha(),
-                "g" : pygame.image.load(NORMAL_DIR / "light_g.png").convert_alpha(),
-                "h" : pygame.image.load(NORMAL_DIR / "light_h.png").convert_alpha()
-            },
-
             "active": {
                 "default": pygame.image.load(ACTIVE_DIR / "light_default.png").convert_alpha(),
 
@@ -80,52 +60,52 @@ def load_assets():
                 "h" : pygame.image.load(ACTIVE_DIR / "light_h.png").convert_alpha()
             },
 
-            "hint": {
-                "default": pygame.image.load(HINT_DIR / "light_default.png").convert_alpha(),
+            "check": {
+                "default": pygame.image.load(CHECK_DIR / "light_default.png").convert_alpha(),
 
-                "a1": pygame.image.load(HINT_DIR / "light_a1.png").convert_alpha(),
+                "a1": pygame.image.load(CHECK_DIR / "light_a1.png").convert_alpha(),
 
-                "2" : pygame.image.load(HINT_DIR / "light_2.png").convert_alpha(),
-                "3" : pygame.image.load(HINT_DIR / "light_3.png").convert_alpha(),
-                "4" : pygame.image.load(HINT_DIR / "light_4.png").convert_alpha(),
-                "5" : pygame.image.load(HINT_DIR / "light_5.png").convert_alpha(),
-                "6" : pygame.image.load(HINT_DIR / "light_6.png").convert_alpha(),
-                "7" : pygame.image.load(HINT_DIR / "light_7.png").convert_alpha(),
-                "8" : pygame.image.load(HINT_DIR / "light_8.png").convert_alpha(),
+                "2" : pygame.image.load(CHECK_DIR / "light_2.png").convert_alpha(),
+                "3" : pygame.image.load(CHECK_DIR / "light_3.png").convert_alpha(),
+                "4" : pygame.image.load(CHECK_DIR / "light_4.png").convert_alpha(),
+                "5" : pygame.image.load(CHECK_DIR / "light_5.png").convert_alpha(),
+                "6" : pygame.image.load(CHECK_DIR / "light_6.png").convert_alpha(),
+                "7" : pygame.image.load(CHECK_DIR / "light_7.png").convert_alpha(),
+                "8" : pygame.image.load(CHECK_DIR / "light_8.png").convert_alpha(),
 
-                "b" : pygame.image.load(HINT_DIR / "light_b.png").convert_alpha(),
-                "c" : pygame.image.load(HINT_DIR / "light_c.png").convert_alpha(),
-                "d" : pygame.image.load(HINT_DIR / "light_d.png").convert_alpha(),
-                "e" : pygame.image.load(HINT_DIR / "light_e.png").convert_alpha(),
-                "f" : pygame.image.load(HINT_DIR / "light_f.png").convert_alpha(),
-                "g" : pygame.image.load(HINT_DIR / "light_g.png").convert_alpha(),
-                "h" : pygame.image.load(HINT_DIR / "light_h.png").convert_alpha()
+                "b" : pygame.image.load(CHECK_DIR / "light_b.png").convert_alpha(),
+                "c" : pygame.image.load(CHECK_DIR / "light_c.png").convert_alpha(),
+                "d" : pygame.image.load(CHECK_DIR / "light_d.png").convert_alpha(),
+                "e" : pygame.image.load(CHECK_DIR / "light_e.png").convert_alpha(),
+                "f" : pygame.image.load(CHECK_DIR / "light_f.png").convert_alpha(),
+                "g" : pygame.image.load(CHECK_DIR / "light_g.png").convert_alpha(),
+                "h" : pygame.image.load(CHECK_DIR / "light_h.png").convert_alpha()
+            },
+
+            "normal": {
+                "default": pygame.image.load(NORMAL_DIR / "light_default.png").convert_alpha(),
+
+                "a1": pygame.image.load(NORMAL_DIR / "light_a1.png").convert_alpha(),
+
+                "2" : pygame.image.load(NORMAL_DIR / "light_2.png").convert_alpha(),
+                "3" : pygame.image.load(NORMAL_DIR / "light_3.png").convert_alpha(),
+                "4" : pygame.image.load(NORMAL_DIR / "light_4.png").convert_alpha(),
+                "5" : pygame.image.load(NORMAL_DIR / "light_5.png").convert_alpha(),
+                "6" : pygame.image.load(NORMAL_DIR / "light_6.png").convert_alpha(),
+                "7" : pygame.image.load(NORMAL_DIR / "light_7.png").convert_alpha(),
+                "8" : pygame.image.load(NORMAL_DIR / "light_8.png").convert_alpha(),
+
+                "b" : pygame.image.load(NORMAL_DIR / "light_b.png").convert_alpha(),
+                "c" : pygame.image.load(NORMAL_DIR / "light_c.png").convert_alpha(),
+                "d" : pygame.image.load(NORMAL_DIR / "light_d.png").convert_alpha(),
+                "e" : pygame.image.load(NORMAL_DIR / "light_e.png").convert_alpha(),
+                "f" : pygame.image.load(NORMAL_DIR / "light_f.png").convert_alpha(),
+                "g" : pygame.image.load(NORMAL_DIR / "light_g.png").convert_alpha(),
+                "h" : pygame.image.load(NORMAL_DIR / "light_h.png").convert_alpha()
             }
         },
 
         "dark": {
-            "normal": {
-                "default": pygame.image.load(NORMAL_DIR / "dark_default.png").convert_alpha(),
-
-                "a1": pygame.image.load(NORMAL_DIR / "dark_a1.png").convert_alpha(),
-
-                "2" : pygame.image.load(NORMAL_DIR / "dark_2.png").convert_alpha(),
-                "3" : pygame.image.load(NORMAL_DIR / "dark_3.png").convert_alpha(),
-                "4" : pygame.image.load(NORMAL_DIR / "dark_4.png").convert_alpha(),
-                "5" : pygame.image.load(NORMAL_DIR / "dark_5.png").convert_alpha(),
-                "6" : pygame.image.load(NORMAL_DIR / "dark_6.png").convert_alpha(),
-                "7" : pygame.image.load(NORMAL_DIR / "dark_7.png").convert_alpha(),
-                "8" : pygame.image.load(NORMAL_DIR / "dark_8.png").convert_alpha(),
-
-                "b" : pygame.image.load(NORMAL_DIR / "dark_b.png").convert_alpha(),
-                "c" : pygame.image.load(NORMAL_DIR / "dark_c.png").convert_alpha(),
-                "d" : pygame.image.load(NORMAL_DIR / "dark_d.png").convert_alpha(),
-                "e" : pygame.image.load(NORMAL_DIR / "dark_e.png").convert_alpha(),
-                "f" : pygame.image.load(NORMAL_DIR / "dark_f.png").convert_alpha(),
-                "g" : pygame.image.load(NORMAL_DIR / "dark_g.png").convert_alpha(),
-                "h" : pygame.image.load(NORMAL_DIR / "dark_h.png").convert_alpha()
-            },
-
             "active": {
                 "default": pygame.image.load(ACTIVE_DIR / "dark_default.png").convert_alpha(),
 
@@ -148,28 +128,54 @@ def load_assets():
                 "h" : pygame.image.load(ACTIVE_DIR / "dark_h.png").convert_alpha()
             },
 
-            "hint": {
-                "default": pygame.image.load(HINT_DIR / "dark_default.png").convert_alpha(),
+            "check": {
+                "default": pygame.image.load(CHECK_DIR / "dark_default.png").convert_alpha(),
 
-                "a1": pygame.image.load(HINT_DIR / "dark_a1.png").convert_alpha(),
+                "a1": pygame.image.load(CHECK_DIR / "dark_a1.png").convert_alpha(),
 
-                "2" : pygame.image.load(HINT_DIR / "dark_2.png").convert_alpha(),
-                "3" : pygame.image.load(HINT_DIR / "dark_3.png").convert_alpha(),
-                "4" : pygame.image.load(HINT_DIR / "dark_4.png").convert_alpha(),
-                "5" : pygame.image.load(HINT_DIR / "dark_5.png").convert_alpha(),
-                "6" : pygame.image.load(HINT_DIR / "dark_6.png").convert_alpha(),
-                "7" : pygame.image.load(HINT_DIR / "dark_7.png").convert_alpha(),
-                "8" : pygame.image.load(HINT_DIR / "dark_8.png").convert_alpha(),
+                "2" : pygame.image.load(CHECK_DIR / "dark_2.png").convert_alpha(),
+                "3" : pygame.image.load(CHECK_DIR / "dark_3.png").convert_alpha(),
+                "4" : pygame.image.load(CHECK_DIR / "dark_4.png").convert_alpha(),
+                "5" : pygame.image.load(CHECK_DIR / "dark_5.png").convert_alpha(),
+                "6" : pygame.image.load(CHECK_DIR / "dark_6.png").convert_alpha(),
+                "7" : pygame.image.load(CHECK_DIR / "dark_7.png").convert_alpha(),
+                "8" : pygame.image.load(CHECK_DIR / "dark_8.png").convert_alpha(),
                 
-                "b" : pygame.image.load(HINT_DIR / "dark_b.png").convert_alpha(),
-                "c" : pygame.image.load(HINT_DIR / "dark_c.png").convert_alpha(),
-                "d" : pygame.image.load(HINT_DIR / "dark_d.png").convert_alpha(),
-                "e" : pygame.image.load(HINT_DIR / "dark_e.png").convert_alpha(),
-                "f" : pygame.image.load(HINT_DIR / "dark_f.png").convert_alpha(),
-                "g" : pygame.image.load(HINT_DIR / "dark_g.png").convert_alpha(),
-                "h" : pygame.image.load(HINT_DIR / "dark_h.png").convert_alpha()
+                "b" : pygame.image.load(CHECK_DIR / "dark_b.png").convert_alpha(),
+                "c" : pygame.image.load(CHECK_DIR / "dark_c.png").convert_alpha(),
+                "d" : pygame.image.load(CHECK_DIR / "dark_d.png").convert_alpha(),
+                "e" : pygame.image.load(CHECK_DIR / "dark_e.png").convert_alpha(),
+                "f" : pygame.image.load(CHECK_DIR / "dark_f.png").convert_alpha(),
+                "g" : pygame.image.load(CHECK_DIR / "dark_g.png").convert_alpha(),
+                "h" : pygame.image.load(CHECK_DIR / "dark_h.png").convert_alpha()
+            },
+            "normal": {
+                "default": pygame.image.load(NORMAL_DIR / "dark_default.png").convert_alpha(),
+
+                "a1": pygame.image.load(NORMAL_DIR / "dark_a1.png").convert_alpha(),
+
+                "2" : pygame.image.load(NORMAL_DIR / "dark_2.png").convert_alpha(),
+                "3" : pygame.image.load(NORMAL_DIR / "dark_3.png").convert_alpha(),
+                "4" : pygame.image.load(NORMAL_DIR / "dark_4.png").convert_alpha(),
+                "5" : pygame.image.load(NORMAL_DIR / "dark_5.png").convert_alpha(),
+                "6" : pygame.image.load(NORMAL_DIR / "dark_6.png").convert_alpha(),
+                "7" : pygame.image.load(NORMAL_DIR / "dark_7.png").convert_alpha(),
+                "8" : pygame.image.load(NORMAL_DIR / "dark_8.png").convert_alpha(),
+
+                "b" : pygame.image.load(NORMAL_DIR / "dark_b.png").convert_alpha(),
+                "c" : pygame.image.load(NORMAL_DIR / "dark_c.png").convert_alpha(),
+                "d" : pygame.image.load(NORMAL_DIR / "dark_d.png").convert_alpha(),
+                "e" : pygame.image.load(NORMAL_DIR / "dark_e.png").convert_alpha(),
+                "f" : pygame.image.load(NORMAL_DIR / "dark_f.png").convert_alpha(),
+                "g" : pygame.image.load(NORMAL_DIR / "dark_g.png").convert_alpha(),
+                "h" : pygame.image.load(NORMAL_DIR / "dark_h.png").convert_alpha()
             }
         }
     }
 
-    return pieces_assets, square_assets
+    overlay_assets = {
+        "capture" : pygame.image.load(OVERLAY_DIR / "capture_hint.png").convert_alpha(),
+        "move"    : pygame.image.load(OVERLAY_DIR / "move_hint.png").convert_alpha()
+    }
+
+    return pieces_assets, square_assets, overlay_assets

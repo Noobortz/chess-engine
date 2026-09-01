@@ -6,7 +6,7 @@
 #include "util/utils.h"
 #include "io/notation.h"
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 static void cliPrintBoard(const Board *b);
 
@@ -22,7 +22,7 @@ static bool findMove(const Move moveList[], int moveCount, Square from, Square t
 
 static bool getEngineMove(Game *g, int depth, uint64_t timeLimit, Move *m);
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 void gameLoop(Game *g, GameConfig *gameConfig) {
     while (1) {
@@ -30,17 +30,17 @@ void gameLoop(Game *g, GameConfig *gameConfig) {
         cliPrintBoard(&g->board);
         putchar('\n');
 
-        //-------------------------------------------------
+        // -----------------------------------------------
         
         if (!printPositionStatus(g)) {
             break;
         }
 
-        //-------------------------------------------------
+        // -----------------------------------------------
 
         Player *currentPlayer = getCurrentPlayer(g, gameConfig);
 
-        //-------------------------------------------------
+        // -----------------------------------------------
 
         uint64_t turnStartTime = getTimeMs();
         Move move = NO_MOVE;
@@ -70,7 +70,7 @@ void gameLoop(Game *g, GameConfig *gameConfig) {
             }
         }
 
-        //-------------------------------------------------
+        // -----------------------------------------------
 
         uint64_t elapsed = getTimeMs() - turnStartTime;
 
@@ -84,11 +84,11 @@ void gameLoop(Game *g, GameConfig *gameConfig) {
         printf("%s's remaining time: %.1f s\n", colorToStr(currentPlayer->side), (double)(currentPlayer->remainingTime) / 1000.0);
         putchar('\n');
 
-        //-------------------------------------------------
+        // -----------------------------------------------
 
         engineMakeMove(g, move);
 
-        //-------------------------------------------------
+        // -----------------------------------------------
 
         currentPlayer->remainingTime += gameConfig->increment;
     }
@@ -183,7 +183,7 @@ static inline Player *getCurrentPlayer(const Game *g, GameConfig *gameConfig) {
 static PlayerInput getHumanInput(Game *g, GameConfig *gameConfig, Move *m) {
     char input[MAX_INPUT_LENGTH];
 
-    //-------------------------------------------------
+    // -----------------------------------------------
 
     while (1) {
         if (fgets(input, sizeof(input), stdin) == NULL) {
@@ -192,7 +192,7 @@ static PlayerInput getHumanInput(Game *g, GameConfig *gameConfig, Move *m) {
 
         cleanString(input);
 
-        //-------------------------------------------------
+        // -----------------------------------------------
 
         if (strcmp(input, "quit") == 0) {
             return INPUT_QUIT;

@@ -6,7 +6,7 @@
 #include "position/game.h"
 #include "util/bit_funcs.h"
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 static const ZobristHash INCREMENT = 0x9E3779B97F4A7C15ULL;
 static const ZobristHash MIX_CONST_1 = 0xBF58476D1CE4E5B9ULL;
@@ -30,7 +30,7 @@ static ZobristHash hashSideToMove(const Game *g);
 static ZobristHash hashCastlingRights(const Game *g);
 static ZobristHash hashEnPassant(const Game *g);
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 void initZobrist(void) {
     rngState = 0x123456789ABCDEF0ULL;

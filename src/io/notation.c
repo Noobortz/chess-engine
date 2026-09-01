@@ -73,7 +73,7 @@ void moveToSAN(Game *g, Move m, char *SAN) {
             for (int i = 0; i < moveCount; i++) {
                 Move *currMove = &moveList[i];
 
-                //--------------------------------------------------
+                // --------------------------------------------------
 
                 if (currMove->piece.type != m.piece.type) {
                     continue;
@@ -87,7 +87,7 @@ void moveToSAN(Game *g, Move m, char *SAN) {
                     continue;
                 }
 
-                //--------------------------------------------------
+                // --------------------------------------------------
 
                 conflicts++;
 
@@ -103,7 +103,7 @@ void moveToSAN(Game *g, Move m, char *SAN) {
                 }
             }
 
-            //--------------------------------------------------
+            // --------------------------------------------------
 
             if (conflicts > 0) {
                 if (fileUnique) {

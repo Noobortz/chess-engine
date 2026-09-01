@@ -5,7 +5,7 @@
 #include "session/game_config.h"
 #include "util/utils.h"
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 static void pickGameMode(GameConfig *gameConfig);
 static bool parseGameMode(const char *input, GameMode *gameMode);
@@ -15,7 +15,7 @@ static void getDiff(int *depth);
 static void pickSide(Player *p1, Player *p2);
 static bool parseSide(const char *input, PieceColor *sideP1);
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 void configureGame(GameConfig *gameConfig) {
     // Pick game mode ---------------------------------

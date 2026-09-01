@@ -2,7 +2,7 @@
 #include "position/move.h"
 #include "position/types.h"
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 static const int MVV_LVA[5][5] = {
     // Attacker:    P   N   B   R   Q
@@ -13,7 +13,7 @@ static const int MVV_LVA[5][5] = {
     /* Victim Q */ {54, 53, 52, 51, 50}
 };
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 void scoreMoves(const Move moves[], int moveCount, ScoredMove scoredMoves[], Move ttMove) {
     for (int i = 0; i < moveCount; i++) {

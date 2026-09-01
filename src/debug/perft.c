@@ -8,14 +8,14 @@
 #include "util/utils.h"
 #include "position/zobrist.h"
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 static void sortDivide(DivideEntry entries[], int count);
 static inline bool isBefore(Move a, Move b);
 
 static bool readPerftTest(FILE *fp, PerftTest *test);
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 uint64_t perft(Game *g, int depth) {
     if (depth == 0) {
@@ -105,7 +105,7 @@ void perftTest(void) {
         return;
     }
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     Game g;
     PerftTest currTest;
@@ -122,7 +122,7 @@ void perftTest(void) {
         uint64_t result = perft(&g, currTest.depth);
         uint64_t expected = currTest.expected;
 
-        //--------------------------------------------------
+        // --------------------------------------------------
 
         if (result == expected) {
             printf(" %s", "[" "\x1B[32m" "HIT" "\x1B[0m" "]");
@@ -133,18 +133,18 @@ void perftTest(void) {
 
         printf("  ");
 
-        //--------------------------------------------------
+        // --------------------------------------------------
 
         printf("%-27s", currTest.name);
         printf("  ");
 
-        //--------------------------------------------------
+        // --------------------------------------------------
         
         printf("Result: %-9llu", result);
         printf("  ");
         printf("Expected: %-9llu", expected);
 
-        //--------------------------------------------------
+        // --------------------------------------------------
 
         putchar('\n');
     }
@@ -155,7 +155,7 @@ void perftTest(void) {
     putchar('\n');
     putchar('\n');
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     fclose(fp);
 }

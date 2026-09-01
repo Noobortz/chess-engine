@@ -1,6 +1,6 @@
 import pygame
 import engine_bridge as engine
-from board import SQUARE_SIZE
+from display import SQUARE_SIZE
 
 MAX_MOVE_COUNT = 256
 
@@ -29,11 +29,15 @@ def extract_dests(game, selected_square):
     move_count = engine.get_legal_moves(game, move_list)
 
     dest_squares = set()
+    capture_squares = set()
 
     for i in range(0, move_count):
         iter_move = move_list[i]
 
         if (iter_move.from_sq == selected_square):
-            dest_squares.add(engine.Square(iter_move.to_sq))
+            if (iter_move.captured.color != engine.PieceColor.NO_COLOR and iter_move.captured.type != engine.PieceType.NO_TYPE):
+                capture_squares.add(engine.Square(iter_move.to_sq))
+            else:
+                dest_squares.add(engine.Square(iter_move.to_sq))
 
-    return dest_squares
+    return dest_squares, capture_squares

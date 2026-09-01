@@ -6,11 +6,11 @@
 #include "movegen/attack.h"
 #include "util/utils.h"
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 static int generateCaptures(Game *g, Move moveList[]);
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 int quiescence(Game *g, SearchContext *search, int alpha, int beta) {
     search->nodes++;
@@ -40,7 +40,7 @@ int quiescence(Game *g, SearchContext *search, int alpha, int beta) {
             alpha = standPat;
         }
 
-        //--------------------------------------------------
+        // --------------------------------------------------
 
         moveCount = generateCaptures(g, moveList);
 
@@ -49,12 +49,12 @@ int quiescence(Game *g, SearchContext *search, int alpha, int beta) {
         }
     }
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     ScoredMove scoredMoveList[moveCount];
     scoreMoves(moveList, moveCount, scoredMoveList, NO_MOVE);
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     for (int currID = 0; currID < moveCount; currID++) {
         pickNextMove(scoredMoveList, moveCount, currID);
@@ -77,7 +77,7 @@ int quiescence(Game *g, SearchContext *search, int alpha, int beta) {
         }
     }
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     return alpha;
 }

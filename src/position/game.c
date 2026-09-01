@@ -10,7 +10,7 @@
 #include "position/zobrist.h"
 #include "position/draw.h"
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 // makeMove() helpers
 static void saveUndo(const Game *g, Move m, Undo *u);
@@ -31,7 +31,7 @@ static void revertCastling(Game *g, const Undo *prev);
 static void revertCapture(Game *g, const Undo *prev);
 static void revertState(Game *g, const Undo *prev);
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 void clearGame(Game *g) {
     clearBoard(&g->board);
@@ -74,18 +74,18 @@ void makeMove(Game *g, Move m) {
     Undo u;
     saveUndo(g, m, &u);
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     toggleSide(g);
     removePieceWithHash(g, m.from);
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     if (m.flags & FLAG_CAPTURE) {
         handleCapture(g, m);
     }
 
-    //--------------------------------------------------
+    // --------------------------------------------------
     
     if (m.flags & FLAG_PROMOTION) {
         setPieceWithHash(g, m.to, m.promotion);
@@ -93,13 +93,13 @@ void makeMove(Game *g, Move m) {
         setPieceWithHash(g, m.to, m.piece);
     }
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     if (m.flags & FLAG_CASTLE) {
         handleCastling(g, m);
     }
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     updateEnPassant(g, m);
     updateCastleRights(g, m);
@@ -264,7 +264,7 @@ void unmakeMove(Game *g) {
 
     g->sideToMove = flipColor(g->sideToMove);
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     if (prev->move.flags & FLAG_CASTLE) {
         revertCastling(g, prev);
@@ -273,13 +273,13 @@ void unmakeMove(Game *g) {
         setPiece(&g->board, prev->move.from, prev->move.piece);
     }
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     if (prev->move.flags & FLAG_CAPTURE) {
         revertCapture(g, prev);
     }
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     revertState(g, prev);
     g->positionHash = prev->positionHash;

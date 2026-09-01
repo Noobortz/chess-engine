@@ -2,13 +2,13 @@
 #include <string.h>
 #include "search/tt.h"
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 static size_t roundDownPowOf2(size_t n);
 
 static TranspositionTable tt;
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 bool ttInit(size_t mb) {
     if (mb == 0) {

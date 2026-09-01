@@ -11,18 +11,18 @@
 #include "search/quiescence.h"
 #include "util/utils.h"
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha, int beta);
 static Move ttGetBestMove(ZobristHash hash, int depthRemaining);
 
-//-------------------------------------------------
+// -----------------------------------------------
 
 BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
     search->startTime = getTimeMs();
     search->stop = false;
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     Move moveList[MAX_MOVE_COUNT];
     int moveCount = generateMoves(g, moveList);
@@ -39,12 +39,12 @@ BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
         .score = 0
     };
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     for (int d = 1; d <= searchDepth; d++) {
         Move ttMove = ttGetBestMove(g->positionHash, d - 1);
 
-        //--------------------------------------------------
+        // --------------------------------------------------
 
         BestMove iterBest = {
             .move  = NO_MOVE, 
@@ -54,12 +54,12 @@ BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
         ScoredMove scoredMoveList[moveCount];
         scoreMoves(moveList, moveCount, scoredMoveList, ttMove);
 
-        //--------------------------------------------------
+        // --------------------------------------------------
 
         int alpha = -SEARCH_INF; // current best
         int beta = SEARCH_INF;   // cutoff threshold
 
-        //--------------------------------------------------
+        // --------------------------------------------------
 
         for (int currID = 0; currID < moveCount; currID++) {
             pickNextMove(scoredMoveList, moveCount, currID);
@@ -83,7 +83,7 @@ BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
         best = iterBest;
     }
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     search->elapsedTime = getTimeMs() - search->startTime;
 
@@ -102,7 +102,7 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
     int alphaOrg = alpha;
     int betaOrg  = beta;
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     TTEntry *ttEntry = ttProbe(g->positionHash);
     Move ttMove = ttGetBestMove(g->positionHash, depthRemaining);
@@ -137,7 +137,7 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
         }
     }
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     Move moveList[MAX_MOVE_COUNT];
     int moveCount = generateMoves(g, moveList);
@@ -150,7 +150,7 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
         return quiescence(g, search, alpha, beta);
     }
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     ScoredMove scoredMoveList[moveCount];
     scoreMoves(moveList, moveCount, scoredMoveList, ttMove);
@@ -160,7 +160,7 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
         .score = -SEARCH_INF
     };
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     for (int currID = 0; currID < moveCount; currID++) {
         pickNextMove(scoredMoveList, moveCount, currID);
@@ -188,7 +188,7 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
         }
     }
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     TTFlag flag;
 
@@ -202,7 +202,7 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
 
     ttStore(g->positionHash, best.move, best.score, depthRemaining, flag);
 
-    //--------------------------------------------------
+    // --------------------------------------------------
 
     return alpha;
 }

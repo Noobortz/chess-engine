@@ -11,12 +11,12 @@ int main(void) {
     GameConfig gameConfig;
     configureGame(&gameConfig);
 
-    //-------------------------------------------------
+    // -----------------------------------------------
 
     engineNewGame(g);
     gameLoop(g, &gameConfig);
 
-    //-------------------------------------------------
+    // -----------------------------------------------
 
     engineDestroyGame(g);
     engineShutdown();
