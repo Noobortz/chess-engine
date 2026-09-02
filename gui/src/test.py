@@ -1,4 +1,4 @@
-from engine_bridge import (
+from src.engine_bridge import (
     init_engine,
     shutdown_engine,
     create_game,
@@ -23,9 +23,7 @@ def print_piece(square):
     )
 
 
-# ---------------------------------------------------
-# Engine setup
-# ---------------------------------------------------
+# Engine setup --------------------------------------
 
 init_engine(16)
 
@@ -34,9 +32,7 @@ game = create_game()
 new_game(game)
 
 
-# ---------------------------------------------------
-# Test known squares
-# ---------------------------------------------------
+# Test known squares --------------------------------
 
 print_piece(Square.A1)
 print_piece(Square.E1)
@@ -47,9 +43,7 @@ print_piece(Square.A8)
 print_piece(Square.E8)
 
 
-# ---------------------------------------------------
-# Cleanup
-# ---------------------------------------------------
+# Cleanup -------------------------------------------
 
 destroy_game(game)
 

@@ -5,12 +5,9 @@ from pathlib import Path
 from enum import IntEnum
 
 
-# ---------------------------------------------------
-# Paths
-# ---------------------------------------------------
+# Paths ---------------------------------------------
 
-
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 DLL_PATH = (
     PROJECT_ROOT / "bin" / "debug" / "chess_engine.dll"
@@ -19,20 +16,14 @@ DLL_PATH = (
 MSYS_DLL_DIR = Path(r"C:\msys64\ucrt64\bin")
 
 
-# ---------------------------------------------------
-# Load DLL
-# ---------------------------------------------------
-
+# Load DLL ------------------------------------------
 
 os.add_dll_directory(str(MSYS_DLL_DIR))
 
 engine = ctypes.CDLL(str(DLL_PATH))
 
 
-# ---------------------------------------------------
-# Public engine enums
-# ---------------------------------------------------
-
+# Public engine enums -------------------------------
 
 class Square(IntEnum):
     A1 = 0
@@ -144,10 +135,7 @@ class DrawReason(IntEnum):
     DRAW_FIVEFOLD_REPETITION   = 5
 
 
-# ---------------------------------------------------
-# Public C types
-# ---------------------------------------------------
-
+# Public C types ------------------------------------
 
 class Piece(ctypes.Structure):
     _fields_ = [
@@ -167,10 +155,7 @@ class Move(ctypes.Structure):
     ]
 
 
-# ---------------------------------------------------
-# API signatures
-# ---------------------------------------------------
-
+# API signatures ------------------------------------
 
 # Start/End
 engine.engineInit.argtypes = [ctypes.c_size_t]
@@ -225,10 +210,7 @@ engine.engineGetDrawReason.argtypes = [ctypes.c_void_p]
 engine.engineGetDrawReason.restype  = ctypes.c_int
 
 
-# ---------------------------------------------------
-# Python API
-# ---------------------------------------------------
-
+# Python API ----------------------------------------
 
 #Start/End
 def init_engine(mb):

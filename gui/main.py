@@ -1,9 +1,9 @@
 import pygame
-from display import display_game
-import assets
-import engine_bridge as engine
-import input
-import board
+from src.display import display_game
+import src.assets as assets
+import src.engine_bridge as engine
+import src.input as input
+import src.board as board
 
 SCREEN_WIDTH  = 800
 SCREEN_HEIGHT = 800
@@ -51,7 +51,7 @@ def main():
         screen.fill((30, 30, 30))
 
         engine.new_game(g)
-        engine.load_fen(g, "7k/8/5QK1/8/8/8/8/8 b - - 0 1")
+        engine.load_fen(g, "r1bq1rk1/pp2pp1p/2np2p1/2n5/P2bPP2/N1P2N2/1PB3PP/R1B1QRK1 w - - 0 1")
 
         # --------------------------------------------------
 

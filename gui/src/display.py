@@ -1,5 +1,5 @@
-from assets import load_assets
-import engine_bridge as engine
+from src.assets import load_assets
+import src.engine_bridge as engine
 
 SQUARE_SIZE = 100
 BOARD_SIZE = SQUARE_SIZE * 8

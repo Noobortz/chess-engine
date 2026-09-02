@@ -1,6 +1,5 @@
-import pygame
-import engine_bridge as engine
-from display import SQUARE_SIZE
+import src.engine_bridge as engine
+from src.display import SQUARE_SIZE
 
 MAX_MOVE_COUNT = 256
 

@@ -1,4 +1,4 @@
-import engine_bridge as engine
+import src.engine_bridge as engine
 
 def get_check_square(game):
     check_sq = None
