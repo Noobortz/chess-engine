@@ -15,12 +15,12 @@ typedef enum {
 } PositionStatus;
 
 typedef enum {
-    DRAW_NONE,
     DRAW_INSUFFICIENT_MATERIAL,
     DRAW_FIFTY_MOVE,
     DRAW_SEVENTY_FIVE_MOVE,
     DRAW_THREEFOLD_REPETITION,
-    DRAW_FIVEFOLD_REPETITION
+    DRAW_FIVEFOLD_REPETITION,
+    DRAW_NONE
 } DrawReason;
 
 // Start/End

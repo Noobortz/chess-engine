@@ -127,12 +127,12 @@ class PositionStatus(IntEnum):
 
 
 class DrawReason(IntEnum):
-    DRAW_NONE                  = 0
-    DRAW_INSUFFICIENT_MATERIAL = 1
-    DRAW_FIFTY_MOVE            = 2
-    DRAW_SEVENTY_FIVE_MOVE     = 3
-    DRAW_THREEFOLD_REPETITION  = 4
-    DRAW_FIVEFOLD_REPETITION   = 5
+    DRAW_INSUFFICIENT_MATERIAL = 0
+    DRAW_FIFTY_MOVE            = 1
+    DRAW_SEVENTY_FIVE_MOVE     = 2
+    DRAW_THREEFOLD_REPETITION  = 3
+    DRAW_FIVEFOLD_REPETITION   = 4
+    DRAW_NONE                  = 5
 
 
 # Public C types ------------------------------------

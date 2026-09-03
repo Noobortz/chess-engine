@@ -1,5 +1,6 @@
 import pygame
 from pathlib import Path
+from src.state import Assets
 
 GUI_DIR = Path(__file__).resolve().parent.parent
 SPRITES_DIR = GUI_DIR / "sprites"
@@ -15,7 +16,7 @@ PREV_DIR    = SQUARE_DIR / "prev"
 OVERLAY_DIR = SQUARE_DIR / "overlay"
 
 def load_assets():
-    pieces_assets = {
+    piece_assets = {
         "white": {
             "pawn"  : pygame.image.load(PIECE_DIR / "piece_wp.png").convert_alpha(),
             "knight": pygame.image.load(PIECE_DIR / "piece_wn.png").convert_alpha(),
@@ -36,7 +37,6 @@ def load_assets():
             "mate"  : pygame.image.load(PIECE_DIR / "mate_bk.png").convert_alpha()
         }
     }
-
 
     square_assets = {
         "light": {
@@ -225,4 +225,8 @@ def load_assets():
         "move"    : pygame.image.load(OVERLAY_DIR / "move_hint.png").convert_alpha()
     }
 
-    return pieces_assets, square_assets, overlay_assets
+    return Assets(
+        pieces   = piece_assets,
+        squares  = square_assets,
+        overlays = overlay_assets
+    )

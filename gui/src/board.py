@@ -1,6 +1,6 @@
 import src.engine_bridge as engine
 
-def get_check_square(game):
+def get_check_sq(game):
     check_sq = None
     status = engine.get_position_status(game)
 
