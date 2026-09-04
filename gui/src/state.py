@@ -1,13 +1,16 @@
 from dataclasses import dataclass, field
-from src.engine import Move
+from src.engine import Square, Move
 
 @dataclass
 class UIState:
-    selected_sq: object = None
-    check_sq   : object = None
+    selected_sq: Square | None = None
+    check_sq   : Square | None = None
     quiet_sqs  : set = field(default_factory=set)
     capture_sqs: set = field(default_factory=set)
-    prev_move  : Move = None
+
+    prev_move  : Move | None = None
+    promo_moves: list[Move] | None = None
+
     game_over  : bool = False
 
 

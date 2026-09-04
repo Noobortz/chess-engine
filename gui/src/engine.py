@@ -135,6 +135,16 @@ class DrawReason(IntEnum):
     DRAW_NONE                  = 5
 
 
+class MoveFlag(IntEnum):
+    NO_FLAG          = 0,
+    FLAG_CAPTURE     = 1 << 0,
+    FLAG_PROMOTION   = 1 << 1,
+    FLAG_EN_PASSANT  = 1 << 2,
+    FLAG_CASTLE      = 1 << 3,
+    FLAG_DOUBLE_PUSH = 1 << 4,
+
+
+
 # Public C types ------------------------------------
 
 class Piece(ctypes.Structure):

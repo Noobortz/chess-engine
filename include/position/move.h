@@ -11,7 +11,7 @@ typedef enum {
     FLAG_EN_PASSANT  = 1 << 2,
     FLAG_CASTLE      = 1 << 3,
     FLAG_DOUBLE_PUSH = 1 << 4,
-} MoveFlags;
+} MoveFlag;
 
 typedef struct {
     Piece piece;

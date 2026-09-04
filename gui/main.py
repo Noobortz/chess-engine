@@ -1,10 +1,7 @@
 import pygame
 from src.display import display_game
 import src.assets as assets
-
 import src.engine as engine
-from src.engine import PositionStatus
-
 import src.input as input
 import src.board as board
 from src.state import UIState

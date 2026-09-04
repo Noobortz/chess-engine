@@ -1,5 +1,5 @@
 import src.engine as engine
-from src.engine import Square, PieceColor, PieceType, Move
+from src.engine import Square, MoveFlag, Move
 from src.display import SQUARE_SIZE
 
 MAX_MOVE_COUNT = 256
@@ -61,7 +61,7 @@ def extract_squares(piece_moves):
     capture_sqs = set()
 
     for move in piece_moves:
-        if move.captured.color != PieceColor.NO_COLOR and move.captured.type != PieceType.NO_TYPE:
+        if move.flags == MoveFlag.FLAG_CAPTURE:
             capture_sqs.add(Square(move.to_sq))
         else:
             quiet_sqs.add(Square(move.to_sq))
