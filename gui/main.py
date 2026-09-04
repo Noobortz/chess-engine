@@ -1,7 +1,10 @@
 import pygame
 from src.display import display_game
 import src.assets as assets
-import src.engine_bridge as engine
+
+import src.engine as engine
+from src.engine import PositionStatus
+
 import src.input as input
 import src.board as board
 from src.state import UIState
@@ -28,7 +31,7 @@ def main():
     g = engine.create_game()
 
     engine.new_game(g)
-    engine.load_fen(g, "r1b2rk1/pp2pp1p/2np4/8/P3QPqn/N1P2N2/1PB3PP/R1B2RK1 w - - 0 1")
+    engine.load_fen(g, "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1")
 
     while running:
         for event in pygame.event.get():
@@ -36,14 +39,17 @@ def main():
                 running = False
 
             elif event.type == pygame.MOUSEBUTTONDOWN:
-                x, y = event.pos
-                clicked_sq = input.click_square(x, y)
+                if not ui_state.game_over:
+                    x, y = event.pos
+                    clicked_sq = input.click_square(x, y)
 
-                move = input.update_ui_state(g, ui_state, clicked_sq)
+                    move = input.update_ui_state(g, ui_state, clicked_sq)
 
-                if move is not None:
-                    engine.make_move(g, move)
-                    ui_state.prev_move = move
+                    if move is not None:
+                        engine.make_move(g, move)
+                        ui_state.prev_move = move
+
+                        ui_state.game_over = board.is_game_over(engine.get_position_status(g))
 
         # --------------------------------------------------
 
@@ -51,8 +57,10 @@ def main():
 
         # --------------------------------------------------
 
+        position_status = engine.get_position_status(g)
+
         ui_state.check_sq = board.get_check_sq(g)
-        display_game(screen, g, ui_state, game_assets)
+        display_game(screen, g, ui_state, position_status, game_assets)
 
         # --------------------------------------------------
 

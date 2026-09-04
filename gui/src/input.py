@@ -1,4 +1,5 @@
-import src.engine_bridge as engine
+import src.engine as engine
+from src.engine import Square, PieceColor, PieceType, Move
 from src.display import SQUARE_SIZE
 
 MAX_MOVE_COUNT = 256
@@ -7,7 +8,7 @@ def click_square(x, y):
     file = x // SQUARE_SIZE
     rank = 7 - (y // SQUARE_SIZE)
 
-    return engine.Square(rank * 8 + file)
+    return Square(rank * 8 + file)
 
 
 def select_square(game, clicked_square):
@@ -20,7 +21,7 @@ def select_square(game, clicked_square):
 
 
 def get_piece_moves(game, selected_sq):
-    MoveList = engine.Move * MAX_MOVE_COUNT
+    MoveList = Move * MAX_MOVE_COUNT
 
     move_list = MoveList()
     move_count = engine.get_legal_moves(game, move_list)
@@ -41,10 +42,10 @@ def extract_squares(piece_moves):
     capture_sqs = set()
 
     for move in piece_moves:
-        if (move.captured.color != engine.PieceColor.NO_COLOR and move.captured.type != engine.PieceType.NO_TYPE):
-            capture_sqs.add(engine.Square(move.to_sq))
+        if move.captured.color != PieceColor.NO_COLOR and move.captured.type != PieceType.NO_TYPE:
+            capture_sqs.add(Square(move.to_sq))
         else:
-            quiet_sqs.add(engine.Square(move.to_sq))
+            quiet_sqs.add(Square(move.to_sq))
 
     return quiet_sqs, capture_sqs
 

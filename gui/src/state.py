@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from src.engine_bridge import Move
+from src.engine import Move
 
 @dataclass
 class UIState:
@@ -8,6 +8,7 @@ class UIState:
     quiet_sqs  : set = field(default_factory=set)
     capture_sqs: set = field(default_factory=set)
     prev_move  : Move = None
+    game_over  : bool = False
 
 
 @dataclass
@@ -15,3 +16,4 @@ class Assets:
     pieces  : dict
     squares : dict
     overlays: dict
+    results : dict

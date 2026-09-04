@@ -1,4 +1,4 @@
-from src.engine_bridge import (
+from src.engine import (
     init_engine,
     shutdown_engine,
     create_game,

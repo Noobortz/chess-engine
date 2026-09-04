@@ -5,15 +5,16 @@ from src.state import Assets
 GUI_DIR = Path(__file__).resolve().parent.parent
 SPRITES_DIR = GUI_DIR / "sprites"
 
-ICON_DIR   = SPRITES_DIR / "icon"
-PIECE_DIR  = SPRITES_DIR / "piece"
-SQUARE_DIR = SPRITES_DIR / "square"
+ICON_DIR    = SPRITES_DIR / "icon"
+PIECE_DIR   = SPRITES_DIR / "pieces"
+SQUARE_DIR  = SPRITES_DIR / "squares"
+OVERLAY_DIR = SPRITES_DIR / "overlays"
+RESULT_DIR  = SPRITES_DIR / "results"
 
 ACTIVE_DIR  = SQUARE_DIR / "active"
 CHECK_DIR   = SQUARE_DIR / "check"
 NORMAL_DIR  = SQUARE_DIR / "normal"
 PREV_DIR    = SQUARE_DIR / "prev"
-OVERLAY_DIR = SQUARE_DIR / "overlay"
 
 def load_assets():
     piece_assets = {
@@ -24,7 +25,6 @@ def load_assets():
             "rook"  : pygame.image.load(PIECE_DIR / "piece_wr.png").convert_alpha(),
             "queen" : pygame.image.load(PIECE_DIR / "piece_wq.png").convert_alpha(),
             "king"  : pygame.image.load(PIECE_DIR / "piece_wk.png").convert_alpha(),
-            "mate"  : pygame.image.load(PIECE_DIR / "mate_wk.png").convert_alpha()
         },
 
         "black": {
@@ -34,9 +34,9 @@ def load_assets():
             "rook"  : pygame.image.load(PIECE_DIR / "piece_br.png").convert_alpha(),
             "queen" : pygame.image.load(PIECE_DIR / "piece_bq.png").convert_alpha(),
             "king"  : pygame.image.load(PIECE_DIR / "piece_bk.png").convert_alpha(),
-            "mate"  : pygame.image.load(PIECE_DIR / "mate_bk.png").convert_alpha()
         }
     }
+
 
     square_assets = {
         "light": {
@@ -220,13 +220,23 @@ def load_assets():
         }
     }
 
+
     overlay_assets = {
-        "capture" : pygame.image.load(OVERLAY_DIR / "capture_hint.png").convert_alpha(),
-        "move"    : pygame.image.load(OVERLAY_DIR / "move_hint.png").convert_alpha()
+        "capture": pygame.image.load(OVERLAY_DIR / "capture_hint.png").convert_alpha(),
+        "move"   : pygame.image.load(OVERLAY_DIR / "move_hint.png").convert_alpha()
     }
+
+
+    result_assets = {
+        "winner": pygame.image.load(RESULT_DIR / "result_winner.png").convert_alpha(),
+        "loser" : pygame.image.load(RESULT_DIR / "result_loser.png").convert_alpha(),
+        "draw"  : pygame.image.load(RESULT_DIR / "result_draw.png").convert_alpha()
+    }
+
 
     return Assets(
         pieces   = piece_assets,
         squares  = square_assets,
-        overlays = overlay_assets
+        overlays = overlay_assets,
+        results  = result_assets
     )
