@@ -40,16 +40,17 @@ def main():
 
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 if not ui_state.game_over:
-                    x, y = event.pos
-                    clicked_sq = input.click_square(x, y)
-
-                    move = input.update_ui_state(g, ui_state, clicked_sq)
+                    move = input.handle_click(g, event.pos, ui_state)
 
                     if move is not None:
                         engine.make_move(g, move)
-                        ui_state.prev_move = move
 
-                        ui_state.game_over = board.is_game_over(engine.get_position_status(g))
+                        ui_state.quiet_sqs   = set()
+                        ui_state.capture_sqs = set()
+                        ui_state.selected_sq = None
+
+                        ui_state.prev_move   = move
+                        ui_state.game_over   = board.is_game_over(engine.get_position_status(g))
 
         # --------------------------------------------------
 
@@ -66,7 +67,6 @@ def main():
 
         pygame.display.flip()
         clock.tick(60)
-
 
     engine.destroy_game(g)
     engine.shutdown_engine()

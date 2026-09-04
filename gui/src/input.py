@@ -4,7 +4,26 @@ from src.display import SQUARE_SIZE
 
 MAX_MOVE_COUNT = 256
 
-def click_square(x, y):
+def handle_click(game, click_pos, ui_state):
+    clicked_sq = click_square(click_pos)
+
+    piece_moves = get_piece_moves(game, ui_state.selected_sq)
+    move = select_move(piece_moves, clicked_sq)
+
+    if move is None:
+        ui_state.quiet_sqs   = set()
+        ui_state.capture_sqs = set()
+        ui_state.selected_sq = select_square(game, clicked_sq)
+
+    piece_moves = get_piece_moves(game, ui_state.selected_sq)
+    ui_state.quiet_sqs, ui_state.capture_sqs = extract_squares(piece_moves)
+
+    return move
+
+
+def click_square(click_pos):
+    x, y = click_pos
+
     file = x // SQUARE_SIZE
     rank = 7 - (y // SQUARE_SIZE)
 
@@ -56,26 +75,3 @@ def select_move(piece_moves, destination_square):
             return move
 
     return None
-
-
-def update_ui_state(game, ui_state, clicked_sq):
-    move = None
-    
-    if ui_state.selected_sq is None:
-        ui_state.quiet_sqs   = set()
-        ui_state.capture_sqs = set()
-
-        ui_state.selected_sq = select_square(game, clicked_sq)
-
-        if ui_state.selected_sq is not None:
-            piece_moves = get_piece_moves(game, ui_state.selected_sq)
-            ui_state.quiet_sqs, ui_state.capture_sqs = extract_squares(piece_moves)
-    else:
-        piece_moves = get_piece_moves(game, ui_state.selected_sq)
-        move = select_move(piece_moves, clicked_sq)
-        
-        ui_state.selected_sq = None
-        ui_state.quiet_sqs   = set()
-        ui_state.capture_sqs = set()
-
-    return move
