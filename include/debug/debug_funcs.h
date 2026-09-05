@@ -11,7 +11,7 @@
 #define MAX_STR_LENGTH 256
 
 // Board debug
-void printBoard(const Board *b);
+void printBoard(const Board *b, PieceColor orientation);
 void printBitboard(Bitboard bb);
 void printAllBitboards(const Game *g);
 

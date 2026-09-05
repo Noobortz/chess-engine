@@ -7,17 +7,28 @@
 #include "util/bit_funcs.h"
 #include "io/notation.h"
 
-void printBoard(const Board *b) {
+void printBoard(const Board *b, PieceColor orientation) {
     for (int rank = 7; rank >= 0; rank--) {
-        printf("%d  ", rank + 1);
+        int orient_rank = (orientation == WHITE) ? rank : 7 - rank;
+
+        printf("%d  ", orient_rank + 1);
         for (int file = 0; file < 8; file++) {
-            Square sq = rank * 8 + file;
+            int orient_file = (orientation == WHITE) ? file : 7 - file;
+
+            Square sq = orient_rank * 8 + orient_file;
             printf("%c ", pieceToASCII(getPiece(b, sq)));
         }
         putchar('\n');
     }
+
     putchar('\n');
-    printf("   a b c d e f g h");
+    
+    if (orientation == WHITE) {
+        printf("   a b c d e f g h");
+    } else {
+        printf("   h g f e d c b a");
+    }
+    
     putchar('\n');
 }
 
