@@ -1,6 +1,7 @@
 import pygame
 from pathlib import Path
 from src.state import Assets
+from src.engine import PieceColor, PieceType
 
 GUI_DIR = Path(__file__).resolve().parent.parent
 SPRITES_DIR = GUI_DIR / "sprites"
@@ -19,22 +20,22 @@ PREV_DIR    = SQUARE_DIR / "prev"
 
 def load_assets():
     piece_assets = {
-        "white": {
-            "pawn"  : pygame.image.load(PIECE_DIR / "piece_wp.png").convert_alpha(),
-            "knight": pygame.image.load(PIECE_DIR / "piece_wn.png").convert_alpha(),
-            "bishop": pygame.image.load(PIECE_DIR / "piece_wb.png").convert_alpha(),
-            "rook"  : pygame.image.load(PIECE_DIR / "piece_wr.png").convert_alpha(),
-            "queen" : pygame.image.load(PIECE_DIR / "piece_wq.png").convert_alpha(),
-            "king"  : pygame.image.load(PIECE_DIR / "piece_wk.png").convert_alpha(),
+        PieceColor.WHITE: {
+            PieceType.PAWN  : pygame.image.load(PIECE_DIR / "piece_wp.png").convert_alpha(),
+            PieceType.KNIGHT: pygame.image.load(PIECE_DIR / "piece_wn.png").convert_alpha(),
+            PieceType.BISHOP: pygame.image.load(PIECE_DIR / "piece_wb.png").convert_alpha(),
+            PieceType.ROOK  : pygame.image.load(PIECE_DIR / "piece_wr.png").convert_alpha(),
+            PieceType.QUEEN : pygame.image.load(PIECE_DIR / "piece_wq.png").convert_alpha(),
+            PieceType.KING  : pygame.image.load(PIECE_DIR / "piece_wk.png").convert_alpha(),
         },
 
-        "black": {
-            "pawn"  : pygame.image.load(PIECE_DIR / "piece_bp.png").convert_alpha(),
-            "knight": pygame.image.load(PIECE_DIR / "piece_bn.png").convert_alpha(),
-            "bishop": pygame.image.load(PIECE_DIR / "piece_bb.png").convert_alpha(),
-            "rook"  : pygame.image.load(PIECE_DIR / "piece_br.png").convert_alpha(),
-            "queen" : pygame.image.load(PIECE_DIR / "piece_bq.png").convert_alpha(),
-            "king"  : pygame.image.load(PIECE_DIR / "piece_bk.png").convert_alpha(),
+        PieceColor.BLACK: {
+            PieceType.PAWN  : pygame.image.load(PIECE_DIR / "piece_bp.png").convert_alpha(),
+            PieceType.KNIGHT: pygame.image.load(PIECE_DIR / "piece_bn.png").convert_alpha(),
+            PieceType.BISHOP: pygame.image.load(PIECE_DIR / "piece_bb.png").convert_alpha(),
+            PieceType.ROOK  : pygame.image.load(PIECE_DIR / "piece_br.png").convert_alpha(),
+            PieceType.QUEEN : pygame.image.load(PIECE_DIR / "piece_bq.png").convert_alpha(),
+            PieceType.KING  : pygame.image.load(PIECE_DIR / "piece_bk.png").convert_alpha(),
         }
     }
 
@@ -237,13 +238,13 @@ def load_assets():
 
     promo_assets = {
         "dark": {
-            "black": pygame.image.load(PROMO_DIR / "dark_black.png").convert_alpha(),
-            "white": pygame.image.load(PROMO_DIR / "dark_white.png").convert_alpha()
+            PieceColor.BLACK: pygame.image.load(PROMO_DIR / "dark_black.png").convert_alpha(),
+            PieceColor.WHITE: pygame.image.load(PROMO_DIR / "dark_white.png").convert_alpha()
         },
 
         "light": {
-            "black": pygame.image.load(PROMO_DIR / "light_black.png").convert_alpha(),
-            "white": pygame.image.load(PROMO_DIR / "light_white.png").convert_alpha()
+            PieceColor.BLACK: pygame.image.load(PROMO_DIR / "light_black.png").convert_alpha(),
+            PieceColor.WHITE: pygame.image.load(PROMO_DIR / "light_white.png").convert_alpha()
         }
     }
 

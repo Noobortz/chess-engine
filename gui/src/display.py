@@ -1,7 +1,6 @@
 import src.engine as engine
 from src.engine import Square, PieceColor, PieceType, PositionStatus
 
-
 SQUARE_SIZE = 100
 BOARD_SIZE = SQUARE_SIZE * 8
 
@@ -66,40 +65,11 @@ def display_pieces(screen, game, piece_assets):
 
             # --------------------------------------------------
 
-            color = "white" if piece.color == PieceColor.WHITE else "black"
-
-            # --------------------------------------------------
-
-            piece_type = PieceType(piece.type)
-
-            match piece_type:
-                case PieceType.NO_TYPE:
-                    continue
-
-                case PieceType.PAWN:
-                    type = "pawn"
+            if piece.color != PieceColor.NO_COLOR and piece.type != PieceType.NO_TYPE:
+                x = file * SQUARE_SIZE
+                y = (7 - rank) * SQUARE_SIZE
                 
-                case PieceType.KNIGHT:
-                    type = "knight"
-
-                case PieceType.BISHOP:
-                    type = "bishop"
-
-                case PieceType.ROOK:
-                    type = "rook"
-
-                case PieceType.QUEEN:
-                    type = "queen"
-
-                case PieceType.KING:
-                    type = "king"
-
-            # --------------------------------------------------
-
-            x = file * SQUARE_SIZE
-            y = (7 - rank) * SQUARE_SIZE
-
-            screen.blit(piece_assets[color][type], (x, y))
+                screen.blit(piece_assets[piece.color][piece.type], (x, y))
 
 
 def display_overlays(screen, dest_sqs, capture_sqs, overlay_assets):
@@ -159,7 +129,6 @@ def display_promotion(screen, promo_sq, side_to_move, promo_assets):
     rank = promo_sq // 8
 
     sq_color = "dark" if (rank + file) % 2 == 0 else "light"
-    side = "white" if side_to_move == PieceColor.WHITE else "black"
 
     x = file * SQUARE_SIZE
     y = (7 - rank) * SQUARE_SIZE
@@ -167,4 +136,8 @@ def display_promotion(screen, promo_sq, side_to_move, promo_assets):
     if side_to_move == PieceColor.BLACK:
         y -= 3 * SQUARE_SIZE
     
-    screen.blit(promo_assets[sq_color][side], (x, y))
+    screen.blit(promo_assets[sq_color][side_to_move], (x, y))
+
+
+def flip_color(color):
+    return PieceColor.BLACK if color == PieceColor.WHITE else PieceColor.WHITE
