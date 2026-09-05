@@ -18,8 +18,8 @@ def get_check_sq(game):
     return check_sq
 
 
-def is_game_over(position_status):
-    if position_status in (
+def is_game_over(pos_status):
+    if pos_status in (
         PositionStatus.POSITION_CHECKMATE, 
         PositionStatus.POSITION_STALEMATE, 
         PositionStatus.POSITION_DRAW

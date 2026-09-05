@@ -1,22 +1,31 @@
 import src.engine as engine
-from src.engine import Square, MoveFlag, Move
+from src.engine import Square, PieceColor, PieceType, MoveFlag, Move
 from src.display import SQUARE_SIZE
 
 MAX_MOVE_COUNT = 256
 
 def handle_click(game, click_pos, ui_state):
-    clicked_sq = click_square(click_pos)
+    if len(ui_state.promo_moves) > 0:
+        move = select_promo_move(click_pos, ui_state, engine.get_side_to_move(game))
+    else:
+        clicked_sq = click_square(click_pos)
 
-    piece_moves = get_piece_moves(game, ui_state.selected_sq)
-    move = select_move(piece_moves, clicked_sq)
+        piece_moves = get_piece_moves(game, ui_state.selected_sq)
+        move = select_move(piece_moves, clicked_sq)
 
-    if move is None:
-        ui_state.quiet_sqs   = set()
-        ui_state.capture_sqs = set()
-        ui_state.selected_sq = select_square(game, clicked_sq)
+        if move is None:
+            ui_state.quiet_sqs   = set()
+            ui_state.capture_sqs = set()
+            ui_state.promo_moves = list()
 
-    piece_moves = get_piece_moves(game, ui_state.selected_sq)
-    ui_state.quiet_sqs, ui_state.capture_sqs = extract_squares(piece_moves)
+            ui_state.selected_sq = select_square(game, clicked_sq)
+            piece_moves = get_piece_moves(game, ui_state.selected_sq)
+
+            extract_ui(piece_moves, ui_state)
+        else:
+            if move.flags & MoveFlag.FLAG_PROMOTION:
+                extract_promo_moves(piece_moves, clicked_sq, ui_state)
+                return None
 
     return move
 
@@ -30,11 +39,11 @@ def click_square(click_pos):
     return Square(rank * 8 + file)
 
 
-def select_square(game, clicked_square):
-    curr_piece = engine.get_piece(game, clicked_square)
+def select_square(game, clicked_sq):
+    curr_piece = engine.get_piece(game, clicked_sq)
 
     if curr_piece.color == engine.get_side_to_move(game):
-        return clicked_square
+        return clicked_sq
     else:
         return None
 
@@ -56,22 +65,54 @@ def get_piece_moves(game, selected_sq):
     return piece_moves[:move_count]
 
 
-def extract_squares(piece_moves):
-    quiet_sqs   = set()
-    capture_sqs = set()
-
+def extract_ui(piece_moves, ui_state):
     for move in piece_moves:
-        if move.flags == MoveFlag.FLAG_CAPTURE:
-            capture_sqs.add(Square(move.to_sq))
+        if (move.flags & MoveFlag.FLAG_CAPTURE):
+            ui_state.capture_sqs.add(Square(move.to_sq))
         else:
-            quiet_sqs.add(Square(move.to_sq))
-
-    return quiet_sqs, capture_sqs
+            ui_state.quiet_sqs.add(Square(move.to_sq))
 
 
-def select_move(piece_moves, destination_square):
+def extract_promo_moves(piece_moves, dest_sq, ui_state):
     for move in piece_moves:
-        if move.to_sq == destination_square:
+        if (move.flags & MoveFlag.FLAG_PROMOTION and move.to_sq == dest_sq):
+            ui_state.promo_moves.append(move)
+
+
+def select_move(piece_moves, dest_sq):
+    for move in piece_moves:
+        if move.to_sq == dest_sq:
+            return move
+
+    return None
+
+
+def select_promo_move(click_pos, ui_state, side_to_move):
+    dest_sq = Square(ui_state.promo_moves[0].to_sq)
+
+    x, y = click_pos
+
+    dest_x = (dest_sq % 8) * SQUARE_SIZE
+    dest_y = (7 - (dest_sq // 8)) * SQUARE_SIZE
+
+    if side_to_move == PieceColor.BLACK:
+        dest_y -= 3 * SQUARE_SIZE
+
+    promo_pieces = [
+        PieceType.QUEEN,
+        PieceType.ROOK,
+        PieceType.BISHOP,
+        PieceType.KNIGHT
+    ]
+
+    if dest_x <= x < dest_x + SQUARE_SIZE and dest_y <= y < dest_y + 4 * SQUARE_SIZE:
+        index = (y - dest_y) // SQUARE_SIZE
+        promo_piece = promo_pieces[index]
+    else:
+        return None
+    
+    for move in ui_state.promo_moves:
+        if move.promotion.type == promo_piece:
             return move
 
     return None

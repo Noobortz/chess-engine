@@ -9,7 +9,7 @@ class UIState:
     capture_sqs: set = field(default_factory=set)
 
     prev_move  : Move | None = None
-    promo_moves: list[Move] | None = None
+    promo_moves: list[Move] = field(default_factory=list)
 
     game_over  : bool = False
 
@@ -20,3 +20,4 @@ class Assets:
     squares : dict
     overlays: dict
     results : dict
+    promo   : dict

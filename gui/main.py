@@ -28,7 +28,7 @@ def main():
     g = engine.create_game()
 
     engine.new_game(g)
-    engine.load_fen(g, "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1")
+    #engine.load_fen(g, "6r1/5P2/8/8/8/8/p7/1R2K2k w - - 0 1")
 
     while running:
         for event in pygame.event.get():
@@ -44,6 +44,7 @@ def main():
 
                         ui_state.quiet_sqs   = set()
                         ui_state.capture_sqs = set()
+                        ui_state.promo_moves = list()
                         ui_state.selected_sq = None
 
                         ui_state.prev_move   = move

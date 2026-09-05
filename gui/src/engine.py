@@ -144,24 +144,23 @@ class MoveFlag(IntEnum):
     FLAG_DOUBLE_PUSH = 1 << 4,
 
 
-
 # Public C types ------------------------------------
 
 class Piece(ctypes.Structure):
     _fields_ = [
         ("color", ctypes.c_int),
-        ("type", ctypes.c_int)
+        ("type" , ctypes.c_int)
     ]
 
 
 class Move(ctypes.Structure):
     _fields_ = [
-        ("piece", Piece),
-        ("from_sq", ctypes.c_int),
-        ("to_sq", ctypes.c_int),
-        ("captured", Piece),
+        ("piece"    , Piece),
+        ("from_sq"  , ctypes.c_int),
+        ("to_sq"    , ctypes.c_int),
+        ("captured" , Piece),
         ("promotion", Piece),
-        ("flags", ctypes.c_uint8),
+        ("flags"    , ctypes.c_uint8),
     ]
 
 

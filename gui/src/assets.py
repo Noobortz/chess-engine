@@ -10,6 +10,7 @@ PIECE_DIR   = SPRITES_DIR / "pieces"
 SQUARE_DIR  = SPRITES_DIR / "squares"
 OVERLAY_DIR = SPRITES_DIR / "overlays"
 RESULT_DIR  = SPRITES_DIR / "results"
+PROMO_DIR   = SPRITES_DIR / "promo"
 
 ACTIVE_DIR  = SQUARE_DIR / "active"
 CHECK_DIR   = SQUARE_DIR / "check"
@@ -234,9 +235,23 @@ def load_assets():
     }
 
 
+    promo_assets = {
+        "dark": {
+            "black": pygame.image.load(PROMO_DIR / "dark_black.png").convert_alpha(),
+            "white": pygame.image.load(PROMO_DIR / "dark_white.png").convert_alpha()
+        },
+
+        "light": {
+            "black": pygame.image.load(PROMO_DIR / "light_black.png").convert_alpha(),
+            "white": pygame.image.load(PROMO_DIR / "light_white.png").convert_alpha()
+        }
+    }
+
+
     return Assets(
         pieces   = piece_assets,
         squares  = square_assets,
         overlays = overlay_assets,
-        results  = result_assets
+        results  = result_assets,
+        promo    = promo_assets
     )
