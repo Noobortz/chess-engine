@@ -1,5 +1,5 @@
 import src.engine as engine
-from src.engine import Square, PieceType, PositionStatus
+from src.engine import Square, PieceColor, PieceType, PositionStatus
 
 def get_check_sq(game):
     check_sq = None
@@ -27,3 +27,15 @@ def is_game_over(pos_status):
         return True
 
     return False
+
+
+def flip_color(color):
+    return PieceColor.BLACK if color == PieceColor.WHITE else PieceColor.WHITE
+
+
+def get_orient_file(curr_file, orientation):        
+    return curr_file if orientation == PieceColor.WHITE else 7 - curr_file
+
+
+def get_orient_rank(curr_rank, orientation):
+    return curr_rank if orientation == PieceColor.BLACK else 7 - curr_rank

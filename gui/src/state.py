@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from src.engine import Square, Move
+from src.engine import Square, PieceColor, Move
 
 @dataclass
 class UIState:
@@ -13,11 +13,14 @@ class UIState:
 
     game_over  : bool = False
 
+    orientation: PieceColor = PieceColor.WHITE
+
 
 @dataclass
 class Assets:
     pieces  : dict
     squares : dict
+    labels  : dict
     overlays: dict
     results : dict
     promo   : dict

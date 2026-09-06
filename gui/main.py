@@ -28,7 +28,8 @@ def main():
     g = engine.create_game()
 
     engine.new_game(g)
-    #engine.load_fen(g, "6r1/5P2/8/8/8/8/p7/1R2K2k w - - 0 1")
+
+    position_status = engine.get_position_status(g)
 
     while running:
         for event in pygame.event.get():
@@ -42,21 +43,24 @@ def main():
                     if move is not None:
                         engine.make_move(g, move)
 
+                        position_status = engine.get_position_status(g)
+
                         ui_state.quiet_sqs   = set()
                         ui_state.capture_sqs = set()
                         ui_state.promo_moves = list()
                         ui_state.selected_sq = None
-
                         ui_state.prev_move   = move
                         ui_state.game_over   = board.is_game_over(engine.get_position_status(g))
+
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_r:
+                    ui_state.orientation = board.flip_color(ui_state.orientation)
 
         # --------------------------------------------------
 
         screen.fill((30, 30, 30))
 
         # --------------------------------------------------
-
-        position_status = engine.get_position_status(g)
 
         ui_state.check_sq = board.get_check_sq(g)
         display_game(screen, g, ui_state, position_status, game_assets)

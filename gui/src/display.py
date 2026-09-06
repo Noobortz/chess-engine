@@ -1,20 +1,22 @@
 import src.engine as engine
 from src.engine import Square, PieceColor, PieceType, PositionStatus
+from src.board import get_orient_file, get_orient_rank
 
 SQUARE_SIZE = 100
 BOARD_SIZE = SQUARE_SIZE * 8
 
 def display_game(screen, game, ui_state, pos_status, game_assets):
-    display_board   (screen, ui_state.selected_sq, ui_state.check_sq, ui_state.prev_move, pos_status, game_assets.squares)
-    display_pieces  (screen, game, game_assets.pieces)
-    display_overlays(screen, ui_state.quiet_sqs, ui_state.capture_sqs, game_assets.overlays)
-    display_results (screen, game, pos_status, game_assets.results)
+    display_squares (screen, ui_state, pos_status, game_assets.squares)
+    display_labels  (screen, ui_state.orientation, game_assets.labels)
+    display_pieces  (screen, game, ui_state.orientation, game_assets.pieces)
+    display_overlays(screen, ui_state, game_assets.overlays)
+    display_results (screen, game, pos_status, ui_state.orientation, game_assets.results)
 
     if len(ui_state.promo_moves) > 0:
-        display_promotion(screen, ui_state.promo_moves[0].to_sq, engine.get_side_to_move(game), game_assets.promo)
+        display_promotion(screen, engine.get_side_to_move(game), ui_state, game_assets.promo)
 
 
-def display_board(screen, selected_sq, check_sq, prev_move, pos_status, square_assets):
+def display_squares(screen, ui_state, pos_status, square_assets):
     for rank in range(0, 8):
         for file in range(0, 8):
             sq_color = "dark" if (rank + file) % 2 == 0 else "light"
@@ -23,9 +25,9 @@ def display_board(screen, selected_sq, check_sq, prev_move, pos_status, square_a
 
             sq = Square(rank * 8 + file)
 
-            if sq == selected_sq:
+            if sq == ui_state.selected_sq:
                 sq_state = "active"
-            elif sq == check_sq:
+            elif sq == ui_state.check_sq:
                 sq_state = "check"
             else:
                 sq_state = "normal"
@@ -35,29 +37,52 @@ def display_board(screen, selected_sq, check_sq, prev_move, pos_status, square_a
             if pos_status == PositionStatus.POSITION_CHECKMATE:
                 sq_state = "normal"
 
-            if prev_move is not None and (sq == prev_move.from_sq or sq == prev_move.to_sq):
+            if ui_state.prev_move is not None and (sq == ui_state.prev_move.from_sq or sq == ui_state.prev_move.to_sq):
                 sq_state = "prev"
 
             # --------------------------------------------------
 
-            if rank == 0 and file == 0:
-                sq_variant = "a1"
-            elif rank == 0:
-                sq_variant = chr(ord("a") + file)
-            elif file == 0:
-                sq_variant = str(rank + 1)
-            else:
-                sq_variant = "default"
+            orient_rank = get_orient_rank(rank, ui_state.orientation)
+            orient_file = get_orient_file(file, ui_state.orientation)
 
-            # --------------------------------------------------
-
-            x = file * SQUARE_SIZE
-            y = (7 - rank) * SQUARE_SIZE
+            x = orient_file * SQUARE_SIZE
+            y = orient_rank * SQUARE_SIZE
             
-            screen.blit(square_assets[sq_color][sq_state][sq_variant], (x, y))
+            screen.blit(square_assets[sq_color][sq_state], (x, y))
 
 
-def display_pieces(screen, game, piece_assets):
+def display_labels(screen, orientation, label_assets):
+    for rank in range(0, 8):
+        orient_rank = get_orient_rank(rank, orientation)
+
+        # --------------------------------------------------
+
+        label_color = "light" if orient_rank % 2 == 0 else "dark"
+        label_variant = str(rank + 1)
+
+        # --------------------------------------------------
+
+        y = orient_rank * SQUARE_SIZE
+
+        screen.blit(label_assets[label_color][label_variant], (0, y))
+    
+
+    for file in range(0, 8):
+        orient_file = get_orient_file(file, orientation)
+
+        # --------------------------------------------------
+
+        label_color = "dark" if orient_file % 2 == 0 else "light"
+        label_variant = chr(ord('a') + file)
+
+        # --------------------------------------------------
+
+        x = orient_file * SQUARE_SIZE
+
+        screen.blit(label_assets[label_color][label_variant], (x, 7 * SQUARE_SIZE))
+
+
+def display_pieces(screen, game, orientation, piece_assets):
     for rank in range(0, 8):
         for file in range(0, 8):
             sq = Square(rank * 8 + file)
@@ -65,14 +90,17 @@ def display_pieces(screen, game, piece_assets):
 
             # --------------------------------------------------
 
+            orient_rank = get_orient_rank(rank, orientation)
+            orient_file = get_orient_file(file, orientation)
+
             if piece.color != PieceColor.NO_COLOR and piece.type != PieceType.NO_TYPE:
-                x = file * SQUARE_SIZE
-                y = (7 - rank) * SQUARE_SIZE
+                x = orient_file * SQUARE_SIZE
+                y = orient_rank * SQUARE_SIZE
                 
                 screen.blit(piece_assets[piece.color][piece.type], (x, y))
 
 
-def display_overlays(screen, dest_sqs, capture_sqs, overlay_assets):
+def display_overlays(screen, ui_state, overlay_assets):
     for rank in range(0, 8):
         for file in range(0, 8):
             sq = Square(rank * 8 + file)
@@ -81,21 +109,24 @@ def display_overlays(screen, dest_sqs, capture_sqs, overlay_assets):
 
             # --------------------------------------------------
 
-            if sq in capture_sqs:
+            if sq in ui_state.capture_sqs:
                 overlay_type = "capture"
-            elif sq in dest_sqs:
+            elif sq in ui_state.quiet_sqs:
                 overlay_type = "move"
 
             # --------------------------------------------------
 
-            if overlay_type != None:
-                x = file * SQUARE_SIZE
-                y = (7 - rank) * SQUARE_SIZE
+            if overlay_type is not None:
+                orient_rank = get_orient_rank(rank, ui_state.orientation)
+                orient_file = get_orient_file(file, ui_state.orientation)
+
+                x = orient_file * SQUARE_SIZE
+                y = orient_rank * SQUARE_SIZE
 
                 screen.blit(overlay_assets[overlay_type], (x, y))
 
 
-def display_results(screen, game, pos_status, result_assets):
+def display_results(screen, game, pos_status, orientation, result_assets):
     for rank in range(0, 8):
         for file in range(0, 8):
             sq = Square(rank * 8 + file)
@@ -117,27 +148,35 @@ def display_results(screen, game, pos_status, result_assets):
 
             # --------------------------------------------------
 
-            if result_type != None:
-                x = file * SQUARE_SIZE
-                y = (7 - rank) * SQUARE_SIZE
+            if result_type is not None:
+                orient_rank = get_orient_rank(rank, orientation)
+                orient_file = get_orient_file(file, orientation)
+
+                x = orient_file * SQUARE_SIZE
+                y = orient_rank * SQUARE_SIZE
 
                 screen.blit(result_assets[result_type], (x, y))
 
 
-def display_promotion(screen, promo_sq, side_to_move, promo_assets):
-    file = promo_sq % 8
-    rank = promo_sq // 8
+def display_promotion(screen, side_to_move, ui_state, promo_assets):
+    promo_sq = ui_state.promo_moves[0].to_sq
 
-    sq_color = "dark" if (rank + file) % 2 == 0 else "light"
+    promo_file = promo_sq % 8
+    promo_rank = promo_sq // 8
 
-    x = file * SQUARE_SIZE
-    y = (7 - rank) * SQUARE_SIZE
+    # --------------------------------------------------
 
-    if side_to_move == PieceColor.BLACK:
+    sq_color = "dark" if (promo_rank + promo_file) % 2 == 0 else "light"
+
+    # --------------------------------------------------
+
+    orient_file = get_orient_file(promo_file, ui_state.orientation)
+    orient_rank = get_orient_rank(promo_rank, ui_state.orientation)
+
+    x = orient_file * SQUARE_SIZE
+    y = orient_rank * SQUARE_SIZE
+
+    if orient_rank == 7:
         y -= 3 * SQUARE_SIZE
     
     screen.blit(promo_assets[sq_color][side_to_move], (x, y))
-
-
-def flip_color(color):
-    return PieceColor.BLACK if color == PieceColor.WHITE else PieceColor.WHITE

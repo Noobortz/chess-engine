@@ -25,7 +25,9 @@ void printBoard(const Board *b, PieceColor orientation) {
     
     if (orientation == WHITE) {
         printf("   a b c d e f g h");
-    } else {
+    } 
+    
+    else if (orientation == BLACK){
         printf("   h g f e d c b a");
     }
     

@@ -1,14 +1,15 @@
 import src.engine as engine
 from src.engine import Square, PieceColor, PieceType, MoveFlag, Move
 from src.display import SQUARE_SIZE
+from src.board import get_orient_file, get_orient_rank
 
 MAX_MOVE_COUNT = 256
 
 def handle_click(game, click_pos, ui_state):
     if len(ui_state.promo_moves) > 0:
-        move = select_promo_move(click_pos, ui_state, engine.get_side_to_move(game))
+        move = select_promo_move(click_pos, ui_state)
     else:
-        clicked_sq = click_square(click_pos)
+        clicked_sq = click_square(click_pos, ui_state.orientation)
 
         piece_moves = get_piece_moves(game, ui_state.selected_sq)
         move = select_move(piece_moves, clicked_sq)
@@ -30,13 +31,16 @@ def handle_click(game, click_pos, ui_state):
     return move
 
 
-def click_square(click_pos):
+def click_square(click_pos, orientation):
     x, y = click_pos
 
+    rank = y // SQUARE_SIZE
     file = x // SQUARE_SIZE
-    rank = 7 - (y // SQUARE_SIZE)
 
-    return Square(rank * 8 + file)
+    orient_rank = get_orient_rank(rank, orientation)
+    orient_file = get_orient_file(file, orientation)
+
+    return Square(orient_rank * 8 + orient_file)
 
 
 def select_square(game, clicked_sq):
@@ -87,16 +91,24 @@ def select_move(piece_moves, dest_sq):
     return None
 
 
-def select_promo_move(click_pos, ui_state, side_to_move):
+def select_promo_move(click_pos, ui_state):
     dest_sq = Square(ui_state.promo_moves[0].to_sq)
 
     x, y = click_pos
 
-    dest_x = (dest_sq % 8) * SQUARE_SIZE
-    dest_y = (7 - (dest_sq // 8)) * SQUARE_SIZE
+    dest_file = dest_sq % 8
+    dest_rank = dest_sq // 8
 
-    if side_to_move == PieceColor.BLACK:
+    orient_file = get_orient_file(dest_file, ui_state.orientation)
+    orient_rank = get_orient_rank(dest_rank, ui_state.orientation)
+
+    dest_x = orient_file * SQUARE_SIZE
+    dest_y = orient_rank * SQUARE_SIZE
+
+    if orient_rank == 7:
         dest_y -= 3 * SQUARE_SIZE
+
+    # --------------------------------------------------
 
     promo_pieces = [
         PieceType.QUEEN,
@@ -105,11 +117,15 @@ def select_promo_move(click_pos, ui_state, side_to_move):
         PieceType.KNIGHT
     ]
 
+    # --------------------------------------------------
+
     if dest_x <= x < dest_x + SQUARE_SIZE and dest_y <= y < dest_y + 4 * SQUARE_SIZE:
         index = (y - dest_y) // SQUARE_SIZE
         promo_piece = promo_pieces[index]
     else:
         return None
+
+    # --------------------------------------------------
     
     for move in ui_state.promo_moves:
         if move.promotion.type == promo_piece:
