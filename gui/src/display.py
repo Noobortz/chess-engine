@@ -6,10 +6,15 @@ SQUARE_SIZE = 100
 BOARD_SIZE = SQUARE_SIZE * 8
 
 def display_game(screen, game, ui_state, pos_status, game_assets):
+    
     display_squares (screen, ui_state, pos_status, game_assets.squares)
+
     display_labels  (screen, ui_state.orientation, game_assets.labels)
+
     display_pieces  (screen, game, ui_state.orientation, game_assets.pieces)
+
     display_overlays(screen, ui_state, game_assets.overlays)
+
     display_results (screen, game, pos_status, ui_state.orientation, game_assets.results)
 
     if len(ui_state.promo_moves) > 0:
@@ -37,7 +42,7 @@ def display_squares(screen, ui_state, pos_status, square_assets):
             if pos_status == PositionStatus.POSITION_CHECKMATE:
                 sq_state = "normal"
 
-            if ui_state.prev_move is not None and (sq == ui_state.prev_move.from_sq or sq == ui_state.prev_move.to_sq):
+            if len(ui_state.prev_moves) > 0 and (sq == ui_state.prev_moves[-1].from_sq or sq == ui_state.prev_moves[-1].to_sq):
                 sq_state = "prev"
 
             # --------------------------------------------------

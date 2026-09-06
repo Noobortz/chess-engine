@@ -29,7 +29,7 @@ Game *engineCreateGame(void) {
         return NULL;
     }
 
-    engineNewGame(g);
+    initGame(g);
 
     return g;
 }

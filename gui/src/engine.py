@@ -18,7 +18,6 @@ MSYS_DLL_DIR = Path(r"C:\msys64\ucrt64\bin")
 # Load DLL ------------------------------------------
 
 os.add_dll_directory(str(MSYS_DLL_DIR))
-
 engine = ctypes.CDLL(str(DLL_PATH))
 
 

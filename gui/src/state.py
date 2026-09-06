@@ -8,7 +8,7 @@ class UIState:
     quiet_sqs  : set = field(default_factory=set)
     capture_sqs: set = field(default_factory=set)
 
-    prev_move  : Move | None = None
+    prev_moves : list[Move] = field(default_factory=list)
     promo_moves: list[Move] = field(default_factory=list)
 
     game_over  : bool = False
@@ -24,3 +24,11 @@ class Assets:
     overlays: dict
     results : dict
     promo   : dict
+
+
+def reset_ui_state(ui_state):
+    ui_state.selected_sq = None
+    ui_state.check_sq    = None
+    ui_state.quiet_sqs   = set()
+    ui_state.capture_sqs = set()
+    ui_state.promo_moves = list()

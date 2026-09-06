@@ -4,7 +4,7 @@ import src.assets as assets
 import src.engine as engine
 import src.input as input
 import src.board as board
-from src.state import UIState
+from src.state import UIState, reset_ui_state
 
 SCREEN_WIDTH  = 800
 SCREEN_HEIGHT = 800
@@ -45,16 +45,25 @@ def main():
 
                         position_status = engine.get_position_status(g)
 
-                        ui_state.quiet_sqs   = set()
-                        ui_state.capture_sqs = set()
-                        ui_state.promo_moves = list()
-                        ui_state.selected_sq = None
-                        ui_state.prev_move   = move
+                        reset_ui_state(ui_state)
+                        ui_state.prev_moves.append(move)
                         ui_state.game_over   = board.is_game_over(engine.get_position_status(g))
 
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_r:
                     ui_state.orientation = board.flip_color(ui_state.orientation)
+
+                elif event.key == pygame.K_n:
+                    engine.new_game(g)
+
+                    reset_ui_state(ui_state)
+                    ui_state.prev_moves  = list()
+                    ui_state.game_over   = False
+
+                elif event.key == pygame.K_u and len(ui_state.prev_moves) > 0:
+                    engine.unmake_move(g)
+
+                    ui_state.prev_moves.pop()
 
         # --------------------------------------------------
 

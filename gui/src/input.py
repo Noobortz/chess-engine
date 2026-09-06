@@ -2,6 +2,7 @@ import src.engine as engine
 from src.engine import Square, PieceColor, PieceType, MoveFlag, Move
 from src.display import SQUARE_SIZE
 from src.board import get_orient_file, get_orient_rank
+from src.state import reset_ui_state
 
 MAX_MOVE_COUNT = 256
 
@@ -15,9 +16,7 @@ def handle_click(game, click_pos, ui_state):
         move = select_move(piece_moves, clicked_sq)
 
         if move is None:
-            ui_state.quiet_sqs   = set()
-            ui_state.capture_sqs = set()
-            ui_state.promo_moves = list()
+            reset_ui_state(ui_state)
 
             ui_state.selected_sq = select_square(game, clicked_sq)
             piece_moves = get_piece_moves(game, ui_state.selected_sq)
