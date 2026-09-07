@@ -1,6 +1,8 @@
 from dataclasses import dataclass, field
 from src.engine import Square, PieceColor, Move
 
+# --------------------------------------------------
+
 @dataclass
 class UIState:
     selected_sq: Square | None = None

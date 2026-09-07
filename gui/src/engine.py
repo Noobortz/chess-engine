@@ -135,11 +135,24 @@ class DrawReason(IntEnum):
 
 class MoveFlag(IntEnum):
     NO_FLAG          = 0,
-    FLAG_CAPTURE     = 1 << 0,
-    FLAG_PROMOTION   = 1 << 1,
-    FLAG_EN_PASSANT  = 1 << 2,
-    FLAG_CASTLE      = 1 << 3,
-    FLAG_DOUBLE_PUSH = 1 << 4,
+    FLAG_CAPTURE     = 1 << 0
+    FLAG_PROMOTION   = 1 << 1
+    FLAG_EN_PASSANT  = 1 << 2
+    FLAG_CASTLE      = 1 << 3
+    FLAG_DOUBLE_PUSH = 1 << 4
+
+
+class GameMode(IntEnum):
+    GAME_MODE_PVP  = 0
+    GAME_MODE_PVE  = 1
+    GAME_MODE_EVE  = 2
+    GAME_MODE_NONE = 3
+
+
+class PlayerType(IntEnum):
+    PLAYER_HUMAN   = 0
+    PLAYER_ENGINE  = 1
+    NO_PLAYER_TYPE = 2
 
 
 # Public C types ------------------------------------
@@ -217,6 +230,29 @@ engine.engineGetDrawReason.argtypes = [ctypes.c_void_p]
 engine.engineGetDrawReason.restype  = ctypes.c_int
 
 
+# Game configuration
+engine.engineCreateGameConfig.argtypes = []
+engine.engineCreateGameConfig.restype  = ctypes.c_void_p
+
+engine.engineConfigureGameConfig.argtypes = [
+    ctypes.c_void_p,
+    ctypes.c_int,
+    ctypes.c_int,
+    ctypes.c_int,
+    ctypes.c_int,
+]
+engine.engineConfigureGameConfig.restype = None
+
+engine.engineGetGameMode.argtypes = [ctypes.c_void_p]
+engine.engineGetGameMode.restype  = ctypes.c_int
+
+engine.engineGetPlayerType.argtypes = [ctypes.c_void_p, ctypes.c_int]
+engine.engineGetPlayerType.restype  = ctypes.c_int
+
+engine.engineGetPlayerDepth.argtypes = [ctypes.c_void_p, ctypes.c_int]
+engine.engineGetPlayerDepth.restype  = ctypes.c_int
+
+
 # Python API ----------------------------------------
 
 #Start/End
@@ -251,7 +287,7 @@ def get_piece(game, sq):
 
 
 def get_side_to_move(game):
-    return engine.engineGetSideToMove(game)
+    return PieceColor(engine.engineGetSideToMove(game))
 
 
 def make_move(game, move):
@@ -266,13 +302,17 @@ def get_legal_moves(game, move_list):
     return engine.engineGetLegalMoves(game, move_list)
 
 
-def search_best_move(game, depth, time_limit, best_move):
-    return engine.engineSearchBestMove(
+def search_best_move(game, depth, time_limit):
+    move = Move()
+
+    engine.engineSearchBestMove(
         game, 
         depth, 
         time_limit, 
-        ctypes.byref(best_move)
+        ctypes.byref(move)
     );
+
+    return move
 
 
 def get_position_status(game):
@@ -281,3 +321,24 @@ def get_position_status(game):
 
 def get_draw_reason(game):
     return DrawReason(engine.engineGetDrawReason(game))
+
+
+# Game configuration
+def create_game_config():
+    return engine.engineCreateGameConfig()
+
+
+def configure_game_config(game_config, game_mode, human_side, depth_1, depth_2):
+    engine.engineConfigureGameConfig(game_config, game_mode, human_side, depth_1, depth_2)
+
+
+def get_game_mode(game_config):
+    return GameMode(engine.engineGetGameMode(game_config))
+
+
+def get_player_type(game_config, side):
+    return PlayerType(engine.engineGetPlayerType(game_config, side))
+
+
+def get_player_depth(game_config, side):
+    return engine.engineGetPlayerDepth(game_config, side)

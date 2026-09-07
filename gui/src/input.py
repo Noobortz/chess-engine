@@ -4,7 +4,11 @@ from src.display import SQUARE_SIZE
 from src.board import get_orient_file, get_orient_rank
 from src.state import reset_ui_state
 
+# --------------------------------------------------
+
 MAX_MOVE_COUNT = 256
+
+# --------------------------------------------------
 
 def handle_click(game, click_pos, ui_state):
     if len(ui_state.promo_moves) > 0:
@@ -93,8 +97,6 @@ def select_move(piece_moves, dest_sq):
 def select_promo_move(click_pos, ui_state):
     dest_sq = Square(ui_state.promo_moves[0].to_sq)
 
-    x, y = click_pos
-
     dest_file = dest_sq % 8
     dest_rank = dest_sq // 8
 
@@ -117,6 +119,8 @@ def select_promo_move(click_pos, ui_state):
     ]
 
     # --------------------------------------------------
+
+    x, y = click_pos
 
     if dest_x <= x < dest_x + SQUARE_SIZE and dest_y <= y < dest_y + 4 * SQUARE_SIZE:
         index = (y - dest_y) // SQUARE_SIZE

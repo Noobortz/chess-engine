@@ -11,7 +11,8 @@
 typedef enum {
     GAME_MODE_PVP,
     GAME_MODE_PVE,
-    GAME_MODE_EVE
+    GAME_MODE_EVE,
+    GAME_MODE_NONE
 } GameMode;
 
 typedef struct {
@@ -24,6 +25,8 @@ typedef struct {
     uint64_t increment;
 } GameConfig;
 
+void initGameConfig(GameConfig *gameConfig);
 void configureGame(GameConfig *gameConfig);
+void configureGameConfig(GameConfig *gameConfig, GameMode gameMode, PieceColor humanSide, int depth1, int depth2);
 
 #endif

@@ -2,9 +2,12 @@ import pygame
 from src.display import display_game
 import src.assets as assets
 import src.engine as engine
+from src.engine import PieceColor, GameMode, PlayerType
 import src.input as input
 import src.board as board
 from src.state import UIState, reset_ui_state
+
+# --------------------------------------------------
 
 SCREEN_WIDTH  = 800
 SCREEN_HEIGHT = 800
@@ -18,6 +21,12 @@ pygame.display.set_icon(pygame.image.load(assets.ICON_DIR/"chess_icon.png"))
 
 clock = pygame.time.Clock()
 
+# --------------------------------------------------
+
+def is_human_turn(game_config, side):
+    return engine.get_player_type(game_config, side) == PlayerType.PLAYER_HUMAN
+
+
 def main():
     running = True
 
@@ -26,48 +35,100 @@ def main():
 
     engine.init_engine(16)
     g = engine.create_game()
+    game_config = engine.create_game_config()
 
     engine.new_game(g)
 
     position_status = engine.get_position_status(g)
+    move = None
+
+    # --------------------------------------------------
+
+    engine.configure_game_config(
+        game_config, 
+        GameMode.GAME_MODE_PVE, 
+        PieceColor.WHITE, 
+        1, 
+        1
+    )
+
+    # --------------------------------------------------
+
+    if engine.get_game_mode(game_config) == GameMode.GAME_MODE_PVE:
+        side_to_move = engine.get_side_to_move(g)
+        curr_player = engine.get_player_type(game_config, side_to_move)
+
+        ui_state.orientation = side_to_move if curr_player == PlayerType.PLAYER_HUMAN else board.flip_color(side_to_move)
+
+    # --------------------------------------------------
 
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
 
+            # --------------------------------------------------
+
             elif event.type == pygame.MOUSEBUTTONDOWN:
-                if not ui_state.game_over:
+                if not ui_state.game_over and is_human_turn(game_config, engine.get_side_to_move(g)):
                     move = input.handle_click(g, event.pos, ui_state)
 
-                    if move is not None:
-                        engine.make_move(g, move)
-
-                        position_status = engine.get_position_status(g)
-
-                        reset_ui_state(ui_state)
-                        ui_state.prev_moves.append(move)
-                        ui_state.game_over   = board.is_game_over(engine.get_position_status(g))
+            # --------------------------------------------------
 
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_r:
                     ui_state.orientation = board.flip_color(ui_state.orientation)
 
+                # --------------------------------------------------
+
                 elif event.key == pygame.K_n:
                     engine.new_game(g)
 
                     reset_ui_state(ui_state)
-                    ui_state.prev_moves  = list()
-                    ui_state.game_over   = False
+                    ui_state.prev_moves = list()
+                    ui_state.game_over  = False
+                    position_status     = engine.get_position_status(g)
+                    move = None
 
-                elif event.key == pygame.K_u and len(ui_state.prev_moves) > 0:
-                    engine.unmake_move(g)
+                # --------------------------------------------------
 
-                    ui_state.prev_moves.pop()
+                elif event.key == pygame.K_u and len(ui_state.prev_moves) >= 1:
+                    if engine.get_game_mode(game_config) == GameMode.GAME_MODE_PVE:
+                        engine.unmake_move(g)
+                        ui_state.prev_moves.pop()
+
+                        if len(ui_state.prev_moves) >= 1:
+                            engine.unmake_move(g)
+                            ui_state.prev_moves.pop()
+                    else:
+                        engine.unmake_move(g)
+                        ui_state.prev_moves.pop()
+                    
+                    reset_ui_state(ui_state)
+                    position_status = engine.get_position_status(g)
+                    ui_state.game_over   = board.is_game_over(position_status)
+                    move = None
 
         # --------------------------------------------------
 
-        screen.fill((30, 30, 30))
+        if not ui_state.game_over and not is_human_turn(game_config, engine.get_side_to_move(g)):
+            move = engine.search_best_move(g, engine.get_player_depth(game_config, engine.get_side_to_move(g)), 10000)
+
+        # --------------------------------------------------
+
+        if move is not None:
+            engine.make_move(g, move)
+
+            position_status = engine.get_position_status(g)
+
+            reset_ui_state(ui_state)
+            ui_state.prev_moves.append(move)
+            ui_state.game_over   = board.is_game_over(position_status)
+            move = None
+
+        # --------------------------------------------------
+
+        screen.fill((67, 67, 67))
 
         # --------------------------------------------------
 

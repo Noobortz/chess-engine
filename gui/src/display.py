@@ -2,8 +2,12 @@ import src.engine as engine
 from src.engine import Square, PieceColor, PieceType, PositionStatus
 from src.board import get_orient_file, get_orient_rank
 
+# --------------------------------------------------
+
 SQUARE_SIZE = 100
 BOARD_SIZE = SQUARE_SIZE * 8
+
+# --------------------------------------------------
 
 def display_game(screen, game, ui_state, pos_status, game_assets):
     

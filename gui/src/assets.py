@@ -3,6 +3,8 @@ from pathlib import Path
 from src.state import Assets
 from src.engine import PieceColor, PieceType
 
+# --------------------------------------------------
+
 GUI_DIR = Path(__file__).resolve().parent.parent
 SPRITES_DIR = GUI_DIR / "sprites"
 
@@ -13,6 +15,8 @@ PIECE_DIR   = SPRITES_DIR / "pieces"
 PROMO_DIR   = SPRITES_DIR / "promo"
 RESULT_DIR  = SPRITES_DIR / "results"
 SQUARE_DIR  = SPRITES_DIR / "squares"
+
+# --------------------------------------------------
 
 def load_assets():
     piece_assets = {
@@ -35,6 +39,7 @@ def load_assets():
         }
     }
 
+    # --------------------------------------------------
 
     square_assets = {
         "dark": {
@@ -52,6 +57,7 @@ def load_assets():
         }
     }
 
+    # --------------------------------------------------
 
     label_assets = {
         "dark": {
@@ -95,12 +101,14 @@ def load_assets():
         }
     }
 
+    # --------------------------------------------------
 
     overlay_assets = {
         "capture": pygame.image.load(OVERLAY_DIR / "capture_hint.png").convert_alpha(),
         "move"   : pygame.image.load(OVERLAY_DIR / "move_hint.png").convert_alpha()
     }
 
+    # --------------------------------------------------
 
     result_assets = {
         "winner": pygame.image.load(RESULT_DIR / "result_winner.png").convert_alpha(),
@@ -108,6 +116,7 @@ def load_assets():
         "draw"  : pygame.image.load(RESULT_DIR / "result_draw.png").convert_alpha()
     }
 
+    # --------------------------------------------------
 
     promo_assets = {
         "dark": {
@@ -121,6 +130,7 @@ def load_assets():
         }
     }
 
+    # --------------------------------------------------
 
     return Assets(
         pieces   = piece_assets,

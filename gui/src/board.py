@@ -1,6 +1,8 @@
 import src.engine as engine
 from src.engine import Square, PieceColor, PieceType, PositionStatus
 
+# --------------------------------------------------
+
 def get_check_sq(game):
     check_sq = None
     status = engine.get_position_status(game)

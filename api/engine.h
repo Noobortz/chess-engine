@@ -2,6 +2,7 @@
 #define ENGINE_H
 
 #include "position/game.h"
+#include "session/game_config.h"
 #include "session/player.h"
 
 #define ENGINE_MAX_MOVE_COUNT 256
@@ -42,9 +43,18 @@ bool engineMakeMove(Game *g, Move move);
 bool engineUnmakeMove(Game *g);
 
 int engineGetLegalMoves(Game *g, Move moveList[]);
+
 bool engineSearchBestMove(Game *g, int depth, uint64_t timeLimit, Move *bestMove);
 
 PositionStatus engineGetPositionStatus(Game *g);
 DrawReason engineGetDrawReason(const Game *g);
+
+// Game configuration
+GameConfig *engineCreateGameConfig(void);
+void engineConfigureGameConfig(GameConfig *gameConfig, GameMode gameMode, PieceColor humanSide, int depth1, int depth2);
+
+GameMode engineGetGameMode(GameConfig *gameConfig);
+PlayerType engineGetPlayerType(GameConfig *gameConfig, PieceColor side);
+int engineGetPlayerDepth(GameConfig *gameConfig, PieceColor side);
 
 #endif

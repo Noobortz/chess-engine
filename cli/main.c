@@ -8,13 +8,13 @@ int main(void) {
     printf("Chess engine starting...\n\n");
     engineInit(64);
 
-    GameConfig gameConfig;
-    configureGame(&gameConfig);
+    GameConfig *gameConfig = engineCreateGameConfig();
+    configureGame(gameConfig);
 
     // -----------------------------------------------
 
     engineNewGame(g);
-    gameLoop(g, &gameConfig);
+    gameLoop(g, gameConfig);
 
     // -----------------------------------------------
 

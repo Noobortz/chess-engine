@@ -7,6 +7,7 @@
 #include "movegen/move_gen.h"
 #include "io/fen.h"
 #include "position/draw.h"
+#include "session/game_config.h"
 
 // Start/End
 void engineInit(size_t mb) {
@@ -157,4 +158,59 @@ DrawReason engineGetDrawReason(const Game *g) {
     }
     
     return DRAW_NONE;
+}
+
+
+GameConfig *engineCreateGameConfig(void) {
+    GameConfig *gameConfig = malloc(sizeof(GameConfig));
+
+    if (gameConfig == NULL) {
+        return NULL;
+    }
+
+    initGameConfig(gameConfig);
+
+    return gameConfig;
+}
+
+
+void engineConfigureGameConfig(GameConfig *gameConfig, GameMode gameMode, PieceColor humanSide, int depth1, int depth2) {
+    configureGameConfig(
+        gameConfig, 
+        gameMode, 
+        humanSide, 
+        depth1, 
+        depth2
+    );
+}
+
+
+GameMode engineGetGameMode(GameConfig *gameConfig) {
+    return gameConfig->gameMode;
+}
+
+
+PlayerType engineGetPlayerType(GameConfig *gameConfig, PieceColor side) {
+    if (gameConfig->p1.side == side) {
+        return gameConfig->p1.playerConfig.type;
+    }
+    
+    if (gameConfig->p2.side == side) {
+        return gameConfig->p2.playerConfig.type;
+    }
+
+    return NO_PLAYER_TYPE;
+}
+
+
+int engineGetPlayerDepth(GameConfig *gameConfig, PieceColor side) {
+    if (gameConfig->p1.side == side) {
+        return gameConfig->p1.playerConfig.depth;
+    }
+    
+    if (gameConfig->p2.side == side) {
+        return gameConfig->p2.playerConfig.depth;
+    }
+
+    return 0;
 }
