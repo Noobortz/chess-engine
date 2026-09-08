@@ -21,6 +21,8 @@ void printGameState(const Game *g);
 // Move debug
 void printMove(Move m);
 void printMoveList(const Move *moveList, int moveCount);
+
+void printMoveSAN(Game *g, Move m);
 void printMoveListSAN(Game *g, const Move *moveList, int moveCount);
 
 // Search debug

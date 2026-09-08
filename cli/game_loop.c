@@ -6,9 +6,9 @@
 #include "util/utils.h"
 #include "io/notation.h"
 
-// -----------------------------------------------
+#include "debug/debug_funcs.h"
 
-static void cliPrintBoard(const Board *b);
+// -----------------------------------------------
 
 static bool printPositionStatus(Game *g);
 
@@ -27,7 +27,7 @@ static bool getEngineMove(Game *g, int depth, uint64_t timeLimit, Move *m);
 void gameLoop(Game *g, GameConfig *gameConfig) {
     while (1) {
         printf("%s's turn\n", colorToStr(g->sideToMove));
-        cliPrintBoard(&g->board);
+        printBoard(&g->board, WHITE);
         putchar('\n');
 
         // -----------------------------------------------
@@ -86,27 +86,13 @@ void gameLoop(Game *g, GameConfig *gameConfig) {
 
         // -----------------------------------------------
 
+        printMoveSAN(g, move);
         engineMakeMove(g, move);
 
         // -----------------------------------------------
 
         currentPlayer->remainingTime += gameConfig->increment;
     }
-}
-
-
-static void cliPrintBoard(const Board *b) {
-    for (int rank = 7; rank >= 0; rank--) {
-        printf("%d  ", rank + 1);
-        for (int file = 0; file < 8; file++) {
-            Square sq = rank * 8 + file;
-            printf("%c ", pieceToASCII(getPiece(b, sq)));
-        }
-        putchar('\n');
-    }
-    putchar('\n');
-    printf("   a b c d e f g h");
-    putchar('\n');
 }
 
 

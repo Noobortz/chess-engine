@@ -137,6 +137,17 @@ void printMoveList(const Move *moveList, int moveCount) {
 }
 
 
+void printMoveSAN(Game *g, Move m) {
+    char SAN[MAX_SAN_LENGTH];
+
+    strcpy(SAN, "");
+    moveToSAN(g, m, SAN);
+
+    printf("%s\n", SAN);
+    putchar('\n');
+}
+
+
 void printMoveListSAN(Game *g, const Move *moveList, int moveCount) {
     char SAN[MAX_SAN_LENGTH];
 

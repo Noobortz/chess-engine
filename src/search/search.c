@@ -10,6 +10,7 @@
 #include "search/tt.h"
 #include "search/quiescence.h"
 #include "util/utils.h"
+#include "position/draw.h"
 
 // -----------------------------------------------
 
@@ -94,10 +95,18 @@ BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
 static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha, int beta) {
     search->nodes++;
 
+    // --------------------------------------------------
+
     if (getTimeMs() - search->startTime >= search->timeLimit) {
         search->stop = true;
         return 0;
     }
+
+    if (isThreefoldRepetition(g)) {
+        return DRAW_SCORE;
+    }
+
+    // --------------------------------------------------
 
     int alphaOrg = alpha;
     int betaOrg  = beta;
