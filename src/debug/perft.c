@@ -69,7 +69,7 @@ uint64_t divide(Game *g, int depth) {
     sortDivide(entries, moveCount);
 
     for (int i = 0; i < moveCount; i++) {
-        printf("%s%s: %llu\n", squareToASCII[entries[i].move.from], squareToASCII[entries[i].move.to], entries[i].nodes);
+        printf("%s%s: %llu\n", SquareToASCII[entries[i].move.from], SquareToASCII[entries[i].move.to], entries[i].nodes);
     }
 
     printf("Total: %llu", nodes);

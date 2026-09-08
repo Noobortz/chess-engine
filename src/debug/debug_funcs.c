@@ -57,19 +57,19 @@ void printAllBitboards(const Game *g) {
     for (int i = 0; i < 2; i++) {
         for (int j = 0; j < 6; j++) {
             printf("%c: \n", pieceToASCII((Piece){i, j}));
-            printBitboard(g->board.bitboards[i][j]);
+            printBitboard(g->board.Bitboards[i][j]);
         }
     }
 
     printf("OCCUPANCIES: \n");
     printf("WHITE: \n");
-    printBitboard(g->board.occupancies[WHITE]);
+    printBitboard(g->board.Occupancies[WHITE]);
 
     printf("BLACK: \n");
-    printBitboard(g->board.occupancies[BLACK]);
+    printBitboard(g->board.Occupancies[BLACK]);
 
     printf("BOTH: \n");
-    printBitboard(g->board.occupancies[BOTH]);
+    printBitboard(g->board.Occupancies[BOTH]);
 }
 
 
@@ -98,7 +98,7 @@ void printGameState(const Game *g) {
         putchar(' ');
     }
 
-    printf("%s ", squareToASCII[g->enPassantSq]);
+    printf("%s ", SquareToASCII[g->enPassantSq]);
     printf("%d ", g->halfmoveClock);
     printf("%d\n", g->fullmoveNumber);
     putchar('\n');
@@ -108,8 +108,8 @@ void printGameState(const Game *g) {
 void printMove(Move m) {
     printf("%c, %s, %s, %c, %c, %d\n", 
         pieceToASCII(m.piece), 
-        squareToASCII[m.from], 
-        squareToASCII[m.to], 
+        SquareToASCII[m.from], 
+        SquareToASCII[m.to], 
         pieceToASCII(m.captured), 
         pieceToASCII(m.promotion), 
         m.flags
@@ -121,7 +121,7 @@ void printMoveList(const Move *moveList, int moveCount) {
     for (int i = 0; i < moveCount; i++) {
         Move m = moveList[i];
 
-        printf("%d. %c%s ", i + 1, pieceToASCII(m.piece), squareToASCII[m.to]);
+        printf("%d. %c%s ", i + 1, pieceToASCII(m.piece), SquareToASCII[m.to]);
 
         if (m.flags & FLAG_CAPTURE) {
             printf("%c ", pieceToASCII(m.captured));

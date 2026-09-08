@@ -7,16 +7,16 @@
 void clearBoard(Board *b) {
     for (int i = 0; i < 2; i++) {
         for (int j = 0; j < 6; j++){
-            b->bitboards[i][j] = 0ULL;
+            b->Bitboards[i][j] = 0ULL;
         }
     }
 
     for (int i = 0; i < 3; i++){
-        b->occupancies[i] = 0ULL;
+        b->Occupancies[i] = 0ULL;
     }
 
     for (int i = 0; i < 64; i++) {
-        b->board[i] = NO_PIECE;
+        b->Board[i] = NO_PIECE;
     }
 }
 
@@ -26,11 +26,11 @@ void setPiece(Board *b, Square sq, Piece p) {
         return;
     }
 
-    setBit(&b->bitboards[p.color][p.type], sq);
-    setBit(&b->occupancies[p.color] , sq);
-    b->occupancies[BOTH] = b->occupancies[WHITE] | b->occupancies[BLACK];
+    setBit(&b->Bitboards[p.color][p.type], sq);
+    setBit(&b->Occupancies[p.color] , sq);
+    b->Occupancies[BOTH] = b->Occupancies[WHITE] | b->Occupancies[BLACK];
 
-    b->board[sq] = p;
+    b->Board[sq] = p;
 }
 
 
@@ -41,11 +41,11 @@ void removePiece(Board *b, Square sq) {
         return;
     }
     
-    clearBit(&b->bitboards[p.color][p.type], sq);
-    clearBit(&b->occupancies[p.color], sq);
-    b->occupancies[BOTH] = b->occupancies[WHITE] | b->occupancies[BLACK];
+    clearBit(&b->Bitboards[p.color][p.type], sq);
+    clearBit(&b->Occupancies[p.color], sq);
+    b->Occupancies[BOTH] = b->Occupancies[WHITE] | b->Occupancies[BLACK];
 
-    b->board[sq] = NO_PIECE;
+    b->Board[sq] = NO_PIECE;
 }
 
 

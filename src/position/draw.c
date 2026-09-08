@@ -4,15 +4,15 @@
 
 bool isInsufficientMaterial(const Game *g) {
     int minorPieceCount = countBits(
-        g->board.bitboards[WHITE][BISHOP] | g->board.bitboards[BLACK][BISHOP] | 
-        g->board.bitboards[WHITE][KNIGHT] | g->board.bitboards[BLACK][KNIGHT]
+        g->board.Bitboards[WHITE][BISHOP] | g->board.Bitboards[BLACK][BISHOP] | 
+        g->board.Bitboards[WHITE][KNIGHT] | g->board.Bitboards[BLACK][KNIGHT]
     );
 
     // Check pawn/rook/queen ---------------------------
     if (
-        g->board.bitboards[WHITE][PAWN]  || g->board.bitboards[BLACK][PAWN]  ||
-        g->board.bitboards[WHITE][ROOK]  || g->board.bitboards[BLACK][ROOK]  ||
-        g->board.bitboards[WHITE][QUEEN] || g->board.bitboards[BLACK][QUEEN]
+        g->board.Bitboards[WHITE][PAWN]  || g->board.Bitboards[BLACK][PAWN]  ||
+        g->board.Bitboards[WHITE][ROOK]  || g->board.Bitboards[BLACK][ROOK]  ||
+        g->board.Bitboards[WHITE][QUEEN] || g->board.Bitboards[BLACK][QUEEN]
     ) {
         return false;
     }
@@ -29,11 +29,11 @@ bool isInsufficientMaterial(const Game *g) {
 
     // Exactly two bishops, one per side ---------------
     if (
-        countBits(g->board.bitboards[WHITE][BISHOP]) == 1 &&
-        countBits(g->board.bitboards[BLACK][BISHOP]) == 1
+        countBits(g->board.Bitboards[WHITE][BISHOP]) == 1 &&
+        countBits(g->board.Bitboards[BLACK][BISHOP]) == 1
     ) {
-        Square whiteBishopSq = getLSB(g->board.bitboards[WHITE][BISHOP]);
-        Square blackBishopSq = getLSB(g->board.bitboards[BLACK][BISHOP]);
+        Square whiteBishopSq = getLSB(g->board.Bitboards[WHITE][BISHOP]);
+        Square blackBishopSq = getLSB(g->board.Bitboards[BLACK][BISHOP]);
 
         if (
             ((fileOf(whiteBishopSq) + rankOf(whiteBishopSq)) % 2) == 

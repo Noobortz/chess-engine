@@ -59,7 +59,7 @@ bool buildFEN(const Game *g, char *fen) {
     char castleRights[5];
     extractCastleRights(g, castleRights);
 
-    const char *enPassantSq = squareToASCII[g->enPassantSq];
+    const char *enPassantSq = SquareToASCII[g->enPassantSq];
 
     char halfmoveClock[6];
     snprintf(halfmoveClock, 6, "%d", g->halfmoveClock);

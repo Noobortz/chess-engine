@@ -7,9 +7,9 @@
 #include "position/types.h"
 
 typedef struct {
-    Bitboard bitboards[2][6]; // [white/black][pawn/knight/bishop/rook/queen/king]
-    Bitboard occupancies[3];  // [white/black/both]
-    Piece board[64];
+    Bitboard Bitboards[2][PIECE_TYPE_COUNT]; // [white/black][pawn/knight/bishop/rook/queen/king]
+    Bitboard Occupancies[3];  // [white/black/both]
+    Piece Board[64];
 } Board;
 
 typedef enum { 
@@ -25,7 +25,7 @@ void setPiece(Board *b, Square sq, Piece p);
 void removePiece(Board *b, Square sq);
 
 static inline Piece getPiece(const Board *b, Square sq) {
-    return b->board[sq];
+    return b->Board[sq];
 }
 
 void initBoard(Board *b);

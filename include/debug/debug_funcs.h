@@ -29,7 +29,7 @@ void printSearch(Game *g, int depth);
 
 
 static inline void printIsAttacked(const Game *g, Square sq, PieceColor bySide) {
-    printf("%s is %s by %s\n", squareToASCII[sq], (isSquareAttacked(g, sq, bySide)) ? "attacked" : "not attacked", (bySide == WHITE) ? "White" : "Black");
+    printf("%s is %s by %s\n", SquareToASCII[sq], (isSquareAttacked(g, sq, bySide)) ? "attacked" : "not attacked", (bySide == WHITE) ? "White" : "Black");
 }
 
 static inline void printInCheck(const Game *g, PieceColor side) {

@@ -4,6 +4,8 @@
 #include <stdbool.h>
 #include "position/types.h"
 
+#define PIECE_TYPE_COUNT 6
+
 typedef struct {
     PieceColor color;
     PieceType type;

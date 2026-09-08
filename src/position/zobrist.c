@@ -102,7 +102,7 @@ static ZobristHash hashPieces(const Game *g) {
 
     for (PieceColor color = WHITE; color <= BLACK; color++) {
         for (PieceType type = PAWN; type <= KING; type++) {
-            Bitboard tempBB = g->board.bitboards[color][type];
+            Bitboard tempBB = g->board.Bitboards[color][type];
 
             while (tempBB) {
                 Square sq = popLSB(&tempBB);

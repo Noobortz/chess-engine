@@ -7,9 +7,9 @@
 
 // -----------------------------------------------
 
-Bitboard pawnAttacks[2][64];
-Bitboard knightAttacks[64];
-Bitboard kingAttacks[64];
+Bitboard PawnAttacks[2][64];
+Bitboard KnightAttacks[64];
+Bitboard KingAttacks[64];
 
 static void initPawnAttacks(void);
 static void initKnightAttacks(void);
@@ -18,24 +18,24 @@ static void initKingAttacks(void);
 // -----------------------------------------------
 
 bool isSquareAttacked(const Game *g, Square sq, PieceColor bySide) {
-    Bitboard occ = g->board.occupancies[BOTH];
+    Bitboard occ = g->board.Occupancies[BOTH];
 
-    Bitboard pawns   = g->board.bitboards[bySide][PAWN];
-    Bitboard knights = g->board.bitboards[bySide][KNIGHT];
-    Bitboard kings   = g->board.bitboards[bySide][KING];
-    Bitboard rooks   = g->board.bitboards[bySide][ROOK];
-    Bitboard bishops = g->board.bitboards[bySide][BISHOP];
-    Bitboard queens  = g->board.bitboards[bySide][QUEEN];
+    Bitboard pawns   = g->board.Bitboards[bySide][PAWN];
+    Bitboard knights = g->board.Bitboards[bySide][KNIGHT];
+    Bitboard kings   = g->board.Bitboards[bySide][KING];
+    Bitboard rooks   = g->board.Bitboards[bySide][ROOK];
+    Bitboard bishops = g->board.Bitboards[bySide][BISHOP];
+    Bitboard queens  = g->board.Bitboards[bySide][QUEEN];
 
-    if (pawnAttacks[flipColor(bySide)][sq] & pawns) {
+    if (PawnAttacks[flipColor(bySide)][sq] & pawns) {
         return true;
     }
 
-    if (knightAttacks[sq] & knights) {
+    if (KnightAttacks[sq] & knights) {
         return true;
     }
 
-    if (kingAttacks[sq] & kings) {
+    if (KingAttacks[sq] & kings) {
         return true;
     }
 
@@ -100,8 +100,8 @@ static void initPawnAttacks(void) {
             }
         }
 
-        pawnAttacks[WHITE][sq] = whiteAttacks;
-        pawnAttacks[BLACK][sq] = blackAttacks;
+        PawnAttacks[WHITE][sq] = whiteAttacks;
+        PawnAttacks[BLACK][sq] = blackAttacks;
     }
 }
 
@@ -131,7 +131,7 @@ static void initKnightAttacks(void) {
             }
         }
 
-        knightAttacks[sq] = attacks;
+        KnightAttacks[sq] = attacks;
     }
 }
 
@@ -163,7 +163,7 @@ static void initKingAttacks(void) {
             }
         }
 
-        kingAttacks[sq] = attacks;
+        KingAttacks[sq] = attacks;
     }
 }
 
@@ -243,7 +243,7 @@ Bitboard bishopAttacks(Square sq, Bitboard occupancy) {
 
 
 bool inCheck(const Game *g, PieceColor side) {
-    Bitboard kingBB = g->board.bitboards[side][KING];
+    Bitboard kingBB = g->board.Bitboards[side][KING];
 
     Square targetSq = getLSB(kingBB);
 

@@ -7,17 +7,17 @@
 
 #define MAX_SAN_LENGTH 8
 
-extern const char pieceToASCIITable[2][6];
+extern const char PieceToASCII[2][PIECE_TYPE_COUNT];
 
 extern const Piece ASCIIToPiece[256];
-extern const char *squareToASCII[65];
+extern const char *SquareToASCII[65];
 
 static inline char pieceToASCII(Piece p) {
     if (isSamePiece(p, NO_PIECE)) {
         return '.';
     }
 
-    return pieceToASCIITable[p.color][p.type];
+    return PieceToASCII[p.color][p.type];
 }
 
 static inline char *colorToStr(PieceColor color) {

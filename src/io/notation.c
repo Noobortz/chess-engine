@@ -6,13 +6,18 @@
 #include "movegen/move_gen.h"
 #include "api/engine.h"
 
-const char pieceToASCIITable[2][6] = {
-    {'P', 'N', 'B', 'R', 'Q', 'K'}, 
-    {'p', 'n', 'b', 'r', 'q', 'k'}
+const char PieceToASCII[2][PIECE_TYPE_COUNT] = {
+    [WHITE] = {'P', 'N', 'B', 'R', 'Q', 'K'},
+    [BLACK] = {'p', 'n', 'b', 'r', 'q', 'k'}
 };
 
-static const char pieceToSAN[] = {
-    'P', 'N', 'B', 'R', 'Q', 'K'
+const char PieceToSAN[PIECE_TYPE_COUNT] = {
+    [PAWN]   = 'P',
+    [KNIGHT] = 'N',
+    [BISHOP] = 'B',
+    [ROOK]   = 'R',
+    [QUEEN]  = 'Q',
+    [KING]   = 'K'
 };
 
 const Piece ASCIIToPiece[256] = {
@@ -26,7 +31,7 @@ const Piece ASCIIToPiece[256] = {
     ['.'] = {NO_COLOR, NO_TYPE}, 
 };
 
-const char* squareToASCII[65] = {
+const char* SquareToASCII[65] = {
     "a1", "b1", "c1", "d1", "e1", "f1", "g1", "h1", 
     "a2", "b2", "c2", "d2", "e2", "f2", "g2", "h2", 
     "a3", "b3", "c3", "d3", "e3", "f3", "g3", "h3", 
@@ -41,8 +46,8 @@ const char* squareToASCII[65] = {
 void moveToSAN(Game *g, Move m, char *SAN) {
     int pos = 0;
 
-    const char *from = squareToASCII[m.from];
-    const char *to   = squareToASCII[m.to];
+    const char *from = SquareToASCII[m.from];
+    const char *to   = SquareToASCII[m.to];
 
     // Castling ----------------------------------------
     if (m.flags & FLAG_CASTLE) {
@@ -60,7 +65,7 @@ void moveToSAN(Game *g, Move m, char *SAN) {
     } else {
         if (m.piece.type != PAWN) {
             // Piece letter ------------------------------------
-            SAN[pos++] = pieceToSAN[m.piece.type];
+            SAN[pos++] = PieceToSAN[m.piece.type];
 
             // Disambiguation ----------------------------------
             Move moveList[MAX_MOVE_COUNT];
@@ -133,7 +138,7 @@ void moveToSAN(Game *g, Move m, char *SAN) {
         // Promotion ---------------------------------------
         if (m.flags & FLAG_PROMOTION) {
             SAN[pos++] = '=';
-            SAN[pos++] = pieceToSAN[m.promotion.type];
+            SAN[pos++] = PieceToSAN[m.promotion.type];
         }
     }
 

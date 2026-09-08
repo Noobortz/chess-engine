@@ -9,7 +9,14 @@
 
 // -----------------------------------------------
 
-static const int PieceValue[] = {100, 320, 330, 500, 900, 0, 0};
+static const int PieceValue[PIECE_TYPE_COUNT] = {
+    [PAWN]   = 100,
+    [KNIGHT] = 320,
+    [BISHOP] = 330,
+    [ROOK]   = 500,
+    [QUEEN]  = 900,
+    [KING]   = 0,
+};
 
 static int evaluateMaterial(const Board *b, PieceColor side);
 
@@ -29,7 +36,7 @@ static int evaluateMaterial(const Board *b, PieceColor side) {
     int score = 0;
 
     for (PieceType type = PAWN; type <= QUEEN; type++) {
-        int pieceCount = countBits(b->bitboards[side][type]);
+        int pieceCount = countBits(b->Bitboards[side][type]);
 
         score += pieceCount * PieceValue[type];
     }
