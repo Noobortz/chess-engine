@@ -45,7 +45,6 @@ PYTHON = C:\Users\noobo.NOOBORTS\AppData\Local\Programs\Python\Python314\python.
 
 MODULES = \
     debug \
-    eval \
     io \
     movegen \
     position \
@@ -86,7 +85,7 @@ DLL = $(EXE_DIR)/$(DLL_NAME)
 
 # --------------------------------------------------
 
-all: $(EXE)
+all: $(EXE) $(DLL)
 
 # --------------------------------------------------
 

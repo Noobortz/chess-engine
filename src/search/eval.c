@@ -1,4 +1,4 @@
-#include "eval/eval.h"
+#include "search/eval.h"
 #include "position/board.h"
 #include "util/bit_funcs.h"
 #include "position/game.h"
@@ -128,58 +128,90 @@ static const int PieceSquareTable[PIECE_TYPE_COUNT][64] = {
     }
 };
 
-static int evaluateMaterial(const Board *b, PieceColor side);
+static int evaluateMaterial(const Board *b);
 
-static int evaluatePST(const Board *b, PieceColor side);
+static int evaluatePST(const Board *b);
 static inline Square mirrorSq(Square sq);
+static int evaluateMobility(Game *g);
 
 // -----------------------------------------------
 
-int evaluate(const Game *g) {
-    int whiteMaterial = evaluateMaterial(&g->board, WHITE);
-    int blackMaterial = evaluateMaterial(&g->board, BLACK);
+int evaluate(Game *g) {
+    int score = 0;
 
-    int whitePST = evaluatePST(&g->board, WHITE);
-    int blackPST = evaluatePST(&g->board, BLACK);
-
-    int score = (whiteMaterial + whitePST) - (blackMaterial + blackPST);
+    score += evaluateMaterial(&g->board);
+    score += evaluatePST(&g->board);
+    score += evaluateMobility(g);
 
     return (g->sideToMove == WHITE) ? score : -score;
 }
 
 
-static int evaluateMaterial(const Board *b, PieceColor side) {
-    int materialScore = 0;
+static int evaluateMaterial(const Board *b) {
+    int whiteMaterialScore = 0;
+    int blackMaterialScore = 0;
 
     for (PieceType type = PAWN; type <= QUEEN; type++) {
-        int pieceCount = countBits(b->Bitboards[side][type]);
+        int whitePieceCount = countBits(b->Bitboards[WHITE][type]);
+        whiteMaterialScore += whitePieceCount * PieceValue[type];
 
-        materialScore += pieceCount * PieceValue[type];
+        // -----------------------------------------------
+
+        int blackPieceCount = countBits(b->Bitboards[BLACK][type]);
+        blackMaterialScore += blackPieceCount * PieceValue[type];
     }
 
-    return materialScore;
+    return whiteMaterialScore - blackMaterialScore;
 }
 
 
-static int evaluatePST(const Board *b, PieceColor side) {
-    int pstScore = 0;
+static int evaluatePST(const Board *b) {
+    int whitePSTScore = 0;
+    int blackPSTScore = 0;
 
     for (PieceType type = PAWN; type <= KING; type++) {
-        Bitboard pieceBB = b->Bitboards[side][type];
+        Bitboard whitePieceBB = b->Bitboards[WHITE][type];
 
-        while (pieceBB) {
-            Square currSq = popLSB(&pieceBB);
+        while (whitePieceBB) {
+            Square sq = popLSB(&whitePieceBB);
+            whitePSTScore += PieceSquareTable[type][sq];
+        }
 
-            Square pstSq = (side == WHITE) ? currSq : mirrorSq(currSq);
+        // -----------------------------------------------
 
-            pstScore += PieceSquareTable[type][pstSq];
+        Bitboard blackPieceBB = b->Bitboards[BLACK][type];
+
+        while (blackPieceBB) {
+            Square sq = mirrorSq(popLSB(&blackPieceBB));
+            blackPSTScore += PieceSquareTable[type][sq];
         }
     }
 
-    return pstScore;
+    return whitePSTScore - blackPSTScore;
 }
 
 
 static inline Square mirrorSq(Square sq) {
     return (7 - rankOf(sq)) * 8 + fileOf(sq);
+}
+
+
+static int evaluateMobility(Game *g) {
+    Move moveList[MAX_MOVE_COUNT];
+
+    // -----------------------------------------------
+
+    Game tempGame = *g;
+    tempGame.sideToMove = WHITE;
+    int whiteMoveCount = generateMoves(&tempGame, moveList);
+
+    // -----------------------------------------------
+
+    tempGame = *g;
+    tempGame.sideToMove = BLACK;
+    int blackMoveCount = generateMoves(&tempGame, moveList);
+
+    // -----------------------------------------------
+
+    return MOBILITY_WEIGHT * (whiteMoveCount - blackMoveCount);
 }

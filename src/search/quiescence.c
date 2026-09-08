@@ -1,5 +1,5 @@
 #include "search/quiescence.h"
-#include "eval/eval.h"
+#include "search/eval.h"
 #include "movegen/move_gen.h"
 #include "position/move.h"
 #include "movegen/move_ordering.h"

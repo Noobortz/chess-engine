@@ -4,7 +4,7 @@
 #include "position/move.h"
 #include "position/board.h"
 #include "movegen/move_gen.h"
-#include "eval/eval.h"
+#include "search/eval.h"
 #include "movegen/attack.h"
 #include "movegen/move_ordering.h"
 #include "search/tt.h"

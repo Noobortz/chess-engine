@@ -48,8 +48,8 @@ def main():
         game_config, 
         GameMode.GAME_MODE_EVE, 
         PieceColor.WHITE, 
-        5, 
-        5
+        3, 
+        3
     )
 
     # --------------------------------------------------
