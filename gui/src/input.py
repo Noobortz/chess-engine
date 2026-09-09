@@ -1,7 +1,7 @@
 import src.engine as engine
 from src.engine import Square, PieceColor, PieceType, MoveFlag, Move
 from src.display import SQUARE_SIZE
-from src.board import get_orient_file, get_orient_rank
+from src.board import get_orient_file, get_orient_rank, file_of, rank_of, get_sq
 from src.state import reset_ui_state
 
 # --------------------------------------------------
@@ -43,7 +43,7 @@ def click_square(click_pos, orientation):
     orient_rank = get_orient_rank(rank, orientation)
     orient_file = get_orient_file(file, orientation)
 
-    return Square(orient_rank * 8 + orient_file)
+    return get_sq(orient_file, orient_rank)
 
 
 def select_square(game, clicked_sq):
@@ -97,8 +97,8 @@ def select_move(piece_moves, dest_sq):
 def select_promo_move(click_pos, ui_state):
     dest_sq = Square(ui_state.promo_moves[0].to_sq)
 
-    dest_file = dest_sq % 8
-    dest_rank = dest_sq // 8
+    dest_file = file_of(dest_sq)
+    dest_rank = rank_of(dest_sq)
 
     orient_file = get_orient_file(dest_file, ui_state.orientation)
     orient_rank = get_orient_rank(dest_rank, ui_state.orientation)

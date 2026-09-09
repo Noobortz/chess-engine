@@ -9,6 +9,39 @@
 
 // -----------------------------------------------
 
+enum {
+    MOBILITY_WEIGHT = 1,
+
+    MAX_PHASE = 24,
+
+    KNIGHT_DEVELOPMENT_BONUS = 10,
+    BISHOP_DEVELOPMENT_BONUS = 10,
+    CASTLING_BONUS = 20,
+
+    BISHOP_PAIR_BONUS = 30,
+
+    DOUBLED_PAWN_PENALTY  = 10,
+    ISOLATED_PAWN_PENALTY = 15
+};
+
+
+typedef enum {
+    FILE_A, FILE_B, FILE_C, FILE_D, FILE_E, FILE_F, FILE_G, FILE_H
+} FileBB;
+
+typedef enum {
+    RANK_1, 
+    RANK_2, 
+    RANK_3, 
+    RANK_4, 
+    RANK_5, 
+    RANK_6, 
+    RANK_7, 
+    RANK_8
+} RankBB;
+
+// -----------------------------------------------
+
 static const int PieceValue[PIECE_TYPE_COUNT] = {
     [PAWN]   = 100,
     [KNIGHT] = 320,
@@ -18,9 +51,6 @@ static const int PieceValue[PIECE_TYPE_COUNT] = {
     [KING]   = 0,
 };
 
-// -----------------------------------------------
-
-#define MAX_PHASE 24
 
 static const int PhaseScore[PIECE_TYPE_COUNT] = {
     [PAWN]   = 0,
@@ -30,6 +60,43 @@ static const int PhaseScore[PIECE_TYPE_COUNT] = {
     [QUEEN]  = 4,
     [KING]   = 0,
 };
+
+
+static const int PASSED_PAWN_BONUS[8] = {
+    0, 
+    10, 
+    15, 
+    20, 
+    30, 
+    45, 
+    70, 
+    0
+};
+
+
+static const Bitboard FileMasks[8] = {
+    [FILE_A] = 0x0101010101010101ULL,
+    [FILE_B] = 0x0202020202020202ULL,
+    [FILE_C] = 0x0404040404040404ULL,
+    [FILE_D] = 0x0808080808080808ULL,
+    [FILE_E] = 0x1010101010101010ULL,
+    [FILE_F] = 0x2020202020202020ULL,
+    [FILE_G] = 0x4040404040404040ULL,
+    [FILE_H] = 0x8080808080808080ULL
+};
+
+
+static const Bitboard RankMasks[8] = {
+    [RANK_1] = 0x00000000000000FFULL,
+    [RANK_2] = 0x000000000000FF00ULL,
+    [RANK_3] = 0x0000000000FF0000ULL,
+    [RANK_4] = 0x00000000FF000000ULL,
+    [RANK_5] = 0x000000FF00000000ULL,
+    [RANK_6] = 0x0000FF0000000000ULL,
+    [RANK_7] = 0x00FF000000000000ULL,
+    [RANK_8] = 0xFF00000000000000ULL
+};
+
 
 static const int PieceSquareTableMG[PIECE_TYPE_COUNT][64] = {
     [PAWN] = {
@@ -140,6 +207,7 @@ static const int PieceSquareTableMG[PIECE_TYPE_COUNT][64] = {
         20, 30, 10,  0,  0, 10, 30, 20
     }
 };
+
 
 static const int PieceSquareTableEG[PIECE_TYPE_COUNT][64] = {
     [PAWN] = {
@@ -257,7 +325,14 @@ static int evaluateMaterial(const Board *b);
 
 static int evaluatePST(const Board *b);
 static inline Square mirrorSq(Square sq);
+static inline int getPhase(const Board *b);
+
 static int evaluateMobility(Game *g);
+
+static int evaluateBishopPairBonus(const Board *b);
+
+static int evaluatePawnStructure(const Board *b);
+static Bitboard getPassedPawnMask(int pawnFile, int pawnRank, PieceColor side);
 
 // -----------------------------------------------
 
@@ -267,33 +342,40 @@ int evaluate(Game *g) {
     score += evaluateMaterial(&g->board);
     score += evaluatePST(&g->board);
     score += evaluateMobility(g);
+    score += evaluateBishopPairBonus(&g->board);
+    score += evaluatePawnStructure(&g->board);
 
     return (g->sideToMove == WHITE) ? score : -score;
 }
 
 
+// Material
 static int evaluateMaterial(const Board *b) {
-    int whiteMaterialScore = 0;
-    int blackMaterialScore = 0;
+    int materialScore = 0;
+
+    // -----------------------------------------------
 
     for (PieceType type = PAWN; type <= QUEEN; type++) {
         int whitePieceCount = countBits(b->Bitboards[WHITE][type]);
-        whiteMaterialScore += whitePieceCount * PieceValue[type];
+        materialScore += whitePieceCount * PieceValue[type];
 
         // -----------------------------------------------
 
         int blackPieceCount = countBits(b->Bitboards[BLACK][type]);
-        blackMaterialScore += blackPieceCount * PieceValue[type];
+        materialScore -= blackPieceCount * PieceValue[type];
     }
 
-    return whiteMaterialScore - blackMaterialScore;
+    // -----------------------------------------------
+
+    return materialScore;
 }
 
 
+// Piece-square table
 static int evaluatePST(const Board *b) {
     int mgScore = 0;
     int egScore = 0;
-    int phase = 0;
+    int phase = getPhase(b);
 
     // -----------------------------------------------
 
@@ -301,8 +383,6 @@ static int evaluatePST(const Board *b) {
         Bitboard whitePieceBB = b->Bitboards[WHITE][type];
 
         while (whitePieceBB) {
-            phase += PhaseScore[type];
-
             Square sq = popLSB(&whitePieceBB);
 
             mgScore += PieceSquareTableMG[type][sq];
@@ -314,8 +394,6 @@ static int evaluatePST(const Board *b) {
         Bitboard blackPieceBB = b->Bitboards[BLACK][type];
 
         while (blackPieceBB) {
-            phase += PhaseScore[type];
-
             Square sq = mirrorSq(popLSB(&blackPieceBB));
 
             mgScore -= PieceSquareTableMG[type][sq];
@@ -325,18 +403,37 @@ static int evaluatePST(const Board *b) {
 
     // -----------------------------------------------
 
-    if (phase > MAX_PHASE)
-        phase = MAX_PHASE;
-
     return (mgScore * phase + egScore * (MAX_PHASE - phase)) / MAX_PHASE;
 }
 
 
 static inline Square mirrorSq(Square sq) {
-    return (7 - rankOf(sq)) * 8 + fileOf(sq);
+    return getSq(fileOf(sq), 7 - rankOf(sq));
 }
 
 
+static inline int getPhase(const Board *b) {
+    int phase = 0;
+
+    // -----------------------------------------------
+
+    for (PieceColor color = WHITE; color <= BLACK; color++) {
+        for (PieceType type = PAWN; type <= KING; type++) {
+            int pieceCount = countBits(b->Bitboards[color][type]);
+            phase += PhaseScore[type] * pieceCount;
+        }
+    }
+
+    // -----------------------------------------------
+
+    if (phase > MAX_PHASE)
+        phase = MAX_PHASE;
+
+    return phase;
+}
+
+
+// Mobility
 static int evaluateMobility(Game *g) {
     Move moveList[MAX_MOVE_COUNT];
 
@@ -355,4 +452,155 @@ static int evaluateMobility(Game *g) {
     // -----------------------------------------------
 
     return MOBILITY_WEIGHT * (whiteMoveCount - blackMoveCount);
+}
+
+
+// Bishop pair bonus
+static int evaluateBishopPairBonus(const Board *b) {
+    int bishopPairBonus = 0;
+
+    // -----------------------------------------------
+
+    if (countBits(b->Bitboards[WHITE][BISHOP]) >= 2) {
+        bishopPairBonus += BISHOP_PAIR_BONUS;
+    }
+
+    // -----------------------------------------------
+
+    if (countBits(b->Bitboards[BLACK][BISHOP]) >= 2) {
+        bishopPairBonus -= BISHOP_PAIR_BONUS;
+    }
+
+    // -----------------------------------------------
+
+    return bishopPairBonus;
+}
+
+
+// Pawn structure
+static int evaluatePawnStructure(const Board *b) {
+    int pawnStructBonus = 0;
+
+    Bitboard whitePawns = b->Bitboards[WHITE][PAWN];
+    Bitboard blackPawns = b->Bitboards[BLACK][PAWN];
+
+    // Double pawn -----------------------------------
+
+    for (FileBB file = FILE_A; file <= FILE_H; file++) {
+        int whiteCount = countBits(whitePawns & FileMasks[file]);
+
+        if (whiteCount >= 2) {
+            pawnStructBonus -= DOUBLED_PAWN_PENALTY * (whiteCount - 1);
+        }
+
+        // -----------------------------------------------
+
+        int blackCount = countBits(blackPawns & FileMasks[file]);
+
+        if (blackCount >= 2) {
+            pawnStructBonus += DOUBLED_PAWN_PENALTY * (blackCount - 1);
+        }
+    }
+
+    // Isolated pawn ---------------------------------
+
+    for (FileBB file = FILE_A; file <= FILE_H; file++) {
+        int whiteCount = countBits(whitePawns & FileMasks[file]);
+        int blackCount = countBits(blackPawns & FileMasks[file]);
+
+        bool whiteIsolated;
+        bool blackIsolated;
+
+        // -----------------------------------------------
+
+        if (file == FILE_A) {
+            whiteIsolated = !(whitePawns & FileMasks[FILE_B]);
+            blackIsolated = !(blackPawns & FileMasks[FILE_B]);
+        } else if (file == FILE_H) {
+            whiteIsolated = !(whitePawns & FileMasks[FILE_G]);
+            blackIsolated = !(blackPawns & FileMasks[FILE_G]);
+        } else {
+            whiteIsolated = !(whitePawns & FileMasks[file - 1]) && !(whitePawns & FileMasks[file + 1]);
+            blackIsolated = !(blackPawns & FileMasks[file - 1]) && !(blackPawns & FileMasks[file + 1]);
+        }
+
+        // -----------------------------------------------
+
+        if (whiteIsolated) {
+            pawnStructBonus -= ISOLATED_PAWN_PENALTY * whiteCount;
+        }
+
+        if (blackIsolated) {
+            pawnStructBonus += ISOLATED_PAWN_PENALTY * blackCount;
+        }
+    }
+
+    // Passed pawn -----------------------------------
+
+    Bitboard whitePawnsBB = whitePawns;
+
+    while (whitePawnsBB) {
+        Square sq = popLSB(&whitePawnsBB);
+
+        int pawnFile = fileOf(sq);
+        int pawnRank = rankOf(sq);
+
+        Bitboard passedMask = getPassedPawnMask(pawnFile, pawnRank, WHITE);
+
+        if (!(blackPawns & passedMask)) {
+            pawnStructBonus += PASSED_PAWN_BONUS[pawnRank];
+        }
+    }
+
+    // -----------------------------------------------
+
+    Bitboard blackPawnsBB = blackPawns;
+
+    while (blackPawnsBB) {
+        Square sq = popLSB(&blackPawnsBB);
+
+        int pawnFile = fileOf(sq);
+        int pawnRank = rankOf(sq);
+
+        Bitboard passedMask = getPassedPawnMask(pawnFile, pawnRank, BLACK);
+
+        if (!(whitePawns & passedMask)) {
+            pawnStructBonus -= PASSED_PAWN_BONUS[7 - pawnRank];
+        }
+    }
+
+    // -----------------------------------------------*/
+
+    return pawnStructBonus;
+}
+
+
+static Bitboard getPassedPawnMask(int pawnFile, int pawnRank, PieceColor side) {
+    Bitboard threeFiles = FileMasks[pawnFile];
+
+    if (pawnFile != FILE_A) {
+        threeFiles |= FileMasks[pawnFile - 1];
+    }
+
+    if (pawnFile != FILE_H) {
+        threeFiles |= FileMasks[pawnFile + 1];
+    }
+
+    // -----------------------------------------------
+
+    Bitboard rowsAhead = 0;
+
+    if (side == WHITE) {
+        for (int rank = pawnRank + 1; rank <= RANK_8; rank++) {
+            rowsAhead |= RankMasks[rank];
+        }
+    } else {
+        for (int rank = pawnRank - 1; rank >= RANK_1; rank--) {
+            rowsAhead |= RankMasks[rank];
+        }
+    }
+
+    // -----------------------------------------------
+
+    return threeFiles & rowsAhead;
 }

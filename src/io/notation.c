@@ -49,7 +49,7 @@ void moveToSAN(Game *g, Move m, char *SAN) {
     const char *from = SquareToASCII[m.from];
     const char *to   = SquareToASCII[m.to];
 
-    // Castling ----------------------------------------
+    // Castling ---------------------------------------
     if (m.flags & FLAG_CASTLE) {
         if (m.to == g1 || m.to == g8) {
             SAN[pos++] = 'O';
@@ -64,10 +64,10 @@ void moveToSAN(Game *g, Move m, char *SAN) {
         }
     } else {
         if (m.piece.type != PAWN) {
-            // Piece letter ------------------------------------
+            // Piece letter ----------------------------------
             SAN[pos++] = PieceToSAN[m.piece.type];
 
-            // Disambiguation ----------------------------------
+            // Disambiguation --------------------------------
             Move moveList[MAX_MOVE_COUNT];
             int moveCount = generateMoves(g, moveList);
 
@@ -78,7 +78,7 @@ void moveToSAN(Game *g, Move m, char *SAN) {
             for (int i = 0; i < moveCount; i++) {
                 Move *currMove = &moveList[i];
 
-                // --------------------------------------------------
+                // -----------------------------------------------
 
                 if (currMove->piece.type != m.piece.type) {
                     continue;
@@ -92,7 +92,7 @@ void moveToSAN(Game *g, Move m, char *SAN) {
                     continue;
                 }
 
-                // --------------------------------------------------
+                // -----------------------------------------------
 
                 conflicts++;
 
@@ -108,7 +108,7 @@ void moveToSAN(Game *g, Move m, char *SAN) {
                 }
             }
 
-            // --------------------------------------------------
+            // -----------------------------------------------
 
             if (conflicts > 0) {
                 if (fileUnique) {
@@ -122,7 +122,7 @@ void moveToSAN(Game *g, Move m, char *SAN) {
             }
         }
 
-        // Capture -----------------------------------------
+        // Capture ---------------------------------------
         if (m.flags & FLAG_CAPTURE) {
             if (m.piece.type == PAWN) {
                 SAN[pos++] = from[0];
@@ -131,11 +131,11 @@ void moveToSAN(Game *g, Move m, char *SAN) {
             SAN[pos++] = 'x';
         }
 
-        // Destination -------------------------------------
+        // Destination -----------------------------------
         SAN[pos++] = to[0];
         SAN[pos++] = to[1];
 
-        // Promotion ---------------------------------------
+        // Promotion -------------------------------------
         if (m.flags & FLAG_PROMOTION) {
             SAN[pos++] = '=';
             SAN[pos++] = PieceToSAN[m.promotion.type];

@@ -41,3 +41,15 @@ def get_orient_file(curr_file, orientation):
 
 def get_orient_rank(curr_rank, orientation):
     return curr_rank if orientation == PieceColor.BLACK else 7 - curr_rank
+
+
+def get_sq(file, rank):
+    return Square(rank * 8 + file)
+
+
+def file_of(sq):
+    return sq % 8
+
+
+def rank_of(sq):
+    return sq // 8

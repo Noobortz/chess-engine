@@ -1,6 +1,6 @@
 import src.engine as engine
 from src.engine import Square, PieceColor, PieceType, PositionStatus
-from src.board import get_orient_file, get_orient_rank
+from src.board import get_orient_file, get_orient_rank, file_of, rank_of, get_sq
 
 # --------------------------------------------------
 
@@ -32,7 +32,7 @@ def display_squares(screen, ui_state, pos_status, square_assets):
 
             # --------------------------------------------------
 
-            sq = Square(rank * 8 + file)
+            sq = get_sq(file, rank)
 
             if sq == ui_state.selected_sq:
                 sq_state = "active"
@@ -94,7 +94,7 @@ def display_labels(screen, orientation, label_assets):
 def display_pieces(screen, game, orientation, piece_assets):
     for rank in range(0, 8):
         for file in range(0, 8):
-            sq = Square(rank * 8 + file)
+            sq = get_sq(file, rank)
             piece = engine.get_piece(game, sq)
 
             # --------------------------------------------------
@@ -112,7 +112,7 @@ def display_pieces(screen, game, orientation, piece_assets):
 def display_overlays(screen, ui_state, overlay_assets):
     for rank in range(0, 8):
         for file in range(0, 8):
-            sq = Square(rank * 8 + file)
+            sq = get_sq(file, rank)
 
             overlay_type = None
 
@@ -138,7 +138,7 @@ def display_overlays(screen, ui_state, overlay_assets):
 def display_results(screen, game, pos_status, orientation, result_assets):
     for rank in range(0, 8):
         for file in range(0, 8):
-            sq = Square(rank * 8 + file)
+            sq = get_sq(file, rank)
             piece = engine.get_piece(game, sq)
 
             result_type = None
@@ -170,8 +170,8 @@ def display_results(screen, game, pos_status, orientation, result_assets):
 def display_promotion(screen, side_to_move, ui_state, promo_assets):
     promo_sq = ui_state.promo_moves[0].to_sq
 
-    promo_file = promo_sq % 8
-    promo_rank = promo_sq // 8
+    promo_file = file_of(promo_file)
+    promo_rank = rank_of(promo_sq)
 
     # --------------------------------------------------
 

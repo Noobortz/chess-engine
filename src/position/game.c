@@ -69,23 +69,23 @@ void initGame(Game *g) {
 }
 
 
-// makeMove() --------------------------------------
+// makeMove() ------------------------------------
 void makeMove(Game *g, Move m) {
     Undo u;
     saveUndo(g, m, &u);
 
-    // --------------------------------------------------
+    // -----------------------------------------------
 
     toggleSide(g);
     removePieceWithHash(g, m.from);
 
-    // --------------------------------------------------
+    // -----------------------------------------------
 
     if (m.flags & FLAG_CAPTURE) {
         handleCapture(g, m);
     }
 
-    // --------------------------------------------------
+    // -----------------------------------------------
     
     if (m.flags & FLAG_PROMOTION) {
         setPieceWithHash(g, m.to, m.promotion);
@@ -93,13 +93,13 @@ void makeMove(Game *g, Move m) {
         setPieceWithHash(g, m.to, m.piece);
     }
 
-    // --------------------------------------------------
+    // -----------------------------------------------
 
     if (m.flags & FLAG_CASTLE) {
         handleCastling(g, m);
     }
 
-    // --------------------------------------------------
+    // -----------------------------------------------
 
     updateEnPassant(g, m);
     updateCastleRights(g, m);
@@ -254,7 +254,7 @@ static void removePieceWithHash(Game *g, Square sq) {
 }
 
 
-// unmakeMove() ------------------------------------
+// unmakeMove() ----------------------------------
 void unmakeMove(Game *g) {
     if (g->ply <= 0) {
         return;
@@ -264,7 +264,7 @@ void unmakeMove(Game *g) {
 
     g->sideToMove = flipColor(g->sideToMove);
 
-    // --------------------------------------------------
+    // -----------------------------------------------
 
     if (prev->move.flags & FLAG_CASTLE) {
         revertCastling(g, prev);
@@ -273,13 +273,13 @@ void unmakeMove(Game *g) {
         setPiece(&g->board, prev->move.from, prev->move.piece);
     }
 
-    // --------------------------------------------------
+    // -----------------------------------------------
 
     if (prev->move.flags & FLAG_CAPTURE) {
         revertCapture(g, prev);
     }
 
-    // --------------------------------------------------
+    // -----------------------------------------------
 
     revertState(g, prev);
     g->positionHash = prev->positionHash;

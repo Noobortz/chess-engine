@@ -4,6 +4,7 @@
 #include "position/game.h"
 #include "util/bit_funcs.h"
 #include "movegen/move_gen.h"
+#include "position/types.h"
 
 // -----------------------------------------------
 
@@ -82,7 +83,7 @@ static void initPawnAttacks(void) {
                 (newWhiteRank >= 0 && newWhiteRank < 8) &&
                 (newWhiteFile >= 0 && newWhiteFile < 8)
             ) {
-                Square targetSq = newWhiteRank * 8 + newWhiteFile;
+                Square targetSq = getSq(newWhiteFile, newWhiteRank);
                 whiteAttacks |= 1ULL << targetSq;
             }
         }
@@ -95,7 +96,7 @@ static void initPawnAttacks(void) {
                 (newBlackRank >= 0 && newBlackRank < 8) &&
                 (newBlackFile >= 0 && newBlackFile < 8)
             ) {
-                Square targetSq = newBlackRank * 8 + newBlackFile;
+                Square targetSq = getSq(newBlackFile, newBlackRank);
                 blackAttacks |= 1ULL << targetSq;
             }
         }
@@ -126,7 +127,7 @@ static void initKnightAttacks(void) {
                 (newRank >= 0 && newRank < 8) &&
                 (newFile >= 0 && newFile < 8)
             ) {
-                Square targetSq = newRank * 8 + newFile;
+                Square targetSq = getSq(newFile, newRank);
                 attacks |= 1ULL << targetSq;
             }
         }
@@ -158,7 +159,7 @@ static void initKingAttacks(void) {
                 (newRank >= 0 && newRank < 8) &&
                 (newFile >= 0 && newFile < 8)
             ) {
-                Square targetSq = newRank * 8 + newFile;
+                Square targetSq = getSq(newFile, newRank);
                 attacks |= 1ULL << targetSq;
             }
         }
@@ -187,7 +188,7 @@ Bitboard rookAttacks(Square sq, Bitboard occupancy) {
                 (newRank >= 0 && newRank < 8) &&
                 (newFile >= 0 && newFile < 8)
         ) {
-            Square targetSq = newRank * 8 + newFile;
+            Square targetSq = getSq(newFile, newRank);
             Bitboard step = 1ULL << targetSq;
 
             attacks |= step;
@@ -224,7 +225,7 @@ Bitboard bishopAttacks(Square sq, Bitboard occupancy) {
                 (newRank >= 0 && newRank < 8) &&
                 (newFile >= 0 && newFile < 8)
         ) {
-            Square targetSq = newRank * 8 + newFile;
+            Square targetSq = getSq(newFile, newRank);
             Bitboard step = 1ULL << targetSq;
 
             attacks |= step;

@@ -6,6 +6,7 @@
 #include "position/game.h"
 #include "util/bit_funcs.h"
 #include "io/notation.h"
+#include "position/types.h"
 
 void printBoard(const Board *b, PieceColor orientation) {
     for (int rank = 7; rank >= 0; rank--) {
@@ -15,7 +16,7 @@ void printBoard(const Board *b, PieceColor orientation) {
         for (int file = 0; file < 8; file++) {
             int orient_file = (orientation == WHITE) ? file : 7 - file;
 
-            Square sq = orient_rank * 8 + orient_file;
+            Square sq = getSq(orient_file, orient_rank);
             printf("%c ", pieceToASCII(getPiece(b, sq)));
         }
         putchar('\n');
@@ -39,7 +40,7 @@ void printBitboard(Bitboard bb) {
     for (int rank = 7; rank >= 0; rank--) {
         printf("%d  ", rank + 1);
         for (int file = 0; file < 8; file++) {
-            Square sq = rank * 8 + file;
+            Square sq = getSq(file, rank);
             printf("%c ", (getBit(bb, sq)) ? '1' : '.');
         }
         putchar('\n');

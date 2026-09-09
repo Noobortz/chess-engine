@@ -48,16 +48,16 @@ void initGameConfig(GameConfig *gameConfig) {
 
 
 void configureGame(GameConfig *gameConfig) {
-    // GameConfig initialization -----------------------
+    // GameConfig initialization ---------------------
     GameMode gameMode = GAME_MODE_NONE;
     PieceColor humanSide = NO_COLOR;
     int depth1 = 0;
     int depth2 = 0;
 
-    // Game mode configuration -------------------------
+    // Game mode configuration -----------------------
     pickGameMode(&gameMode);
 
-    // Get GameConfig values ---------------------------
+    // Get GameConfig values -------------------------
     if (gameMode == GAME_MODE_PVE) {
         pickDepth(&depth1);
         putchar('\n');
@@ -76,7 +76,7 @@ void configureGame(GameConfig *gameConfig) {
         putchar('\n');
     }
 
-    // GameConfig configuration ------------------------
+    // GameConfig configuration ----------------------
     configureGameConfig(
         gameConfig, 
         gameMode, 
@@ -90,7 +90,7 @@ void configureGame(GameConfig *gameConfig) {
 void configureGameConfig(GameConfig *gameConfig, GameMode gameMode, PieceColor humanSide, int depth1, int depth2) {
     gameConfig->gameMode = gameMode;
 
-    // PvP ---------------------------------------------
+    // PvP ------------------------------------------
     if (gameMode == GAME_MODE_PVP) {
         gameConfig->p1 = (Player){
             .playerConfig = (PlayerConfig){PLAYER_HUMAN, 0}, 
@@ -103,7 +103,7 @@ void configureGameConfig(GameConfig *gameConfig, GameMode gameMode, PieceColor h
         };
     }
     
-    // PvE ---------------------------------------------
+    // PvE -------------------------------------------
     else if (gameMode == GAME_MODE_PVE) {
         gameConfig->p1 = (Player){
             .playerConfig = (PlayerConfig){PLAYER_HUMAN, 0}, 
@@ -121,7 +121,7 @@ void configureGameConfig(GameConfig *gameConfig, GameMode gameMode, PieceColor h
         gameConfig->p2.side = flipColor(humanSide);
     } 
     
-    // EvE ---------------------------------------------
+    // EvE -------------------------------------------
     else if (gameMode == GAME_MODE_EVE) {
         gameConfig->p1 = (Player){
             .playerConfig = (PlayerConfig){PLAYER_ENGINE, 0}, 
@@ -137,7 +137,7 @@ void configureGameConfig(GameConfig *gameConfig, GameMode gameMode, PieceColor h
         gameConfig->p2.playerConfig.depth = depth2;
     }
 
-    // Time configuration ------------------------------
+    // Time configuration ----------------------------
     gameConfig->initialTime = INITIAL_TIME;
     gameConfig->increment   = INCREMENT;
 

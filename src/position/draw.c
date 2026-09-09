@@ -8,7 +8,7 @@ bool isInsufficientMaterial(const Game *g) {
         g->board.Bitboards[WHITE][KNIGHT] | g->board.Bitboards[BLACK][KNIGHT]
     );
 
-    // Check pawn/rook/queen ---------------------------
+    // Check pawn/rook/queen -------------------------
     if (
         g->board.Bitboards[WHITE][PAWN]  || g->board.Bitboards[BLACK][PAWN]  ||
         g->board.Bitboards[WHITE][ROOK]  || g->board.Bitboards[BLACK][ROOK]  ||
@@ -17,17 +17,17 @@ bool isInsufficientMaterial(const Game *g) {
         return false;
     }
 
-    // Zero bishops/knights ----------------------------
+    // Zero bishops/knights --------------------------
     if (!minorPieceCount) {
         return true;
     }
 
-    // Exactly one bishop/knight -----------------------
+    // Exactly one bishop/knight ---------------------
     if (minorPieceCount == 1) {
         return true;
     }
 
-    // Exactly two bishops, one per side ---------------
+    // Exactly two bishops, one per side -------------
     if (
         countBits(g->board.Bitboards[WHITE][BISHOP]) == 1 &&
         countBits(g->board.Bitboards[BLACK][BISHOP]) == 1

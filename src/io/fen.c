@@ -83,7 +83,7 @@ static void extractPiecePlacement(const Board *b, char *piecePlacement) {
 
     for (int rank = 7; rank >= 0; rank--) {
         for (int file = 0; file < 8; file++) {
-            Square sq = rank * 8 + file;
+            Square sq = getSq(file, rank);
             Piece p = getPiece(b, sq);
             
             if (!isSamePiece(p, NO_PIECE)) { 
@@ -367,7 +367,7 @@ static bool validateEnPassant(Game *g, const char *str) {
     int file = str[0] - 'a';
     int rank = str[1] - '1';
 
-    g->enPassantSq = rank * 8 + file;
+    g->enPassantSq = getSq(file, rank);
     return true;
 }
 

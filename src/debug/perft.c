@@ -105,7 +105,7 @@ void perftTest(void) {
         return;
     }
 
-    // --------------------------------------------------
+    // -----------------------------------------------
 
     Game g;
     PerftTest currTest;
@@ -122,7 +122,7 @@ void perftTest(void) {
         uint64_t result = perft(&g, currTest.depth);
         uint64_t expected = currTest.expected;
 
-        // --------------------------------------------------
+        // -----------------------------------------------
 
         if (result == expected) {
             printf(" %s", "[" "\x1B[32m" "HIT" "\x1B[0m" "]");
@@ -133,18 +133,18 @@ void perftTest(void) {
 
         printf("  ");
 
-        // --------------------------------------------------
+        // -----------------------------------------------
 
         printf("%-27s", currTest.name);
         printf("  ");
 
-        // --------------------------------------------------
+        // -----------------------------------------------
         
         printf("Result: %-9llu", result);
         printf("  ");
         printf("Expected: %-9llu", expected);
 
-        // --------------------------------------------------
+        // -----------------------------------------------
 
         putchar('\n');
     }
@@ -155,7 +155,7 @@ void perftTest(void) {
     putchar('\n');
     putchar('\n');
 
-    // --------------------------------------------------
+    // -----------------------------------------------
 
     fclose(fp);
 }
@@ -164,27 +164,27 @@ void perftTest(void) {
 static bool readPerftTest(FILE *fp, PerftTest *test) {
     char content[MAX_FEN_LENGTH];
 
-    // Read name ---------------------------------------
+    // Read name -------------------------------------
     if (fgets(content, sizeof(content), fp) == NULL) {return false;}
     cleanString(content);
     strcpy(test->name, content);
 
-    // Read position -----------------------------------
+    // Read position ---------------------------------
     if (fgets(content, sizeof(content), fp) == NULL) {return false;}
     cleanString(content);
     strcpy(test->position, content);
 
-    // Read depth --------------------------------------
+    // Read depth ------------------------------------
     if (fgets(content, sizeof(content), fp) == NULL) {return false;}
     cleanString(content);
     test->depth = (int)strtol(content, NULL, 10);
 
-    // Read expected -----------------------------------
+    // Read expected ---------------------------------
     if (fgets(content, sizeof(content), fp) == NULL) {return false;}
     cleanString(content);
     test->expected = strtoull(content, NULL, 10);
 
-    // Consume blank line ------------------------------
+    // Consume blank line ----------------------------
     fgets(content, sizeof(content), fp);
 
     return true;
