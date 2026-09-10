@@ -3,7 +3,7 @@
 #include "util/bit_funcs.h"
 
 bool isInsufficientMaterial(const Game *g) {
-    int minorPieceCount = countBits(
+    int minorPieceCount = countBit(
         g->board.Bitboards[WHITE][BISHOP] | g->board.Bitboards[BLACK][BISHOP] | 
         g->board.Bitboards[WHITE][KNIGHT] | g->board.Bitboards[BLACK][KNIGHT]
     );
@@ -29,8 +29,8 @@ bool isInsufficientMaterial(const Game *g) {
 
     // Exactly two bishops, one per side -------------
     if (
-        countBits(g->board.Bitboards[WHITE][BISHOP]) == 1 &&
-        countBits(g->board.Bitboards[BLACK][BISHOP]) == 1
+        countBit(g->board.Bitboards[WHITE][BISHOP]) == 1 &&
+        countBit(g->board.Bitboards[BLACK][BISHOP]) == 1
     ) {
         Square whiteBishopSq = getLSB(g->board.Bitboards[WHITE][BISHOP]);
         Square blackBishopSq = getLSB(g->board.Bitboards[BLACK][BISHOP]);

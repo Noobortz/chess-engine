@@ -37,7 +37,13 @@ def main():
     g = engine.create_game()
     game_config = engine.create_game_config()
 
-    engine.new_game(g)
+    test = False
+    test_pos = "2k4r/8/8/8/5n2/6P1/PPPPPP1P/4K2R w - - 0 1"
+
+    if test:
+        engine.load_fen(g, test_pos)
+    else:
+        engine.new_game(g)
 
     position_status = engine.get_position_status(g)
     move = None
@@ -82,8 +88,11 @@ def main():
                 # --------------------------------------------------
 
                 elif event.key == pygame.K_n:
-                    engine.new_game(g)
-
+                    if test:
+                        engine.load_fen(g, test_pos)
+                    else:
+                        engine.new_game(g)
+                    
                     reset_ui_state(ui_state)
                     ui_state.prev_moves = list()
                     ui_state.game_over  = False

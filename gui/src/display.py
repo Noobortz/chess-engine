@@ -170,7 +170,7 @@ def display_results(screen, game, pos_status, orientation, result_assets):
 def display_promotion(screen, side_to_move, ui_state, promo_assets):
     promo_sq = ui_state.promo_moves[0].to_sq
 
-    promo_file = file_of(promo_file)
+    promo_file = file_of(promo_sq)
     promo_rank = rank_of(promo_sq)
 
     # --------------------------------------------------

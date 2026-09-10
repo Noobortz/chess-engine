@@ -1,10 +1,11 @@
 #include "search/quiescence.h"
-#include "search/eval.h"
+#include "search/evaluation.h"
 #include "movegen/move_gen.h"
 #include "position/move.h"
 #include "movegen/move_ordering.h"
 #include "movegen/attack.h"
 #include "util/utils.h"
+#include "position/draw.h"
 
 // -----------------------------------------------
 
@@ -18,6 +19,10 @@ int quiescence(Game *g, SearchContext *search, int alpha, int beta) {
     if (getTimeMs() - search->startTime >= search->timeLimit) {
         search->stop = true;
         return 0;
+    }
+
+    if (isThreefoldRepetition(g)) {
+        return DRAW_SCORE;
     }
 
     Move moveList[MAX_MOVE_COUNT];

@@ -31,7 +31,7 @@ static inline int getLSB(Bitboard bb) {
 }
 
 
-static inline int countBits(Bitboard bb) {
+static inline int countBit(Bitboard bb) {
     int count = 0;
 
     while (bb) {
