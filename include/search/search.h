@@ -10,6 +10,8 @@
 
 // -----------------------------------------------
 
+#define MAX_KILLER_MOVES 2
+
 typedef struct {
     uint64_t nodes;
 

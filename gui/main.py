@@ -52,7 +52,7 @@ def main():
 
     engine.configure_game_config(
         game_config, 
-        GameMode.GAME_MODE_EVE, 
+        GameMode.GAME_MODE_PVE, 
         PieceColor.WHITE, 
         3,
         3

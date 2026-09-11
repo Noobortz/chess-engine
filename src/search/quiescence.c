@@ -21,6 +21,10 @@ int quiescence(Game *g, SearchContext *search, int alpha, int beta) {
         return 0;
     }
 
+    if (g->ply >= MAX_PLY - 1) {   // add this
+        return evaluate(g);
+    }
+
     if (isThreefoldRepetition(g)) {
         return DRAW_SCORE;
     }

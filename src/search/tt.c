@@ -56,8 +56,8 @@ void ttClear(void) {
 
 TTEntry *ttProbe(ZobristHash hash) {
     size_t index = hash & tt.mask;
-
     TTEntry *entry = &tt.entries[index];
+    
     if (hash == entry->key) {
         return entry;
     }
@@ -67,9 +67,11 @@ TTEntry *ttProbe(ZobristHash hash) {
 
 
 void ttStore(ZobristHash hash, Move bestMove, int score, int depth, TTFlag flag) {
-    TTEntry entry = {hash, bestMove, score, depth, flag};
-
     size_t index = hash & tt.mask;
+    TTEntry *existing = &tt.entries[index];
 
-    tt.entries[index] = entry;
+    if (existing->key != hash || depth >= existing->depth) {
+        TTEntry entry = {hash, bestMove, score, depth, flag};
+        tt.entries[index] = entry;
+    }
 }

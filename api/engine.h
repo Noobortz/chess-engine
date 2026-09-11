@@ -1,9 +1,13 @@
 #ifndef ENGINE_H
 #define ENGINE_H
 
+// -----------------------------------------------
+
 #include "position/game.h"
 #include "session/game_config.h"
 #include "session/player.h"
+
+// -----------------------------------------------
 
 #define ENGINE_MAX_MOVE_COUNT 256
 
@@ -23,6 +27,8 @@ typedef enum {
     DRAW_FIVEFOLD_REPETITION,
     DRAW_NONE
 } DrawReason;
+
+// -----------------------------------------------
 
 // Start/End
 void engineInit(size_t mb);
@@ -56,5 +62,7 @@ void engineConfigureGameConfig(GameConfig *gameConfig, GameMode gameMode, PieceC
 GameMode engineGetGameMode(GameConfig *gameConfig);
 PlayerType engineGetPlayerType(GameConfig *gameConfig, PieceColor side);
 int engineGetPlayerDepth(GameConfig *gameConfig, PieceColor side);
+
+// -----------------------------------------------
 
 #endif

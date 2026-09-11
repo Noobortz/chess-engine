@@ -1,5 +1,6 @@
 #include <stdbool.h>
 #include <time.h>
+#include <string.h>
 #include "search/search.h"
 #include "position/move.h"
 #include "position/board.h"
@@ -53,12 +54,13 @@ BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
         };
 
         ScoredMove scoredMoveList[moveCount];
+
         scoreMoves(moveList, moveCount, scoredMoveList, ttMove);
 
         // -----------------------------------------------
 
-        int alpha = -SEARCH_INF; // current best
-        int beta = SEARCH_INF;   // cutoff threshold
+        int alpha = -SEARCH_INF;
+        int beta = SEARCH_INF;
 
         // -----------------------------------------------
 
@@ -79,6 +81,10 @@ BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search) {
                 iterBest.move  = currMove;
                 iterBest.score = currMoveScore;
             }
+        }
+
+        if (search->stop) {
+            break;
         }
 
         best = iterBest;
@@ -152,7 +158,9 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
     int moveCount = generateMoves(g, moveList);
 
     if (moveCount == 0) {
-        return (inCheck(g, g->sideToMove)) ? -(MATE_SCORE - g->ply) : DRAW_SCORE;
+        return (inCheck(g, g->sideToMove))
+            ? -(MATE_SCORE - g->ply)
+            : DRAW_SCORE;
     }
 
     if (depthRemaining == 0) {
@@ -162,10 +170,11 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
     // -----------------------------------------------
 
     ScoredMove scoredMoveList[moveCount];
+
     scoreMoves(moveList, moveCount, scoredMoveList, ttMove);
 
     BestMove best = {
-        .move  = NO_MOVE, 
+        .move  = NO_MOVE,
         .score = -SEARCH_INF
     };
 
@@ -176,7 +185,13 @@ static int negamax(Game *g, SearchContext *search, int depthRemaining, int alpha
         Move currMove = scoredMoveList[currID].move;
 
         makeMove(g, currMove);
-        int currMoveScore = -negamax(g, search, depthRemaining - 1, -beta, -alpha);
+        int currMoveScore = -negamax(
+            g,
+            search,
+            depthRemaining - 1,
+            -beta,
+            -alpha
+        );
         unmakeMove(g);
 
         if (search->stop) {

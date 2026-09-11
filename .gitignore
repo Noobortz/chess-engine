@@ -18,6 +18,8 @@ bin/
 # Saved games
 tests/
 
-ROADMAP.txt
+# Python
+__pycache__/
+*.pyc
 
-stockfish/
+ROADMAP.md

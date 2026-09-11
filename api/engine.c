@@ -9,6 +9,8 @@
 #include "position/draw.h"
 #include "session/game_config.h"
 
+// -----------------------------------------------
+
 // Start/End
 void engineInit(size_t mb) {
     initAttackTables();

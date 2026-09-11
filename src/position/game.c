@@ -256,7 +256,7 @@ static void removePieceWithHash(Game *g, Square sq) {
 
 // unmakeMove() ----------------------------------
 void unmakeMove(Game *g) {
-    if (g->ply <= 0) {
+    if (g->ply <= 0 || g->ply > MAX_PLY) {
         return;
     }
 

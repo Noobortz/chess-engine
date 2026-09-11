@@ -2,6 +2,8 @@
 #include "api/engine.h"
 #include "game_loop.h"
 
+// -----------------------------------------------
+
 int main(void) {
     Game *g = engineCreateGame();
 

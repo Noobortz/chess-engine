@@ -26,7 +26,8 @@ void scoreMoves(const Move moves[], int moveCount, ScoredMove scoredMoves[], Mov
             PieceType victim   = move.captured.type;
             PieceType attacker = move.piece.type;
 
-            currScoredMove->orderScore += CAPTURE_SCORE + MVV_LVA[victim][attacker];
+            currScoredMove->orderScore +=
+                CAPTURE_SCORE + MVV_LVA[victim][attacker];
         }
 
         if (!isSameMove(ttMove, NO_MOVE) && isSameMove(move, ttMove)) {
