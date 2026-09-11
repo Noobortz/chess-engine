@@ -1,10 +1,14 @@
 #ifndef PERFT_H
 #define PERFT_H
 
+// -----------------------------------------------
+
 #include <stdint.h>
 #include "position/game.h"
 #include "debug/debug_funcs.h"
 #include "io/fen.h"
+
+// -----------------------------------------------
 
 typedef struct {
     Move move;
@@ -18,9 +22,13 @@ typedef struct {
     uint64_t expected;
 } PerftTest;
 
+// -----------------------------------------------
+
 uint64_t perft(Game *g, int depth);
 uint64_t divide(Game *g, int depth);
 
 void perftTest(void);
+
+// -----------------------------------------------
 
 #endif

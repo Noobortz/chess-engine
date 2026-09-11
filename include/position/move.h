@@ -1,8 +1,12 @@
 #ifndef MOVE_H
 #define MOVE_H
 
+// -----------------------------------------------
+
 #include "position/piece.h"
 #include "position/types.h"
+
+// -----------------------------------------------
 
 typedef enum {
     NO_FLAG          = 0,
@@ -30,6 +34,8 @@ static const Move NO_MOVE = {
     .flags     = NO_FLAG,
 };
 
+// -----------------------------------------------
+
 static inline bool isSameMove(Move a, Move b) {
     return (
         isSamePiece(a.piece, b.piece) &&
@@ -40,5 +46,7 @@ static inline bool isSameMove(Move a, Move b) {
         a.flags == b.flags
     );
 }
+
+// -----------------------------------------------
 
 #endif

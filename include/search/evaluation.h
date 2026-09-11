@@ -1,6 +1,8 @@
 #ifndef EVAL_H
 #define EVAL_H
 
+// -----------------------------------------------
+
 #include <limits.h>
 #include "position/game.h"
 
@@ -9,6 +11,10 @@
 
 #define SEARCH_INF INT_MAX
 
+// -----------------------------------------------
+
 int evaluate(Game *g);
+
+// -----------------------------------------------
 
 #endif

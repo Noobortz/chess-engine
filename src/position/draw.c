@@ -2,6 +2,8 @@
 #include "position/game.h"
 #include "util/bit_funcs.h"
 
+// -----------------------------------------------
+
 bool isInsufficientMaterial(const Game *g) {
     int minorPieceCount = countBit(
         g->board.Bitboards[WHITE][BISHOP] | g->board.Bitboards[BLACK][BISHOP] | 

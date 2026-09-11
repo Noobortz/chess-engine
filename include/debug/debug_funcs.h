@@ -1,6 +1,8 @@
 #ifndef DEBUG_FUNCS_H
 #define DEBUG_FUNCS_H
 
+// -----------------------------------------------
+
 #include <stdio.h>
 #include "position/game.h"
 #include "movegen/attack.h"
@@ -9,6 +11,8 @@
 #include "movegen/move_gen.h"
 
 #define MAX_STR_LENGTH 256
+
+// -----------------------------------------------
 
 // Board debug
 void printBoard(const Board *b, PieceColor orientation);
@@ -29,6 +33,7 @@ void printMoveListSAN(Game *g, const Move *moveList, int moveCount);
 void searchTest(int depth);
 void printSearch(Game *g, int depth);
 
+// -----------------------------------------------
 
 static inline void printIsAttacked(const Game *g, Square sq, PieceColor bySide) {
     printf("%s is %s by %s\n", SquareToASCII[sq], (isSquareAttacked(g, sq, bySide)) ? "attacked" : "not attacked", (bySide == WHITE) ? "White" : "Black");
@@ -37,5 +42,7 @@ static inline void printIsAttacked(const Game *g, Square sq, PieceColor bySide) 
 static inline void printInCheck(const Game *g, PieceColor side) {
     printf("%s %s in check\n", (side == WHITE) ? "White King" : "Black King", (inCheck(g, side)) ? "is" : "is not");
 }
+
+// -----------------------------------------------
 
 #endif

@@ -1,10 +1,14 @@
 #ifndef SEARCH_H
 #define SEARCH_H
 
+// -----------------------------------------------
+
 #include <stdbool.h>
 #include <stdint.h>
 #include "position/move.h"
 #include "position/game.h"
+
+// -----------------------------------------------
 
 typedef struct {
     uint64_t nodes;
@@ -21,6 +25,10 @@ typedef struct {
     int score;
 } BestMove;
 
+// -----------------------------------------------
+
 BestMove searchBestMove(Game *g, int searchDepth, SearchContext *search);
+
+// -----------------------------------------------
 
 #endif

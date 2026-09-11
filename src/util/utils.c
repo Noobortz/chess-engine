@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include "util/utils.h"
 
+// -----------------------------------------------
+
 void cleanString(char *str) {
     if (str == NULL) {
         return;

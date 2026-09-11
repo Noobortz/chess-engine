@@ -3,6 +3,8 @@
 #include "io/fen.h"
 #include "util/utils.h"
 
+// -----------------------------------------------
+
 bool loadGame(Game *g, const char *FENFile) {
     if (g == NULL || FENFile == NULL) {
         return false;

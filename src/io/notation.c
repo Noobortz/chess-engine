@@ -6,6 +6,8 @@
 #include "movegen/move_gen.h"
 #include "api/engine.h"
 
+// -----------------------------------------------
+
 const char PieceToASCII[2][PIECE_TYPE_COUNT] = {
     [WHITE] = {'P', 'N', 'B', 'R', 'Q', 'K'},
     [BLACK] = {'p', 'n', 'b', 'r', 'q', 'k'}
@@ -42,6 +44,8 @@ const char* SquareToASCII[65] = {
     "a8", "b8", "c8", "d8", "e8", "f8", "g8", "h8", 
     "-"
 };
+
+// -----------------------------------------------
 
 void moveToSAN(Game *g, Move m, char *SAN) {
     int pos = 0;

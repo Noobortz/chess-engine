@@ -8,6 +8,8 @@
 #include "io/notation.h"
 #include "position/types.h"
 
+// -----------------------------------------------
+
 void printBoard(const Board *b, PieceColor orientation) {
     for (int rank = 7; rank >= 0; rank--) {
         int orient_rank = (orientation == WHITE) ? rank : 7 - rank;

@@ -1,7 +1,11 @@
 #ifndef BIT_FUNCS_H
 #define BIT_FUNCS_H
 
+// -----------------------------------------------
+
 #include "position/types.h"
+
+// -----------------------------------------------
 
 static inline void setBit(Bitboard *bb, Square sq) {
     *bb |= (1ULL << sq);
@@ -41,5 +45,7 @@ static inline int countBit(Bitboard bb) {
 
     return count;
 }
+
+// -----------------------------------------------
 
 #endif

@@ -1,7 +1,11 @@
 #ifndef TYPES_H
 #define TYPES_H
 
+// -----------------------------------------------
+
 #include <stdint.h>
+
+// -----------------------------------------------
 
 typedef uint64_t Bitboard;
 typedef uint64_t ZobristHash;
@@ -27,6 +31,8 @@ typedef enum {
     PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, NO_TYPE
 } PieceType;
 
+// -----------------------------------------------
+
 static inline PieceColor flipColor(PieceColor c) {
     return c ^ 1;
 }
@@ -42,5 +48,7 @@ static inline int fileOf(Square sq) {
 static inline int rankOf(Square sq) {
     return sq / 8;
 }
+
+// -----------------------------------------------
 
 #endif

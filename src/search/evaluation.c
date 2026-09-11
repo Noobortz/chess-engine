@@ -1,11 +1,12 @@
+#include <stdbool.h>
 #include "search/evaluation.h"
 #include "position/board.h"
 #include "util/bit_funcs.h"
 #include "position/game.h"
 #include "position/piece.h"
 #include "position/types.h"
-
-#include "debug/debug_funcs.h"
+#include "movegen/attack.h"
+#include "movegen/move_gen.h"
 
 // Evaluation constants --------------------------
 enum {
@@ -13,19 +14,21 @@ enum {
 
     MAX_PHASE = 24,
 
-    /*KNIGHT_DEVELOPMENT_BONUS = 10,
-    BISHOP_DEVELOPMENT_BONUS = 10,*/
-
-    BISHOP_PAIR_BONUS = 10,
+    BISHOP_PAIR_BONUS = 30,
 
     DOUBLED_PAWN_PENALTY  = 10,
     ISOLATED_PAWN_PENALTY = 15,
 
     KING_ATTACKED_PENALTY = 10,
+
+    ROOK_OPEN_FILE_BONUS      = 15,
+    ROOK_SEMI_OPEN_FILE_BONUS = 10,
+    ROOK_SEVENTH_RANK_BONUS   = 20,
+    ROOK_CONNECTED_BONUS      = 10
 };
 
 enum {
-    FILE_A, FILE_B, FILE_C, FILE_D, FILE_E, FILE_F, FILE_G, FILE_H
+    FILE_A, FILE_B, FILE_C, FILE_D, FILE_E, FILE_F, FILE_G, FILE_H, FILE_NONE
 };
 
 enum {
@@ -36,7 +39,8 @@ enum {
     RANK_5, 
     RANK_6, 
     RANK_7, 
-    RANK_8
+    RANK_8,
+    RANK_NONE
 };
 
 // Evaluation tables -----------------------------
@@ -332,19 +336,16 @@ static const int OpenFileDistanceScore[8] = {
 static int evaluateMaterial(const Board *b);
 
 static int evaluatePST(const Board *b);
-static inline Square mirrorSq(Square sq);
-static inline int getPhase(const Board *b);
+
 static int evaluateMobility(Game *g);
 
 static int evaluateBishopPairBonus(const Board *b);
 
 static int evaluatePawnStructure(const Board *b);
-static Bitboard getPassedPawnMask(int pawnFile, int pawnRank, PieceColor side);
 
 static int evaluateKingSafety(const Game *g);
-static int evaluatePawnShield(const Board *b);
-static int evaluateKingZoneAttack(const Game *g);
-static int evaluateOpenFileSafety(const Board *b);
+
+static int evaluateRooks(const Board *b);
 
 
 // Main evaluation -------------------------------
@@ -352,17 +353,17 @@ static int evaluateOpenFileSafety(const Board *b);
 int evaluate(Game *g) {
     int score = 0;
 
-    score += evaluateMaterial(&g->board);
+    Board *b = &g->board;
 
-    score += evaluatePST(&g->board);
-
-    score += evaluateMobility(g);
-
-    score += evaluateBishopPairBonus(&g->board);
-
-    score += evaluatePawnStructure(&g->board);
-
-    score += evaluateKingSafety(g);
+    score += 
+        evaluateMaterial(b)        +
+        evaluatePST(b)             +
+        evaluateMobility(g)        +
+        evaluateBishopPairBonus(b) +
+        evaluatePawnStructure(b)   +
+        evaluateKingSafety(g)      +
+        evaluateRooks(b)
+    ;
 
     return (g->sideToMove == WHITE) ? score : -score;
 }
@@ -392,6 +393,11 @@ static int evaluateMaterial(const Board *b) {
 
 
 // Piece-square table
+
+static inline Square mirrorSq(Square sq);
+static inline int getPhase(const Board *b);
+
+
 static int evaluatePST(const Board *b) {
     int mgScore = 0;
     int egScore = 0;
@@ -498,31 +504,56 @@ static int evaluateBishopPairBonus(const Board *b) {
 
 
 // Pawn structure
+
+static int evaluateDoubledPawn(const Board *b);
+static int evaluateIsolatedPawn(const Board *b);
+static int evaluatePassedPawn(const Board *b);
+static Bitboard getPassedPawnMask(int pawnFile, int pawnRank, PieceColor side);
+
+
 static int evaluatePawnStructure(const Board *b) {
-    int pawnStructBonus = 0;
+    int doubledPawnScore   = evaluateDoubledPawn(b);
+    int isolatedPawnScore = evaluateIsolatedPawn(b);
+    int passedPawnScore   = evaluatePassedPawn(b);
 
-    Bitboard whitePawns = b->Bitboards[WHITE][PAWN];
-    Bitboard blackPawns = b->Bitboards[BLACK][PAWN];
+    return doubledPawnScore + isolatedPawnScore + passedPawnScore;
+}
 
-    // Double pawn -----------------------------------
+
+static int evaluateDoubledPawn(const Board *b) {
+    int doubledPawnScore = 0;
+
+    // -----------------------------------------------
 
     for (int file = FILE_A; file <= FILE_H; file++) {
-        int whiteCount = countBit(whitePawns & FileMasks[file]);
+        int whiteCount = countBit(b->Bitboards[WHITE][PAWN] & FileMasks[file]);
 
         if (whiteCount >= 2) {
-            pawnStructBonus -= DOUBLED_PAWN_PENALTY * (whiteCount - 1);
+            doubledPawnScore -= DOUBLED_PAWN_PENALTY * (whiteCount - 1);
         }
 
         // -----------------------------------------------
 
-        int blackCount = countBit(blackPawns & FileMasks[file]);
+        int blackCount = countBit(b->Bitboards[BLACK][PAWN] & FileMasks[file]);
 
         if (blackCount >= 2) {
-            pawnStructBonus += DOUBLED_PAWN_PENALTY * (blackCount - 1);
+            doubledPawnScore += DOUBLED_PAWN_PENALTY * (blackCount - 1);
         }
     }
 
-    // Isolated pawn ---------------------------------
+    // -----------------------------------------------
+
+    return doubledPawnScore;
+}
+
+
+static int evaluateIsolatedPawn(const Board *b) {
+    int isolatedPawnScore = 0;
+
+    // -----------------------------------------------
+
+    Bitboard whitePawns = b->Bitboards[WHITE][PAWN];
+    Bitboard blackPawns = b->Bitboards[BLACK][PAWN];
 
     for (int file = FILE_A; file <= FILE_H; file++) {
         int whiteCount = countBit(whitePawns & FileMasks[file]);
@@ -547,15 +578,29 @@ static int evaluatePawnStructure(const Board *b) {
         // -----------------------------------------------
 
         if (whiteIsolated) {
-            pawnStructBonus -= ISOLATED_PAWN_PENALTY * whiteCount;
+            isolatedPawnScore -= ISOLATED_PAWN_PENALTY * whiteCount;
         }
 
         if (blackIsolated) {
-            pawnStructBonus += ISOLATED_PAWN_PENALTY * blackCount;
+            isolatedPawnScore += ISOLATED_PAWN_PENALTY * blackCount;
         }
     }
 
-    // Passed pawn -----------------------------------
+    // -----------------------------------------------
+
+    return isolatedPawnScore;
+}
+
+
+static int evaluatePassedPawn(const Board *b) {
+    int passedPawnScore = 0;
+
+    // -----------------------------------------------
+
+    Bitboard whitePawns = b->Bitboards[WHITE][PAWN];
+    Bitboard blackPawns = b->Bitboards[BLACK][PAWN];
+
+    // -----------------------------------------------
 
     Bitboard whitePawnsBB = whitePawns;
 
@@ -568,7 +613,7 @@ static int evaluatePawnStructure(const Board *b) {
         Bitboard passedMask = getPassedPawnMask(pawnFile, pawnRank, WHITE);
 
         if (!(blackPawns & passedMask)) {
-            pawnStructBonus += PassedPawnBonus[pawnRank];
+            passedPawnScore += PassedPawnBonus[pawnRank];
         }
     }
 
@@ -585,13 +630,13 @@ static int evaluatePawnStructure(const Board *b) {
         Bitboard passedMask = getPassedPawnMask(pawnFile, pawnRank, BLACK);
 
         if (!(whitePawns & passedMask)) {
-            pawnStructBonus -= PassedPawnBonus[7 - pawnRank];
+            passedPawnScore -= PassedPawnBonus[7 - pawnRank];
         }
     }
 
-    // -----------------------------------------------*/
+    // -----------------------------------------------
 
-    return pawnStructBonus;
+    return passedPawnScore;
 }
 
 
@@ -627,6 +672,12 @@ static Bitboard getPassedPawnMask(int pawnFile, int pawnRank, PieceColor side) {
 
 
 // King safety
+
+static int evaluatePawnShield(const Board *b);
+static int evaluateKingZoneAttack(const Game *g);
+static int evaluateOpenFileSafety(const Board *b);
+
+
 static int evaluateKingSafety(const Game *g) {
     int pawnShieldScore     = evaluatePawnShield(&g->board);
     int kingZoneAttackScore = evaluateKingZoneAttack(g);
@@ -742,4 +793,173 @@ static int evaluateOpenFileSafety(const Board *b) {
     // -----------------------------------------------
 
     return openFileSafetyScore;
+}
+
+
+// Rook activity
+
+static int evaluateOpenFileRooks(const Board *b);
+static int evaluateRookSeventhRank(const Board *b);
+
+static int evaluateConnectedRooks(const Board *b);
+static bool noPiecesBetween(const Board *b, int file1, int file2);
+
+
+static int evaluateRooks(const Board *b) {
+    int rookFileScore = evaluateOpenFileRooks(b);
+    int rookSeventhRankScore = evaluateRookSeventhRank(b);
+    int connectedRooksScore = evaluateConnectedRooks(b);
+
+    return rookFileScore + rookSeventhRankScore + connectedRooksScore;
+}
+
+
+static int evaluateOpenFileRooks(const Board *b) {
+    int rookFileScore = 0;
+
+    // -----------------------------------------------
+
+    Bitboard whiteRooks = b->Bitboards[WHITE][ROOK];
+
+    while (whiteRooks) {
+        Square sq = popLSB(&whiteRooks);
+        int file = fileOf(sq);
+
+        if (b->Bitboards[WHITE][PAWN] & FileMasks[file]) {
+            continue;
+        }
+
+        if (b->Bitboards[BLACK][PAWN] & FileMasks[file]) {
+            rookFileScore += ROOK_SEMI_OPEN_FILE_BONUS;
+        } else {
+            rookFileScore += ROOK_OPEN_FILE_BONUS;
+        }
+    }
+
+    // -----------------------------------------------
+
+    Bitboard blackRooks = b->Bitboards[BLACK][ROOK];
+
+    while (blackRooks) {
+        Square sq = popLSB(&blackRooks);
+        int file = fileOf(sq);
+
+        if (b->Bitboards[BLACK][PAWN] & FileMasks[file]) {
+            continue;
+        }
+
+        if (b->Bitboards[WHITE][PAWN] & FileMasks[file]) {
+            rookFileScore -= ROOK_SEMI_OPEN_FILE_BONUS;
+        } else {
+            rookFileScore -= ROOK_OPEN_FILE_BONUS;
+        }
+    }
+
+    // -----------------------------------------------
+
+    return rookFileScore;
+}
+
+
+static int evaluateRookSeventhRank(const Board *b) {
+    int rookSeventhRankScore = 0;
+
+    // -----------------------------------------------
+
+    Bitboard whiteRooks = b->Bitboards[WHITE][ROOK];
+    int seventhRankRookCount = countBit(whiteRooks & RankMasks[RANK_7]);
+    rookSeventhRankScore += ROOK_SEVENTH_RANK_BONUS * seventhRankRookCount;
+
+    // -----------------------------------------------
+
+    Bitboard blackRooks = b->Bitboards[BLACK][ROOK];
+    seventhRankRookCount = countBit(blackRooks & RankMasks[RANK_2]);
+    rookSeventhRankScore -= ROOK_SEVENTH_RANK_BONUS * seventhRankRookCount;
+
+    // -----------------------------------------------
+
+    return rookSeventhRankScore;
+}
+
+
+static int evaluateConnectedRooks(const Board *b) {
+    int connectedRooksScore = 0;
+
+    // -----------------------------------------------
+
+    for (int rank = RANK_1; rank <= RANK_8; rank++) {
+        Bitboard rooksOnRank = b->Bitboards[WHITE][ROOK] & RankMasks[rank];
+
+        int prevRookFile = FILE_NONE;
+
+        while (rooksOnRank) {
+            int currRookFile = fileOf(popLSB(&rooksOnRank));
+
+            if (prevRookFile == FILE_NONE) {
+                prevRookFile = currRookFile;
+                continue;
+            }
+
+            if (noPiecesBetween(b, prevRookFile, currRookFile)) {
+                connectedRooksScore += ROOK_CONNECTED_BONUS;
+            }
+
+            prevRookFile = currRookFile;
+        }
+    }
+
+    // -----------------------------------------------
+
+    for (int rank = RANK_1; rank <= RANK_8; rank++) {
+        Bitboard rooksOnRank = b->Bitboards[BLACK][ROOK] & RankMasks[rank];
+
+        int prevRookFile = FILE_NONE;
+
+        while (rooksOnRank) {
+            int currRookFile = fileOf(popLSB(&rooksOnRank));
+
+            if (prevRookFile == FILE_NONE) {
+                prevRookFile = currRookFile;
+                continue;
+            }
+
+            if (noPiecesBetween(b, prevRookFile, currRookFile)) {
+                connectedRooksScore -= ROOK_CONNECTED_BONUS;
+            }
+
+            prevRookFile = currRookFile;
+        }
+    }
+
+    // -----------------------------------------------
+
+    return connectedRooksScore;
+}
+
+
+static bool noPiecesBetween(const Board *b, int file1, int file2) {
+    bool noBetweens = true;
+
+    Bitboard pieces = b->Occupancies[BOTH];
+
+    // -----------------------------------------------
+
+    if (file1 > file2) {
+        int temp = file1;
+        file1 = file2;
+        file2 = temp;
+    }
+
+    // -----------------------------------------------
+
+    for (int file = file1 + 1; file < file2; file++) {
+        if (pieces & FileMasks[file]) {
+            noBetweens = false;
+            break;
+        }
+    }
+
+    // -----------------------------------------------
+
+    return noBetweens;
 }

@@ -4,6 +4,8 @@
 #include "util/bit_funcs.h"
 #include "io/notation.h"
 
+// -----------------------------------------------
+
 void clearBoard(Board *b) {
     for (int i = 0; i < 2; i++) {
         for (int j = 0; j < 6; j++){
